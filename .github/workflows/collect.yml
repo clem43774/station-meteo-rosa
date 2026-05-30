@@ -1,0 +1,85 @@
+name: Collecte données météo
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # Toutes les heures
+  workflow_dispatch:       # Permet de lancer manuellement
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collecter et sauvegarder les données
+        env:
+          WU_STATION_ID: ${{ secrets.WU_STATION_ID }}
+          WU_API_KEY: ${{ secrets.WU_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          python3 << 'EOF'
+          import urllib.request
+          import json
+          import os
+          from datetime import datetime, timezone
+
+          # Récupère les données WeatherUnderground
+          station_id = os.environ['WU_STATION_ID']
+          api_key    = os.environ['WU_API_KEY']
+          supa_url   = os.environ['SUPABASE_URL']
+          supa_key   = os.environ['SUPABASE_SECRET_KEY']
+
+          url = (
+              f"https://api.weather.com/v2/pws/observations/current"
+              f"?stationId={station_id}&format=json&units=e"
+              f"&numericPrecision=decimal&apiKey={api_key}"
+          )
+
+          req = urllib.request.Request(url)
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read())
+
+          obs = data['observations'][0]
+          imp = obs['imperial']
+
+          def f2c(f):
+              return round((f - 32) * 5 / 9, 2) if f is not None else None
+          def mph2k(v):
+              return round(v * 1.60934, 2) if v is not None else None
+          def i2h(v):
+              return round(v * 33.8639, 2) if v is not None else None
+          def i2mm(v):
+              return round(v * 25.4, 2) if v is not None else None
+
+          record = {
+              "recorded_at":    obs.get('obsTimeUtc') or datetime.now(timezone.utc).isoformat(),
+              "temp_c":         f2c(imp.get('temp')),
+              "feels_like_c":   f2c(imp.get('heatIndex') or imp.get('temp')),
+              "humidity_pct":   obs.get('humidity'),
+              "dewpoint_c":     f2c(imp.get('dewpt')),
+              "wind_kmh":       mph2k(imp.get('windSpeed')),
+              "gust_kmh":       mph2k(imp.get('windGust')),
+              "wind_dir_deg":   obs.get('winddir'),
+              "rain_mm":        i2mm(imp.get('precipTotal')),
+              "rain_rate_mmh":  i2mm(imp.get('precipRate')),
+              "pressure_hpa":   i2h(imp.get('pressure')),
+              "uv_index":       obs.get('uv'),
+              "solar_wm2":      obs.get('solarRadiation'),
+          }
+
+          # Insère dans Supabase
+          payload = json.dumps([record]).encode('utf-8')
+          insert_url = f"{supa_url}/rest/v1/meteo"
+          req2 = urllib.request.Request(
+              insert_url,
+              data=payload,
+              headers={
+                  'Content-Type':  'application/json',
+                  'apikey':        supa_key,
+                  'Authorization': f'Bearer {supa_key}',
+                  'Prefer':        'return=minimal'
+              },
+              method='POST'
+          )
+          with urllib.request.urlopen(req2) as resp2:
+              print(f"Status: {resp2.status} — Données enregistrées : {record['recorded_at']}")
+          EOF
