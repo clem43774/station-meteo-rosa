@@ -337,6 +337,14 @@
       '</div><div class="grille">' + tuiles + '</div></div>';
   }
 
+  /* Modes des radiateurs (Tuya / Smart Life et autres) traduits en français */
+  var PRESETS = {
+    eco: 'Éco', comfort: 'Confort', away: 'Absent', home: 'Maison', sleep: 'Nuit', boost: 'Boost',
+    anti_frost: 'Hors-gel', antifrost: 'Hors-gel', frost_protection: 'Hors-gel', auto: 'Auto',
+    manual: 'Manuel', program: 'Programme', schedule: 'Programme', holiday: 'Vacances'
+  };
+  function nomPreset(p) { return PRESETS[('' + p).toLowerCase().replace(/[ -]/g, '_')] || p; }
+
   function sectionRadiateurs() {
     var rads = entites(C.radiateurs, ['climate']);
     if (!rads.length) { return ''; }
@@ -348,7 +356,7 @@
       var chauffe = a.hvac_action === 'heating';
       var consigne = consignes[e.entity_id] ? consignes[e.entity_id].valeur : a.temperature;
       var etat = indispo(e) ? 'Indisponible' : eteint ? 'Éteint' : chauffe ? 'Chauffe' :
-        (a.preset_mode && a.preset_mode !== 'none' ? 'Mode ' + a.preset_mode : 'En veille');
+        (a.preset_mode && a.preset_mode !== 'none' ? 'Mode ' + nomPreset(a.preset_mode) : 'En veille');
       cartes += '<div class="carte moitie radiateur' + (eteint ? ' eteint' : '') + (chauffe ? ' chauffe' : '') +
         (indispo(e) ? ' indispo' : '') + '">' +
         '<div class="entete"><div><div class="nom">' + echapper(nomDe(e)) + '</div>' +

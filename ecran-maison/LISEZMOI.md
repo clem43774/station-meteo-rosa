@@ -34,8 +34,10 @@ faire l'affaire.
    - **Ecovacs** : identifiants du compte de l'appli Ecovacs.
    - **Android TV Remote** : pour la Xiaomi Box (souvent détectée toute seule ;
      un code s'affiche sur la télé).
-   - **Radiateurs et lampes** : l'intégration dépend de la marque (Tuya / Smart
-     Life, Philips Hue, Netatmo, Tado, Heatzy, Muller Intuitiv, IKEA…).
+   - **Radiateurs CIARRA** (CBHTD10A-W) : ils fonctionnent avec **Smart Life /
+     Tuya**. Voir la section « Radiateurs CIARRA » ci-dessous.
+   - **Lampes** : l'intégration dépend de la marque. Si elles sont aussi dans
+     Smart Life, elles arrivent en même temps que les radiateurs.
 4. **Créer un jeton** : cliquer sur votre nom en bas à gauche, onglet
    *Sécurité*, *Jetons d'accès longue durée*, *Créer un jeton*. Le copier.
 5. **Copier ce dossier dans Home Assistant** : installer l'extension *File
@@ -44,6 +46,21 @@ faire l'affaire.
 6. Dans `/config/www/ecran/config.js`, coller le jeton entre les guillemets de
    `token: ""`. Redémarrer Home Assistant la première fois que le dossier `www`
    est créé.
+
+## Radiateurs CIARRA (Smart Life / Tuya)
+
+1. Les radiateurs doivent être ajoutés dans l'appli **Smart Life** (ou Tuya
+   Smart). S'ils sont seulement dans une autre appli, les réinstaller dans
+   Smart Life en suivant la notice d'appairage Wi-Fi du radiateur.
+2. Dans Smart Life : *Moi* > roue crantée *Paramètres* > *Compte et sécurité* >
+   **Code utilisateur**. Le noter.
+3. Dans Home Assistant : *Ajouter une intégration* > **Tuya**, saisir ce code
+   utilisateur, puis scanner le QR code affiché avec l'appli Smart Life
+   (icône de scan en haut à droite de l'accueil).
+4. Les radiateurs apparaissent comme des thermostats (`climate.…`) et l'écran
+   mural les affiche tout seul, avec la température de la pièce et la consigne.
+
+Alexa continue de fonctionner comme avant : rien ne change de son côté.
 
 ## Sur l'iPad
 
