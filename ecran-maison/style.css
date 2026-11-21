@@ -1,0 +1,191 @@
+/* Écran mural — compatible Safari iOS 9 (iPad 3) : pas de CSS Grid, pas de "gap". */
+
+* { -webkit-box-sizing: border-box; box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #0f1218;
+  color: #eef1f6;
+  font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  display: -webkit-flex;
+  display: flex;
+  height: 100%;
+}
+
+/* ---------- Colonne gauche : heure + météo ---------- */
+#colonne {
+  width: 310px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  padding: 34px 26px 20px;
+  background: #161a22;
+  border-right: 1px solid #232937;
+  overflow: hidden;
+}
+#heure { font-size: 84px; font-weight: 200; letter-spacing: -2px; line-height: 1; }
+#date { font-size: 20px; color: #9aa4b5; margin-top: 8px; text-transform: capitalize; }
+
+#meteo { margin-top: 34px; }
+.meteo-ville { font-size: 15px; color: #9aa4b5; text-transform: uppercase; letter-spacing: 1px; }
+.meteo-actuelle { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 8px; }
+.meteo-actuelle svg { width: 78px; height: 78px; margin-right: 12px; }
+.meteo-temp { font-size: 58px; font-weight: 200; line-height: 1; }
+.meteo-libelle { font-size: 19px; margin-top: 8px; }
+.meteo-details { font-size: 15px; color: #9aa4b5; margin-top: 6px; line-height: 1.5; }
+.meteo-chargement { color: #9aa4b5; font-size: 16px; }
+
+#previsions { margin-top: 26px; border-top: 1px solid #232937; }
+.prev {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #1f2430;
+  font-size: 17px;
+}
+.prev-jour { width: 62px; text-transform: capitalize; color: #c9d0dc; }
+.prev svg { width: 34px; height: 34px; margin-right: 10px; }
+.prev-pluie { width: 52px; color: #6fb3ff; font-size: 14px; }
+.prev-temps { -webkit-flex: 1; flex: 1; text-align: right; }
+.prev-min { color: #7d8799; margin-left: 8px; }
+
+/* ---------- Partie droite : appareils ---------- */
+#appareils {
+  -webkit-flex: 1; flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 22px 18px 70px;
+}
+
+.section { margin-bottom: 18px; }
+.section-titre {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  margin: 0 8px 10px;
+  font-size: 15px; color: #9aa4b5;
+  text-transform: uppercase; letter-spacing: 1.2px;
+}
+.lien {
+  font-size: 14px; color: #ffcf7a; letter-spacing: 0.5px;
+  padding: 8px 12px; border-radius: 18px; background: #262c38;
+}
+
+.grille { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: flex-start; align-items: flex-start; }
+
+.carte {
+  background: #1c212b;
+  border-radius: 18px;
+  margin: 0 1% 2%;
+  padding: 16px;
+  position: relative;
+  -webkit-transition: background-color .2s, color .2s;
+  transition: background-color .2s, color .2s;
+}
+.carte.indispo { opacity: .45; }
+.tiers { width: 31.33%; }
+.moitie { width: 48%; }
+
+/* Lumières */
+.lampe { height: 118px; }
+.lampe .icone { width: 40px; height: 40px; color: #7d8799; }
+.lampe .nom { font-size: 18px; font-weight: 500; margin-top: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lampe .etat { font-size: 14px; color: #7d8799; margin-top: 3px; }
+.lampe.on { background: #ffcf7a; color: #2b2111; }
+.lampe.on .icone { color: #2b2111; }
+.lampe.on .etat { color: #6b5428; }
+.lampe:active, .bouton:active, .lien:active { opacity: .7; }
+
+/* Radiateurs */
+.radiateur .entete { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: flex-start; align-items: flex-start; }
+.radiateur .nom { font-size: 19px; font-weight: 500; }
+.radiateur .etat { font-size: 14px; color: #7d8799; margin-top: 3px; }
+.radiateur.chauffe .etat { color: #ff8a5c; }
+.radiateur .actuelle { font-size: 15px; color: #9aa4b5; margin-top: 12px; }
+.reglage { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; margin-top: 8px; }
+.consigne { font-size: 44px; font-weight: 300; text-align: center; -webkit-flex: 1; flex: 1; }
+.radiateur.eteint .consigne { color: #5a6273; }
+.radiateur.chauffe { background: #2a1f1c; }
+
+.bouton {
+  display: inline-block;
+  min-width: 58px; height: 58px;
+  line-height: 58px;
+  border-radius: 29px;
+  background: #2a303d;
+  color: #eef1f6;
+  font-size: 30px;
+  text-align: center;
+  padding: 0 14px;
+}
+.bouton.petit { height: 46px; line-height: 46px; min-width: 46px; font-size: 16px; border-radius: 23px; }
+.bouton.texte { font-size: 16px; }
+.bouton.actif { background: #ffcf7a; color: #2b2111; }
+.bouton.danger { background: #3a2a2a; }
+.bouton svg { width: 22px; height: 22px; vertical-align: middle; margin-top: -3px; }
+
+.alim { width: 46px; height: 46px; line-height: 46px; padding: 0; min-width: 46px; border-radius: 23px; }
+.alim.on { background: #ff8a5c; color: #2b1810; }
+.alim.on-vert { background: #6fdc9b; color: #10291b; }
+
+/* Aspirateur / TV */
+.gros-appareil .entete { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.gros-appareil .icone { width: 44px; height: 44px; margin-right: 12px; color: #9aa4b5; }
+.gros-appareil .nom { font-size: 19px; font-weight: 500; }
+.gros-appareil .etat { font-size: 14px; color: #7d8799; margin-top: 3px; }
+.gros-appareil.actif-vert .etat { color: #6fdc9b; }
+.gros-appareil .titre-bloc { -webkit-flex: 1; flex: 1; }
+.batterie { font-size: 14px; color: #9aa4b5; }
+.rangee { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 14px; }
+.rangee .bouton { margin: 0 8px 8px 0; }
+
+.vide { color: #7d8799; font-size: 15px; margin: 0 8px; }
+
+/* ---------- Bandeau d'état (démo / erreur) ---------- */
+#bandeau {
+  position: fixed; left: 50%; bottom: 14px;
+  width: 520px; margin-left: -260px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #2a303d;
+  color: #c9d0dc;
+  font-size: 14px; text-align: center;
+}
+#bandeau.erreur { background: #5c2626; color: #ffdede; }
+
+/* ---------- Écran de veille ---------- */
+#veille {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  color: #8f96a3;
+  text-align: center;
+  padding-top: 22%;
+}
+#veille-heure { font-size: 170px; font-weight: 100; line-height: 1; }
+#veille-date { font-size: 26px; margin-top: 12px; text-transform: capitalize; }
+#veille-meteo { font-size: 30px; margin-top: 30px; font-weight: 300; }
+#veille-meteo svg { width: 46px; height: 46px; vertical-align: middle; margin-right: 8px; opacity: .8; }
+
+.cache { display: none; }
+
+/* ---------- iPad en portrait ---------- */
+@media (orientation: portrait) {
+  #app { -webkit-flex-direction: column; flex-direction: column; }
+  #colonne { width: auto; border-right: 0; border-bottom: 1px solid #232937; padding: 22px 24px 14px; }
+  #heure { font-size: 64px; display: inline-block; vertical-align: top; }
+  #date { display: inline-block; vertical-align: top; margin: 12px 0 0 16px; }
+  #meteo { margin-top: 14px; }
+  #previsions { display: -webkit-flex; display: flex; border-top: 0; margin-top: 12px; }
+  .prev { -webkit-flex: 1; flex: 1; -webkit-flex-direction: column; flex-direction: column; border-bottom: 0; padding: 0; font-size: 15px; }
+  .prev svg { margin: 4px 0; }
+  .prev-jour, .prev-pluie { width: auto; }
+  .prev-temps { text-align: center; }
+  #veille { padding-top: 45%; }
+}

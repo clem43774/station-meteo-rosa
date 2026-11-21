@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Maison</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Maison">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="colonne">
+      <div id="heure">--:--</div>
+      <div id="date"></div>
+      <div id="meteo">
+        <div class="meteo-chargement">Météo…</div>
+      </div>
+      <div id="previsions"></div>
+    </aside>
+    <main id="appareils"></main>
+  </div>
+
+  <div id="bandeau" class="cache"></div>
+
+  <div id="veille" class="cache">
+    <div id="veille-heure">--:--</div>
+    <div id="veille-date"></div>
+    <div id="veille-meteo"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
