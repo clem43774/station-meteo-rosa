@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROSA TV — Diffusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0f13;
+    --panel:#16171c;
+    --panel-2:#1d1f26;
+    --panel-3:#262833;
+    --border:#2c2f39;
+    --text:#ececef;
+    --dim:#979aa6;
+    --accent:#e8a33d;
+    --accent-2:#f3b85c;
+    --accent-ink:#1a1200;
+    --danger:#e2554f;
+    --ok:#4cc38a;
+    --font-display:'Archivo Black','Arial Black',Impact,sans-serif;
+    --font-ui:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.45 var(--font-ui); overflow:hidden; }
+  button,input,select,textarea{ font:inherit; color:inherit; }
+  [hidden]{ display:none !important; }
+
+  /* ================= STRUCTURE ================= */
+  .app{ display:flex; flex-direction:column; height:100vh; }
+  .workspace{ flex:1; display:flex; min-height:0; }
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; padding:14px 18px 0; gap:10px; }
+
+  /* ================= BARRE DU HAUT ================= */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 18px; background:var(--panel); border-bottom:1px solid var(--border); flex-shrink:0; }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-logo{ width:30px; height:30px; border-radius:7px; object-fit:cover; box-shadow:0 0 0 1px var(--border); }
+  .brand-mark{ font-family:var(--font-display); font-size:20px; letter-spacing:.5px; color:var(--accent); white-space:nowrap; }
+  .status{ display:inline-flex; align-items:center; gap:7px; margin-left:8px; padding:4px 10px; border-radius:999px; border:1px solid var(--border); font-size:12px; color:var(--dim); white-space:nowrap; }
+  .status i{ width:8px; height:8px; border-radius:50%; background:var(--dim); }
+  .status.playing{ color:var(--text); border-color:#2f5c45; }
+  .status.playing i{ background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  .topbar-actions{ display:flex; align-items:center; gap:8px; }
+
+  .btn{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); font-size:13px; cursor:pointer; white-space:nowrap; transition:background .15s, border-color .15s; }
+  .btn:hover{ background:var(--panel-3); border-color:#41444f; }
+  .btn:active{ transform:translateY(1px); }
+  .btn:disabled{ opacity:.55; cursor:progress; }
+  .btn-accent{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+  .btn-accent:hover{ background:var(--accent-2); border-color:var(--accent-2); }
+  .btn-ghost{ background:transparent; }
+  .btn-danger{ color:var(--danger); }
+  .btn-danger:hover{ border-color:var(--danger); background:rgba(226,85,79,.08); }
+  .btn-sm{ padding:5px 10px; font-size:12px; border-radius:7px; }
+  .btn.on{ border-color:var(--accent); color:var(--accent); }
+  #fileInput,#importInput{ display:none; }
+
+  /* ================= SCÈNE (aperçu 16:9) ================= */
+  .stage{ flex:1; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; }
+  .frame{
+    --u:12.8px;            /* 1 % de la largeur du cadre (calculé en JS) */
+    --bar-s:1;
+    --bar-h:calc(var(--u) * 5.4 * var(--bar-s));
+    position:relative; width:640px; height:360px; background:#000; overflow:hidden; border-radius:8px;
+    box-shadow:0 0 0 1px var(--border), 0 24px 50px -20px rgba(0,0,0,.8);
+    user-select:none;
+  }
+  .frame.no-bar{ --bar-h:0px; }
+  .fill{ position:absolute; top:0; left:0; right:0; bottom:0; }
+
+  .media{ position:absolute; top:0; left:0; right:0; bottom:0; background:#000; }
+  .frame.bar-reserve.bar-bottom .media{ bottom:var(--bar-h); }
+  .frame.bar-reserve.bar-top .media{ top:var(--bar-h); }
+
+  .layer{ position:absolute; top:0; left:0; right:0; bottom:0; opacity:0; transition:opacity .6s ease; display:flex; align-items:center; justify-content:center; background:#000; }
+  .layer.show{ opacity:1; }
+  .layer > img,.layer > video{ width:100%; height:100%; display:block; object-fit:contain; }
+  .frame.fit-cover .layer > img,.frame.fit-cover .layer > video{ object-fit:cover; }
+
+  /* Écran d'attente (aucune diapo à montrer) */
+  .idle{ position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--u)*1.2); font-size:var(--u); background:radial-gradient(ellipse at 50% 30%, #2a1f0e 0%, #0e0f13 65%); opacity:0; pointer-events:none; transition:opacity .6s; }
+  .frame.bar-reserve.bar-bottom .idle{ bottom:var(--bar-h); }
+  .frame.bar-reserve.bar-top .idle{ top:var(--bar-h); }
+  .idle.show{ opacity:1; }
+  .idle img{ width:9em; height:9em; border-radius:1.2em; object-fit:cover; box-shadow:0 1em 3em rgba(0,0,0,.6); }
+  .idle-time{ font-family:var(--font-display); font-size:8em; line-height:1; color:#fff; letter-spacing:.02em; }
+  .idle-date{ font-size:2.2em; color:var(--accent); font-weight:600; }
+
+  /* Message « liste vide » (régie uniquement) */
+  .empty-state{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none; flex-direction:column; align-items:center; gap:12px; text-align:center; padding:22px 26px; max-width:420px; background:#14151a; border:1px solid var(--border); border-radius:12px; z-index:15; }
+  .empty-state.show{ display:flex; }
+  body.tv .empty-state{ display:none; }
+  .empty-state .title{ font-family:var(--font-display); font-size:16px; }
+  .empty-state .desc{ font-size:13px; color:var(--dim); }
+
+  /* ================= ENCADRÉS (widgets) ================= */
+  .cards{ position:absolute; top:0; left:0; right:0; bottom:var(--bar-h); pointer-events:none; z-index:5; }
+  .frame.bar-top .cards{ top:var(--bar-h); bottom:0; }
+  .card{
+    --s:1;
+    position:absolute; pointer-events:auto; font-size:calc(var(--u) * var(--s));
+    background:rgba(10,11,15,.8); border:1px solid rgba(255,255,255,.14); border-radius:.6em;
+    padding:.5em .95em .55em; color:#fff; box-shadow:0 .3em 1.2em rgba(0,0,0,.45);
+  }
+  .card.off,.card.empty{ display:none; }
+  body:not(.tv) .card{ cursor:grab; touch-action:none; }
+  body:not(.tv) .card:hover{ outline:1px dashed rgba(232,163,61,.6); outline-offset:3px; }
+  .card.dragging{ outline:2px dashed var(--accent) !important; outline-offset:3px; cursor:grabbing !important; }
+  .card-title{ display:flex; align-items:center; gap:.45em; font-size:.72em; color:rgba(255,255,255,.65); letter-spacing:.02em; white-space:nowrap; }
+  .swap{ animation:swapIn .5s ease; }
+  @keyframes swapIn{ from{ opacity:0; transform:translateY(.25em); } to{ opacity:1; transform:none; } }
+
+  .logo-card{ top:3%; left:2%; padding:0; background:none; border:none; box-shadow:none; }
+  .logo-card img{ display:block; width:5.4em; height:5.4em; border-radius:.75em; object-fit:cover; box-shadow:0 .3em 1.2em rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.14); pointer-events:none; }
+
+  .canteen-card{ top:3%; right:2%; max-width:19em; }
+  .frame.canteen-on .canteen-card{ display:none; }
+  .canteen-card .cc-label{ margin-top:.2em; font-size:.68em; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.14em; }
+  .canteen-card .cc-value{ font-size:1.22em; font-weight:700; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+  .culture-card{ bottom:3.5%; right:2%; max-width:24em; }
+  .chip{ display:inline-block; padding:.08em .45em; border-radius:.3em; background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:.9em; letter-spacing:.05em; }
+  .culture-main{ margin-top:.15em; font-size:1.3em; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .culture-main b{ color:var(--accent); }
+  .culture-sub{ font-size:.75em; color:rgba(255,255,255,.65); }
+
+  .alert-card{ top:3%; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:.6em; padding:.6em 1.2em; background:rgba(197,30,30,.95); border:.12em solid rgba(255,255,255,.55); white-space:nowrap; animation:alertPulse 1.8s ease-in-out infinite; z-index:2; }
+  .alert-card.orange{ background:rgba(225,130,0,.96); }
+  .alert-card .al-icon{ font-size:1.5em; line-height:1; }
+  .alert-card .al-text{ font-size:1.2em; font-weight:800; }
+  @keyframes alertPulse{ 0%,100%{ box-shadow:0 .3em 1.2em rgba(0,0,0,.5), 0 0 0 0 rgba(255,255,255,.4); } 50%{ box-shadow:0 .3em 1.2em rgba(0,0,0,.5), 0 0 0 .6em rgba(255,255,255,0); } }
+
+  /* ================= BANDEAU (horloge · flash info · météo) ================= */
+  .bar{ position:absolute; left:0; right:0; bottom:0; height:var(--bar-h); display:flex; align-items:stretch; font-size:calc(var(--u) * var(--bar-s)); background:linear-gradient(180deg,#15171d,#0b0c10); border-top:.14em solid var(--accent); color:#fff; z-index:6; overflow:hidden; }
+  .frame.bar-top .bar{ top:0; bottom:auto; border-top:none; border-bottom:.14em solid var(--accent); }
+  .frame.bar-overlay .bar{ background:linear-gradient(180deg,rgba(21,23,29,.9),rgba(11,12,16,.92)); }
+  .frame.no-bar .bar{ display:none; }
+  .bar-clock{ display:flex; flex-direction:column; justify-content:center; padding:0 1.3em; background:var(--accent); color:var(--accent-ink); flex-shrink:0; }
+  .bar-time{ font-family:var(--font-display); font-size:2.35em; line-height:1; letter-spacing:.02em; white-space:nowrap; }
+  .bar-time small{ font-size:.5em; opacity:.7; margin-left:.1em; }
+  .bar-date{ font-size:.82em; font-weight:700; white-space:nowrap; margin-top:.2em; }
+  .bar-ticker{ flex:1; min-width:0; display:flex; align-items:center; }
+  .bar-ticker.empty > *{ display:none; }
+  .ticker-badge{ flex-shrink:0; margin:0 .9em; padding:.35em .7em; border-radius:.25em; background:#c62828; color:#fff; font-weight:800; font-size:.85em; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+  .ticker-track{ flex:1; position:relative; height:100%; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2%,#000 98%,transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 2%,#000 98%,transparent 100%); }
+  .ticker-inner{ position:absolute; top:0; bottom:0; left:0; display:flex; align-items:center; white-space:nowrap; will-change:transform; }
+  .ticker-copy{ display:flex; align-items:center; font-size:1.5em; font-weight:600; }
+  .ticker-copy span{ padding-right:1.2em; }
+  .ticker-copy i{ font-style:normal; color:var(--accent); padding-right:1.2em; font-size:.7em; }
+  .bar-weather.nodata{ display:none; }
+  .bar-weather{ display:flex; align-items:center; gap:.55em; padding:0 1.3em; border-left:1px solid rgba(255,255,255,.12); flex-shrink:0; }
+  .wx-icon{ font-size:2.1em; line-height:1; }
+  .wx-text{ display:flex; flex-direction:column; }
+  .wx-value{ font-size:1.65em; font-weight:800; line-height:1.05; white-space:nowrap; }
+  .wx-place{ font-size:.75em; color:rgba(255,255,255,.65); white-space:nowrap; }
+
+  /* ================= DIAPOS « HTML » (cantine, Ligue 1) ================= */
+  .slide-html{ position:absolute; top:0; left:0; right:0; bottom:0; font-size:var(--u); color:#fff; overflow:hidden; }
+
+  .canteen-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.2em; padding:4em 5em; background:radial-gradient(ellipse at 50% 0%, #3a2709 0%, #16120b 45%, #0e0f13 100%); }
+  .cs-head{ text-align:center; }
+  .cs-day{ font-size:1.6em; color:var(--accent); font-weight:700; }
+  .cs-title{ font-family:var(--font-display); font-size:4em; line-height:1.05; }
+  .cs-courses{ display:grid; grid-template-columns:repeat(var(--n,3), minmax(0,1fr)); gap:1.6em; width:100%; max-width:90em; }
+  .cs-course{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:1em; padding:1.6em 1.4em; text-align:center; display:flex; flex-direction:column; align-items:center; gap:.5em; }
+  .cs-icon{ font-size:3.4em; line-height:1; }
+  .cs-label{ font-size:1em; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.16em; }
+  .cs-value{ font-size:2.2em; font-weight:700; line-height:1.2; }
+  .cs-courses.single{ --n:1; max-width:60em; }
+  .cs-courses.single .cs-value{ font-size:3.6em; }
+  .cs-courses.single .cs-icon{ font-size:5em; }
+  .cs-empty{ font-size:2em; color:var(--dim); }
+
+  .l1-slide{ display:flex; flex-direction:column; gap:1em; padding:2.2em 3.2em 1.8em; background:radial-gradient(ellipse at 20% 0%, #0f2c3d 0%, #0b1620 50%, #0a0c10 100%); }
+  /* en-tête centré : laisse libres les coins occupés par le logo et le menu */
+  .l1-head{ display:flex; flex-direction:column; align-items:center; gap:.35em; min-height:5.6em; justify-content:center; text-align:center; }
+  .l1-title{ font-family:var(--font-display); font-size:2.6em; line-height:1; }
+  .l1-updated{ font-size:.95em; color:rgba(255,255,255,.6); }
+  .l1-matches{ display:flex; flex-wrap:wrap; justify-content:center; gap:.6em; }
+  .l1-match{ display:flex; align-items:center; gap:.6em; padding:.4em .8em; border-radius:.5em; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); font-size:1.05em; }
+  .l1-score{ font-weight:800; color:var(--accent); min-width:2.6em; text-align:center; }
+  .l1-status{ font-size:.8em; color:rgba(255,255,255,.6); }
+  .l1-status.live{ color:#ff6b6b; font-weight:700; }
+  .l1-table{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:0 2.4em; }
+  .l1-col{ display:grid; grid-template-rows:auto repeat(9, minmax(0,1fr)); min-height:0; }
+  .l1-row{ display:grid; grid-template-columns:2.2em 1fr 3em 3.6em 3.4em; align-items:center; gap:.4em; padding:0 .6em; border-bottom:1px solid rgba(255,255,255,.07); font-size:1.3em; min-height:0; }
+  .l1-row.hdr{ font-size:.85em; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; padding-bottom:.4em; }
+  .l1-row .num{ text-align:center; font-variant-numeric:tabular-nums; }
+  .l1-rank{ font-weight:800; text-align:center; border-radius:.3em; }
+  .l1-row.top .l1-rank{ background:#1f7a4d; }
+  .l1-row.playoff .l1-rank{ background:#b4741b; }
+  .l1-row.down .l1-rank{ background:#a8322d; }
+  .l1-team{ display:flex; align-items:center; gap:.5em; min-width:0; font-weight:600; }
+  .l1-team img{ width:1.4em; height:1.4em; object-fit:contain; flex-shrink:0; }
+  .l1-team span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .l1-pts{ font-weight:800; color:var(--accent); text-align:center; }
+  .l1-empty{ margin:auto; font-size:1.6em; color:rgba(255,255,255,.7); text-align:center; max-width:30em; }
+
+  /* Menu affiché à la demande par-dessus tout */
+  .canteen-overlay{ position:absolute; top:0; left:0; right:0; bottom:0; z-index:20; display:none; }
+  .canteen-overlay.show{ display:block; }
+
+  .drop-hint{ position:absolute; top:0; left:0; right:0; bottom:0; z-index:30; display:none; align-items:center; justify-content:center; font-size:18px; font-weight:700; color:var(--accent); background:rgba(14,15,19,.82); border:3px dashed var(--accent); border-radius:8px; }
+  body.file-drag .drop-hint{ display:flex; }
+
+  /* ================= BARRE DE CONTRÔLE (régie) ================= */
+  .toolbar{ display:flex; align-items:center; gap:10px; flex-shrink:0; padding:8px 10px; background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+  .ctrl{ width:38px; height:38px; border-radius:50%; border:1px solid var(--border); background:var(--panel-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px; flex-shrink:0; }
+  .ctrl:hover{ background:var(--panel-3); }
+  .ctrl.main-ctrl{ width:44px; height:44px; font-size:18px; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .ctrl.on{ border-color:var(--accent); color:var(--accent); }
+  .now{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+  .now-line{ display:flex; gap:10px; align-items:baseline; font-size:13px; min-width:0; }
+  .now-count{ font-family:var(--font-mono); color:var(--accent); flex-shrink:0; }
+  .now-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--dim); }
+  .progress{ height:4px; border-radius:2px; background:var(--panel-3); overflow:hidden; }
+  .progress > div{ height:100%; width:0; background:var(--accent); }
+
+  /* ================= PLAYLIST ================= */
+  .playlist{ flex-shrink:0; background:var(--panel); border:1px solid var(--border); border-bottom:none; border-radius:10px 10px 0 0; padding:10px 12px 12px; }
+  .playlist-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:12px; color:var(--dim); }
+  .playlist-head b{ color:var(--text); }
+  .strip{ position:relative; display:flex; gap:10px; overflow-x:auto; padding:4px 2px 8px; min-height:112px; }
+  .strip::-webkit-scrollbar{ height:8px; }
+  .strip::-webkit-scrollbar-thumb{ background:var(--border); border-radius:4px; }
+  .strip-empty{ align-self:center; color:var(--dim); font-size:13px; padding:0 6px; }
+  .thumb{ position:relative; flex-shrink:0; width:150px; border-radius:8px; border:2px solid transparent; background:var(--panel-2); cursor:pointer; overflow:hidden; }
+  .thumb.active{ border-color:var(--accent); }
+  .thumb.dragging{ opacity:.35; }
+  .thumb.off .thumb-media{ opacity:.3; filter:grayscale(1); }
+  .thumb.drop-before{ box-shadow:-5px 0 0 -1px var(--accent); }
+  .thumb.drop-after{ box-shadow:5px 0 0 -1px var(--accent); }
+  .thumb-media{ display:block; width:100%; height:84px; object-fit:cover; background:#000; pointer-events:none; }
+  .thumb-icon{ display:flex; align-items:center; justify-content:center; font-size:32px; }
+  .thumb-icon.canteen{ background:linear-gradient(135deg,#3a2709,#14110b); }
+  .thumb-icon.ligue1{ background:linear-gradient(135deg,#0f2c3d,#0a0c10); }
+  .thumb-type{ position:absolute; top:5px; left:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.7); font-size:11px; }
+  .thumb-flag{ position:absolute; top:62px; left:5px; right:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.78); color:var(--accent-2); font-size:10px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .thumb-actions{ position:absolute; top:4px; right:4px; display:flex; gap:3px; opacity:0; transition:opacity .15s; }
+  .thumb:hover .thumb-actions,.thumb:focus-within .thumb-actions{ opacity:1; }
+  .thumb-actions button{ width:24px; height:24px; border-radius:6px; border:none; background:rgba(0,0,0,.78); color:#fff; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .thumb-actions button:hover{ background:var(--panel-3); }
+  .thumb-actions button[data-act="del"]:hover{ background:var(--danger); }
+  .thumb-foot{ display:flex; align-items:center; gap:6px; padding:5px 7px; font-size:11px; }
+  .thumb-name{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--dim); }
+  .thumb-dur{ flex-shrink:0; font-family:var(--font-mono); color:var(--text); }
+
+  /* ================= PANNEAU DE RÉGLAGES ================= */
+  .drawer{ width:0; flex-shrink:0; overflow:hidden; background:var(--panel); border-left:1px solid transparent; transition:width .22s ease; }
+  .drawer.open{ width:min(440px, 46vw); border-left-color:var(--border); }
+  .drawer-inner{ width:min(440px, 46vw); height:100%; display:flex; flex-direction:column; }
+  .drawer-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px 0; }
+  .drawer-head h2{ margin:0; font-size:15px; }
+  .icon-btn{ width:32px; height:32px; border-radius:8px; border:none; background:transparent; color:var(--dim); font-size:18px; cursor:pointer; }
+  .icon-btn:hover{ background:var(--panel-2); color:var(--text); }
+  .tabs{ display:flex; gap:4px; padding:10px 12px 0; border-bottom:1px solid var(--border); }
+  .tab{ flex:1; padding:8px 4px 10px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .tab:hover{ color:var(--text); }
+  .tab.active{ color:var(--accent); border-bottom-color:var(--accent); }
+  .panes{ flex:1; overflow-y:auto; padding:14px; }
+  .pane{ display:none; flex-direction:column; gap:14px; }
+  .pane.active{ display:flex; }
+
+  .section{ background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .section h3{ margin:0; font-size:13px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .hint{ margin:0; font-size:12px; color:var(--dim); }
+  .hint.warn{ color:var(--danger); border:1px solid var(--danger); border-radius:8px; padding:8px 10px; }
+  .row{ display:flex; align-items:center; gap:10px; font-size:13px; min-height:30px; }
+  .row > label:first-child,.row > span:first-child{ flex:1; min-width:0; }
+  .row output{ width:44px; text-align:right; font-family:var(--font-mono); font-size:12px; color:var(--dim); }
+  .row input[type="range"]{ width:150px; accent-color:var(--accent); }
+  .field{ background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:6px 9px; font-size:13px; min-width:0; }
+  .field:focus{ outline:none; border-color:var(--accent); }
+  .field.num{ width:64px; text-align:center; }
+  select.field{ cursor:pointer; }
+  .unit{ color:var(--dim); font-size:12px; }
+  .checks{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; }
+  .checks label{ display:flex; align-items:center; gap:6px; cursor:pointer; }
+  input[type="checkbox"]{ accent-color:var(--accent); }
+  .btn-row{ display:flex; flex-wrap:wrap; gap:8px; }
+
+  .switch{ position:relative; display:inline-block; width:38px; height:22px; flex-shrink:0; cursor:pointer; }
+  .switch input{ position:absolute; opacity:0; width:0; height:0; }
+  .switch span{ position:absolute; top:0; left:0; right:0; bottom:0; border-radius:11px; background:#3a3d48; transition:background .15s; }
+  .switch span::after{ content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .switch input:checked + span{ background:var(--accent); }
+  .switch input:checked + span::after{ transform:translateX(16px); }
+  .switch input:focus-visible + span{ outline:2px solid var(--accent-2); outline-offset:2px; }
+  .section.disabled > :not(h3){ opacity:.45; }
+
+  .special{ display:flex; align-items:center; gap:10px; }
+  .special .sp-icon{ font-size:22px; width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:var(--panel-3); flex-shrink:0; }
+  .special .sp-text{ flex:1; min-width:0; font-size:13px; }
+  .special .sp-text small{ display:block; color:var(--dim); font-size:11px; }
+
+  /* Cantine */
+  .week-nav{ display:flex; align-items:center; gap:6px; }
+  .week-label{ flex:1; text-align:center; font-weight:700; font-size:13px; }
+  .days{ display:flex; flex-direction:column; gap:8px; }
+  .day{ border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; background:var(--bg); }
+  .day.today{ border-color:var(--accent); }
+  .day-name{ font-size:12px; font-weight:700; color:var(--dim); display:flex; justify-content:space-between; }
+  .day.today .day-name{ color:var(--accent); }
+  .day .field{ width:100%; background:var(--panel-2); }
+  .day-inputs{ display:grid; grid-template-columns:62px 1fr; gap:5px 8px; align-items:center; }
+  .day-inputs label{ font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .week-chip{ padding:3px 9px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--dim); font-size:11px; cursor:pointer; }
+  .week-chip:hover{ border-color:var(--accent); color:var(--text); }
+  .week-chip.current{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .save-status{ font-size:12px; color:var(--dim); }
+  .save-status.ok{ color:var(--ok); }
+
+  /* Flash info */
+  .msg-list{ display:flex; flex-direction:column; gap:6px; }
+  .msg-row{ display:flex; gap:6px; align-items:center; }
+  .msg-row .field{ flex:1; }
+
+  .kbd-list{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; color:var(--dim); }
+  kbd{ font-family:var(--font-mono); font-size:11px; padding:1px 6px; border-radius:4px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+
+  /* ================= FENÊTRE « MODIFIER UN MÉDIA » ================= */
+  .modal-backdrop{ position:fixed; top:0; left:0; right:0; bottom:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); padding:20px; }
+  .modal-backdrop.show{ display:flex; }
+  .modal{ width:min(440px,100%); background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:12px; box-shadow:0 30px 60px rgba(0,0,0,.6); }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; }
+  .modal-head h2{ margin:0; font-size:15px; }
+  .modal .row .field:not(.num){ flex:1.4; }
+  .modal-foot{ display:flex; justify-content:space-between; gap:10px; margin-top:4px; }
+
+  /* ================= NOTIFICATIONS ================= */
+  .toasts{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
+  .toast{ pointer-events:auto; display:flex; align-items:center; gap:12px; max-width:min(560px,90vw); padding:10px 12px 10px 16px; border-radius:10px; background:#23252e; border:1px solid var(--border); box-shadow:0 12px 30px rgba(0,0,0,.5); font-size:13px; opacity:0; transform:translateY(10px); transition:opacity .2s, transform .2s; }
+  .toast.in{ opacity:1; transform:none; }
+  .toast.error{ border-color:var(--danger); }
+  .toast-btn{ border:none; background:none; color:var(--accent); font-weight:700; cursor:pointer; padding:2px 4px; }
+  .toast-x{ border:none; background:none; color:var(--dim); cursor:pointer; padding:2px 4px; }
+
+  /* ================= MODE DIFFUSION (TV) ================= */
+  body.tv .topbar,body.tv .toolbar,body.tv .playlist,body.tv .drawer{ display:none; }
+  body.tv .main{ padding:0; gap:0; }
+  body.tv,body.tv .stage{ background:#000; }
+  body.tv .frame{ border-radius:0; box-shadow:none; }
+  body.tv.hide-cursor,body.tv.hide-cursor *{ cursor:none !important; }
+  .tv-ui{ position:absolute; top:16px; right:16px; z-index:50; display:none; align-items:center; gap:8px; padding:8px; border-radius:999px; background:rgba(14,15,19,.88); border:1px solid var(--border); box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  body.tv.show-ui .tv-ui{ display:flex; }
+  .tv-ui .btn{ border-radius:999px; }
+
+  @media (max-width:900px){
+    .brand-mark,.status{ display:none; }
+    .btn{ padding:8px 10px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .layer,.idle{ transition:none; }
+    .swap,.alert-card{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" id="brandLogo" src="data:image/jpeg;base64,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" alt="">
+      <span class="brand-mark">ROSA TV</span>
+      <span class="status" id="statusPill"><i></i><span id="statusText">En pause</span></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="addBtn" type="button" title="Photos, vidéos MP4 ou PDF (chaque page devient une diapo)">＋ Ajouter des médias</button>
+      <button class="btn" id="settingsBtn" type="button" aria-expanded="false">⚙ Réglages</button>
+      <button class="btn btn-accent" id="tvBtn" type="button" title="Affichage plein écran pour la TV (touche T)">📺 Lancer la diffusion</button>
+      <input type="file" id="fileInput" multiple accept="image/*,video/*,application/pdf,.pdf,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.mov,.m4v">
+      <input type="file" id="importInput" accept="application/json,.json">
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="main">
+      <div class="stage" id="stage">
+        <div class="frame" id="frame">
+          <div class="media" id="media"></div>
+
+          <div class="idle" id="idle">
+            <img id="idleLogo" alt="">
+            <div class="idle-time" id="idleTime">00:00</div>
+            <div class="idle-date" id="idleDate"></div>
+          </div>
+
+          <div class="cards" id="cards">
+            <div class="card logo-card" id="logoCard" data-pos="logo"><img id="logoCardImg" alt="Logo"></div>
+
+            <div class="card canteen-card empty" id="canteenCard" data-pos="canteen">
+              <div class="card-title">🍽️ Menu du jour</div>
+              <div id="canteenCardBody">
+                <div class="cc-label" id="canteenCardLabel">Entrée</div>
+                <div class="cc-value" id="canteenCardValue">—</div>
+              </div>
+            </div>
+
+            <div class="card culture-card" id="cultureCard" data-pos="culture">
+              <div id="cultureBody">
+                <div class="card-title"><span class="chip" id="cultureChip">EN</span><span id="cultureTitle">Vocabulaire</span></div>
+                <div class="culture-main" id="cultureMain">—</div>
+                <div class="culture-sub" id="cultureSub"></div>
+              </div>
+            </div>
+
+            <div class="card alert-card empty" id="alertCard" data-pos="alert">
+              <span class="al-icon" id="alertIcon">⚠️</span>
+              <span class="al-text" id="alertText">Alerte météo</span>
+            </div>
+          </div>
+
+          <div class="bar" id="bar">
+            <div class="bar-clock" id="barClock">
+              <div class="bar-time" id="barTime">00:00</div>
+              <div class="bar-date" id="barDate"></div>
+            </div>
+            <div class="bar-ticker empty" id="barTicker">
+              <span class="ticker-badge">Flash info</span>
+              <div class="ticker-track" id="tickerTrack"><div class="ticker-inner" id="tickerInner"></div></div>
+            </div>
+            <div class="bar-weather" id="barWeather">
+              <span class="wx-icon" id="wxIcon">🌡️</span>
+              <span class="wx-text">
+                <span class="wx-value" id="wxValue">--°C</span>
+                <span class="wx-place" id="wxPlace"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="empty-state" id="emptyState">
+            <div style="font-size:34px">🎞️</div>
+            <div class="title">Aucun média pour le moment</div>
+            <div class="desc">Ajoutez des photos, des vidéos MP4 ou des PDF (chaque page devient une diapo). Vous pouvez aussi glisser-déposer les fichiers ici.</div>
+            <button class="btn btn-accent" id="emptyAddBtn" type="button">＋ Ajouter des médias</button>
+          </div>
+
+          <div class="canteen-overlay" id="canteenOverlay"></div>
+          <div class="drop-hint">Déposez vos fichiers pour les ajouter au diaporama</div>
+        </div>
+
+        <div class="tv-ui" id="tvUi">
+          <button class="ctrl" type="button" data-cmd="prev" title="Précédent (←)">⏮</button>
+          <button class="ctrl main-ctrl" type="button" data-cmd="play" title="Lecture / pause (espace)">⏸</button>
+          <button class="ctrl" type="button" data-cmd="next" title="Suivant (→)">⏭</button>
+          <button class="ctrl" type="button" data-cmd="menu" title="Afficher le menu du jour (M)">🍽️</button>
+          <button class="btn" type="button" data-cmd="exit-tv" title="Échap">✕ Quitter la diffusion</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="ctrl" type="button" data-cmd="prev" title="Précédent (←)">⏮</button>
+        <button class="ctrl main-ctrl" type="button" data-cmd="play" title="Lecture / pause (espace)">▶</button>
+        <button class="ctrl" type="button" data-cmd="next" title="Suivant (→)">⏭</button>
+        <div class="now">
+          <div class="now-line"><span class="now-count" id="nowCount">0 / 0</span><span class="now-name" id="nowName">—</span></div>
+          <div class="progress"><div id="progressFill"></div></div>
+        </div>
+        <button class="ctrl" type="button" data-cmd="menu" id="menuCtrl" title="Afficher le menu du jour par-dessus le diaporama (M)">🍽️</button>
+      </div>
+
+      <section class="playlist">
+        <div class="playlist-head">
+          <span><b>Playlist</b> <span id="playlistInfo">(0)</span> · glissez les vignettes pour changer l'ordre</span>
+          <button class="btn btn-ghost btn-danger btn-sm" id="clearBtn" type="button">Vider la playlist</button>
+        </div>
+        <div class="strip" id="strip"></div>
+      </section>
+    </main>
+
+    <aside class="drawer" id="drawer" aria-label="Réglages">
+      <div class="drawer-inner">
+        <div class="drawer-head">
+          <h2>Réglages</h2>
+          <button class="icon-btn" id="drawerClose" type="button" title="Fermer (Échap)">✕</button>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-tab="show">Diaporama</button>
+          <button class="tab" type="button" data-tab="screen">Écran</button>
+          <button class="tab" type="button" data-tab="canteen">Cantine</button>
+          <button class="tab" type="button" data-tab="flash">Flash info</button>
+        </div>
+        <div class="panes">
+
+          <!-- ========== DIAPORAMA ========== -->
+          <div class="pane active" data-pane="show">
+            <div class="section">
+              <h3>Lecture</h3>
+              <div class="row"><label for="sDuration">Durée d'une photo (par défaut)</label><input class="field num" id="sDuration" type="number" min="1" max="600" data-bind="defaultDuration" data-min="1" data-max="600"><span class="unit">s</span></div>
+              <div class="row"><span></span><button class="btn btn-sm" type="button" id="applyDurationBtn">Appliquer à toutes les photos</button></div>
+              <div class="row"><label for="sFit">Cadrage des photos et vidéos</label>
+                <select class="field" id="sFit" data-bind="fit"><option value="contain">Afficher en entier</option><option value="cover">Remplir l'écran</option></select></div>
+              <div class="row"><label for="sAutoPlay">Lancer la lecture à l'ouverture de la page</label><label class="switch"><input type="checkbox" id="sAutoPlay" data-bind="autoPlay"><span></span></label></div>
+              <div class="row"><label for="sStartTv">Ouvrir directement en mode diffusion</label><label class="switch"><input type="checkbox" id="sStartTv" data-bind="startInTv"><span></span></label></div>
+              <div class="row"><label for="sSound">Son des vidéos</label><label class="switch"><input type="checkbox" id="sSound" data-bind="videoSound"><span></span></label></div>
+              <p class="hint">Pour une TV : activez les deux options ci-dessus, puis ouvrez la page dans le navigateur en plein écran (touche F11, ou mode « kiosque »). Le diaporama redémarre tout seul après une coupure.</p>
+            </div>
+
+            <div class="section">
+              <h3>Diapos automatiques</h3>
+              <div class="special">
+                <span class="sp-icon">🍽️</span>
+                <span class="sp-text">Menu du jour<small>Sautée automatiquement les jours sans menu.</small></span>
+                <button class="btn btn-sm" type="button" id="canteenSlideBtn">Ajouter</button>
+              </div>
+              <div class="row"><label for="sCanteenMode">Présentation du menu</label>
+                <select class="field" id="sCanteenMode" data-bind="canteenMode"><option value="full">Tout en même temps</option><option value="cycle">Entrée → Plat → Dessert</option></select></div>
+              <div class="special">
+                <span class="sp-icon">⚽</span>
+                <span class="sp-text">Ligue 1 : classement et matchs du jour<small>Données football-data.org (clé gratuite).</small></span>
+                <button class="btn btn-sm" type="button" id="ligue1SlideBtn">Ajouter</button>
+              </div>
+              <div class="row"><input class="field" id="l1Token" type="text" placeholder="Clé API football-data.org" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="l1SaveBtn">Enregistrer</button></div>
+              <p class="hint"><a href="https://www.football-data.org/client/register" target="_blank" rel="noopener" style="color:var(--accent)">Obtenir une clé gratuite →</a> <span class="save-status" id="l1Status"></span></p>
+              <p class="hint warn" id="l1FileWarn" hidden>Cette page est ouverte depuis un fichier (adresse « file:// »). football-data.org refuse ce mode : utilisez le lanceur de serveur local puis ouvrez <code>http://localhost:8000/vitrine.html</code>.</p>
+            </div>
+
+            <div class="section">
+              <h3>Sauvegarde des réglages</h3>
+              <p class="hint">Exporte les réglages, les menus de la cantine et les flash infos dans un fichier, pour les recopier sur un autre ordinateur. Les photos et vidéos ne sont pas incluses.</p>
+              <div class="btn-row">
+                <button class="btn btn-sm" type="button" id="exportBtn">⬇ Exporter</button>
+                <button class="btn btn-sm" type="button" id="importBtn">⬆ Importer</button>
+              </div>
+              <p class="hint" id="storageInfo"></p>
+            </div>
+
+            <div class="section">
+              <h3>Raccourcis clavier</h3>
+              <div class="kbd-list">
+                <kbd>Espace</kbd><span>Lecture / pause</span>
+                <kbd>← →</kbd><span>Diapo précédente / suivante</span>
+                <kbd>T</kbd><span>Lancer / quitter la diffusion</span>
+                <kbd>M</kbd><span>Afficher / masquer le menu du jour</span>
+                <kbd>Échap</kbd><span>Fermer / quitter la diffusion</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== ÉCRAN (widgets) ========== -->
+          <div class="pane" data-pane="screen">
+            <p class="hint">Astuce : sur l'aperçu, faites glisser les encadrés (logo, menu, coin culture, alerte) pour les placer où vous voulez.</p>
+
+            <div class="section">
+              <h3>Bandeau <span class="unit">horloge · flash info · météo</span></h3>
+              <div class="row"><label for="wClock">Heure et date</label><label class="switch"><input type="checkbox" id="wClock" data-bind="w.clock.on"><span></span></label></div>
+              <div class="row"><label for="wFlash">Flash info défilant</label><label class="switch"><input type="checkbox" id="wFlash" data-bind="w.flash.on"><span></span></label></div>
+              <div class="row"><label for="wFlashSpeed">Vitesse du flash info</label><input type="range" id="wFlashSpeed" min="1" max="10" step="1" data-bind="w.flash.speed"><output></output></div>
+              <div class="row"><label for="wWeather">Météo</label><label class="switch"><input type="checkbox" id="wWeather" data-bind="w.weather.on"><span></span></label></div>
+              <div class="checks" id="wxMetrics">
+                <label><input type="checkbox" data-bind="w.weather.metrics.temp"> Température</label>
+                <label><input type="checkbox" data-bind="w.weather.metrics.wind"> Vent</label>
+                <label><input type="checkbox" data-bind="w.weather.metrics.humidity"> Humidité</label>
+                <label><input type="checkbox" data-bind="w.weather.metrics.precip"> Pluie du jour</label>
+                <label><input type="checkbox" data-bind="w.weather.metrics.uv"> Indice UV</label>
+              </div>
+              <div class="row"><label for="wWeatherSpeed">Changement d'info météo toutes les</label><input class="field num" type="number" id="wWeatherSpeed" min="2" max="60" data-bind="w.weather.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
+              <div class="row"><label for="bPos">Position</label><select class="field" id="bPos" data-bind="bar.pos"><option value="bottom">En bas</option><option value="top">En haut</option></select></div>
+              <div class="row"><label for="bMode">Placement</label><select class="field" id="bMode" data-bind="bar.mode"><option value="reserve">À côté de l'image (ne cache rien)</option><option value="overlay">Par-dessus l'image</option></select></div>
+              <div class="row"><label for="bSize">Taille</label><input type="range" id="bSize" min="60" max="160" step="5" data-bind="bar.size"><output></output></div>
+            </div>
+
+            <div class="section" data-widget="logo">
+              <h3>Logo <label class="switch"><input type="checkbox" data-bind="w.logo.on"><span></span></label></h3>
+              <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.logo.size"><output></output></div>
+            </div>
+
+            <div class="section" data-widget="canteen">
+              <h3>Encadré « Menu du jour » <label class="switch"><input type="checkbox" data-bind="w.canteen.on"><span></span></label></h3>
+              <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.canteen.size"><output></output></div>
+              <div class="row"><label>Durée par plat</label><input class="field num" type="number" min="2" max="60" data-bind="w.canteen.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
+              <p class="hint">Le menu se remplit dans l'onglet « Cantine ». L'encadré se masque les jours sans menu.</p>
+            </div>
+
+            <div class="section" data-widget="culture">
+              <h3>Coin culture <label class="switch"><input type="checkbox" data-bind="w.culture.on"><span></span></label></h3>
+              <div class="checks">
+                <label><input type="checkbox" data-bind="w.culture.src.world"> Heure du monde</label>
+                <label><input type="checkbox" data-bind="w.culture.src.en"> Anglais</label>
+                <label><input type="checkbox" data-bind="w.culture.src.es"> Espagnol</label>
+                <label><input type="checkbox" data-bind="w.culture.src.de"> Allemand</label>
+              </div>
+              <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.culture.size"><output></output></div>
+              <div class="row"><label>Changement toutes les</label><input class="field num" type="number" min="2" max="60" data-bind="w.culture.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
+            </div>
+
+            <div class="section" data-widget="alert">
+              <h3>Alerte météo <label class="switch"><input type="checkbox" data-bind="w.alert.on"><span></span></label></h3>
+              <p class="hint">S'affiche seule en cas de vigilance orange ou rouge sur l'Essonne (données Météo-France via l'open data Île-de-France).</p>
+              <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.alert.size"><output></output></div>
+              <div class="row"><label>Changement toutes les</label><input class="field num" type="number" min="2" max="60" data-bind="w.alert.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="alertTestBtn">🧪 Tester l'affichage</button></div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-sm" type="button" id="resetPosBtn">↺ Replacer les encadrés</button>
+              <button class="btn btn-sm" type="button" id="resetSizeBtn">↺ Tailles par défaut</button>
+            </div>
+          </div>
+
+          <!-- ========== CANTINE ========== -->
+          <div class="pane" data-pane="canteen">
+            <div class="section">
+              <div class="week-nav">
+                <button class="btn btn-sm" type="button" id="weekPrev" title="Semaine précédente">◀</button>
+                <span class="week-label" id="weekLabel">Semaine du …</span>
+                <button class="btn btn-sm" type="button" id="weekNext" title="Semaine suivante">▶</button>
+              </div>
+              <div class="btn-row" style="justify-content:center"><button class="btn btn-sm btn-ghost" type="button" id="weekToday">Revenir à cette semaine</button></div>
+              <div class="days" id="days"></div>
+              <div class="row"><span class="save-status" id="canteenStatus">Enregistrement automatique.</span><button class="btn btn-sm btn-ghost btn-danger" type="button" id="weekClear">Vider la semaine</button></div>
+            </div>
+            <div class="section">
+              <h3>Semaines déjà remplies</h3>
+              <div class="chips" id="weekChips"></div>
+            </div>
+          </div>
+
+          <!-- ========== FLASH INFO ========== -->
+          <div class="pane" data-pane="flash">
+            <div class="section">
+              <h3>Messages qui défilent dans le bandeau</h3>
+              <p class="hint">Enregistrement automatique. Touche Entrée pour ajouter un nouveau message. Laissez la liste vide pour masquer le flash info.</p>
+              <div class="msg-list" id="msgList"></div>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="msgAdd">＋ Ajouter un message</button></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Fenêtre de modification d'un média -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-head"><h2 id="itemModalTitle">Modifier la diapo</h2><button class="icon-btn" type="button" id="itemClose" title="Fermer">✕</button></div>
+    <div class="row"><label for="itemName">Nom</label><input class="field" id="itemName" type="text"></div>
+    <div class="row" id="itemDurRow"><label for="itemDur">Durée d'affichage</label><input class="field num" id="itemDur" type="number" min="1" max="600"><span class="unit">s</span></div>
+    <div class="row"><label for="itemOn">Afficher dans le diaporama</label><label class="switch"><input type="checkbox" id="itemOn"><span></span></label></div>
+    <div class="row"><label for="itemFrom">À partir du</label><input class="field" id="itemFrom" type="date"></div>
+    <div class="row"><label for="itemTo">Jusqu'au (inclus)</label><input class="field" id="itemTo" type="date"></div>
+    <p class="hint">Laissez les dates vides pour afficher la diapo tout le temps. Pratique pour une affiche d'événement : elle disparaîtra seule après la date.</p>
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" type="button" id="itemDelete">Supprimer</button>
+      <button class="btn btn-accent btn-sm" type="button" id="itemOk">Terminé</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =====================================================================
+     CONFIGURATION (à adapter si besoin)
+     ===================================================================== */
+  const CONFIG = {
+    placeLabel: 'Lisses (91)',
+    lat: 48.598,
+    lon: 2.425,
+    alertDep: '91',
+    alertUrl: 'https://data.iledefrance.fr/api/records/1.0/search/?dataset=meteo-vigilance-niveau-departemental-idf&rows=50',
+    ligue1Competition: 'FL1',
+    pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+  };
+
+  // [français, anglais, espagnol, allemand]
+  const VOCAB = [
+    ["chien", "dog", "perro", "Hund"],
+    ["chat", "cat", "gato", "Katze"],
+    ["cheval", "horse", "caballo", "Pferd"],
+    ["vache", "cow", "vaca", "Kuh"],
+    ["cochon", "pig", "cerdo", "Schwein"],
+    ["mouton", "sheep", "oveja", "Schaf"],
+    ["chèvre", "goat", "cabra", "Ziege"],
+    ["lapin", "rabbit", "conejo", "Kaninchen"],
+    ["souris", "mouse", "ratón", "Maus"],
+    ["rat", "rat", "rata", "Ratte"],
+    ["oiseau", "bird", "pájaro", "Vogel"],
+    ["poule", "hen", "gallina", "Henne"],
+    ["coq", "rooster", "gallo", "Hahn"],
+    ["canard", "duck", "pato", "Ente"],
+    ["oie", "goose", "oca", "Gans"],
+    ["dindon", "turkey", "pavo", "Truthahn"],
+    ["poisson", "fish", "pez", "Fisch"],
+    ["requin", "shark", "tiburón", "Hai"],
+    ["baleine", "whale", "ballena", "Wal"],
+    ["dauphin", "dolphin", "delfín", "Delfin"],
+    ["grenouille", "frog", "rana", "Frosch"],
+    ["serpent", "snake", "serpiente", "Schlange"],
+    ["lézard", "lizard", "lagarto", "Eidechse"],
+    ["tortue", "turtle", "tortuga", "Schildkröte"],
+    ["araignée", "spider", "araña", "Spinne"],
+    ["abeille", "bee", "abeja", "Biene"],
+    ["papillon", "butterfly", "mariposa", "Schmetterling"],
+    ["fourmi", "ant", "hormiga", "Ameise"],
+    ["mouche", "fly", "mosca", "Fliege"],
+    ["moustique", "mosquito", "mosquito", "Mücke"],
+    ["lion", "lion", "león", "Löwe"],
+    ["tigre", "tiger", "tigre", "Tiger"],
+    ["éléphant", "elephant", "elefante", "Elefant"],
+    ["girafe", "giraffe", "jirafa", "Giraffe"],
+    ["singe", "monkey", "mono", "Affe"],
+    ["ours", "bear", "oso", "Bär"],
+    ["loup", "wolf", "lobo", "Wolf"],
+    ["renard", "fox", "zorro", "Fuchs"],
+    ["cerf", "deer", "ciervo", "Hirsch"],
+    ["écureuil", "squirrel", "ardilla", "Eichhörnchen"],
+    ["hérisson", "hedgehog", "erizo", "Igel"],
+    ["chouette", "owl", "búho", "Eule"],
+    ["aigle", "eagle", "águila", "Adler"],
+    ["pigeon", "pigeon", "paloma", "Taube"],
+    ["crabe", "crab", "cangrejo", "Krabbe"],
+    ["pieuvre", "octopus", "pulpo", "Krake"],
+    ["escargot", "snail", "caracol", "Schnecke"],
+    ["kangourou", "kangaroo", "canguro", "Känguru"],
+    ["pain", "bread", "pan", "Brot"],
+    ["beurre", "butter", "mantequilla", "Butter"],
+    ["fromage", "cheese", "queso", "Käse"],
+    ["lait", "milk", "leche", "Milch"],
+    ["œuf", "egg", "huevo", "Ei"],
+    ["sucre", "sugar", "azúcar", "Zucker"],
+    ["sel", "salt", "sal", "Salz"],
+    ["poivre", "pepper", "pimienta", "Pfeffer"],
+    ["huile", "oil", "aceite", "Öl"],
+    ["farine", "flour", "harina", "Mehl"],
+    ["riz", "rice", "arroz", "Reis"],
+    ["pâtes", "pasta", "pasta", "Nudeln"],
+    ["viande", "meat", "carne", "Fleisch"],
+    ["poulet", "chicken", "pollo", "Hähnchen"],
+    ["bœuf", "beef", "buey", "Rindfleisch"],
+    ["porc", "pork", "cerdo", "Schweinefleisch"],
+    ["jambon", "ham", "jamón", "Schinken"],
+    ["saucisse", "sausage", "salchicha", "Wurst"],
+    ["soupe", "soup", "sopa", "Suppe"],
+    ["salade", "salad", "ensalada", "Salat"],
+    ["pomme", "apple", "manzana", "Apfel"],
+    ["poire", "pear", "pera", "Birne"],
+    ["banane", "banana", "plátano", "Banane"],
+    ["orange", "orange", "naranja", "Orange"],
+    ["citron", "lemon", "limón", "Zitrone"],
+    ["fraise", "strawberry", "fresa", "Erdbeere"],
+    ["cerise", "cherry", "cereza", "Kirsche"],
+    ["raisin", "grape", "uva", "Traube"],
+    ["ananas", "pineapple", "piña", "Ananas"],
+    ["pêche", "peach", "melocotón", "Pfirsich"],
+    ["carotte", "carrot", "zanahoria", "Karotte"],
+    ["pomme de terre", "potato", "patata", "Kartoffel"],
+    ["tomate", "tomato", "tomate", "Tomate"],
+    ["oignon", "onion", "cebolla", "Zwiebel"],
+    ["ail", "garlic", "ajo", "Knoblauch"],
+    ["haricot", "bean", "judía", "Bohne"],
+    ["petit pois", "pea", "guisante", "Erbse"],
+    ["champignon", "mushroom", "champiñón", "Pilz"],
+    ["concombre", "cucumber", "pepino", "Gurke"],
+    ["chocolat", "chocolate", "chocolate", "Schokolade"],
+    ["gâteau", "cake", "pastel", "Kuchen"],
+    ["biscuit", "biscuit", "galleta", "Keks"],
+    ["confiture", "jam", "mermelada", "Marmelade"],
+    ["miel", "honey", "miel", "Honig"],
+    ["café", "coffee", "café", "Kaffee"],
+    ["thé", "tea", "té", "Tee"],
+    ["eau", "water", "agua", "Wasser"],
+    ["jus", "juice", "zumo", "Saft"],
+    ["vin", "wine", "vino", "Wein"],
+    ["bière", "beer", "cerveza", "Bier"],
+    ["glace", "ice cream", "helado", "Speiseeis"],
+    ["dessert", "dessert", "postre", "Nachtisch"],
+    ["petit-déjeuner", "breakfast", "desayuno", "Frühstück"],
+    ["déjeuner", "lunch", "almuerzo", "Mittagessen"],
+    ["dîner", "dinner", "cena", "Abendessen"],
+    ["repas", "meal", "comida", "Mahlzeit"],
+    ["maison", "house", "casa", "Haus"],
+    ["appartement", "flat", "piso", "Wohnung"],
+    ["chambre", "bedroom", "habitación", "Schlafzimmer"],
+    ["cuisine", "kitchen", "cocina", "Küche"],
+    ["salle de bain", "bathroom", "baño", "Badezimmer"],
+    ["salon", "living room", "salón", "Wohnzimmer"],
+    ["jardin", "garden", "jardín", "Garten"],
+    ["garage", "garage", "garaje", "Garage"],
+    ["porte", "door", "puerta", "Tür"],
+    ["fenêtre", "window", "ventana", "Fenster"],
+    ["mur", "wall", "pared", "Wand"],
+    ["toit", "roof", "tejado", "Dach"],
+    ["escalier", "staircase", "escalera", "Treppe"],
+    ["plafond", "ceiling", "techo", "Decke"],
+    ["sol", "floor", "suelo", "Boden"],
+    ["clé", "key", "llave", "Schlüssel"],
+    ["table", "table", "mesa", "Tisch"],
+    ["chaise", "chair", "silla", "Stuhl"],
+    ["lit", "bed", "cama", "Bett"],
+    ["armoire", "wardrobe", "armario", "Schrank"],
+    ["canapé", "sofa", "sofá", "Sofa"],
+    ["étagère", "shelf", "estantería", "Regal"],
+    ["lampe", "lamp", "lámpara", "Lampe"],
+    ["miroir", "mirror", "espejo", "Spiegel"],
+    ["tapis", "rug", "alfombra", "Teppich"],
+    ["rideau", "curtain", "cortina", "Vorhang"],
+    ["horloge", "clock", "reloj", "Uhr"],
+    ["oreiller", "pillow", "almohada", "Kissen"],
+    ["couverture", "blanket", "manta", "Bettdecke"],
+    ["tiroir", "drawer", "cajón", "Schublade"],
+    ["réfrigérateur", "fridge", "nevera", "Kühlschrank"],
+    ["four", "oven", "horno", "Ofen"],
+    ["famille", "family", "familia", "Familie"],
+    ["père", "father", "padre", "Vater"],
+    ["mère", "mother", "madre", "Mutter"],
+    ["parents", "parents", "padres", "Eltern"],
+    ["fils", "son", "hijo", "Sohn"],
+    ["fille", "daughter", "hija", "Tochter"],
+    ["frère", "brother", "hermano", "Bruder"],
+    ["sœur", "sister", "hermana", "Schwester"],
+    ["grand-père", "grandfather", "abuelo", "Großvater"],
+    ["grand-mère", "grandmother", "abuela", "Großmutter"],
+    ["oncle", "uncle", "tío", "Onkel"],
+    ["tante", "aunt", "tía", "Tante"],
+    ["cousin", "cousin", "primo", "Cousin"],
+    ["neveu", "nephew", "sobrino", "Neffe"],
+    ["nièce", "niece", "sobrina", "Nichte"],
+    ["mari", "husband", "marido", "Ehemann"],
+    ["femme", "wife", "esposa", "Ehefrau"],
+    ["bébé", "baby", "bebé", "Baby"],
+    ["enfant", "child", "niño", "Kind"],
+    ["ami", "friend", "amigo", "Freund"],
+    ["tête", "head", "cabeza", "Kopf"],
+    ["visage", "face", "cara", "Gesicht"],
+    ["œil", "eye", "ojo", "Auge"],
+    ["nez", "nose", "nariz", "Nase"],
+    ["bouche", "mouth", "boca", "Mund"],
+    ["oreille", "ear", "oreja", "Ohr"],
+    ["dent", "tooth", "diente", "Zahn"],
+    ["cheveux", "hair", "pelo", "Haare"],
+    ["cou", "neck", "cuello", "Hals"],
+    ["épaule", "shoulder", "hombro", "Schulter"],
+    ["bras", "arm", "brazo", "Arm"],
+    ["main", "hand", "mano", "Hand"],
+    ["doigt", "finger", "dedo", "Finger"],
+    ["jambe", "leg", "pierna", "Bein"],
+    ["genou", "knee", "rodilla", "Knie"],
+    ["pied", "foot", "pie", "Fuß"],
+    ["dos", "back", "espalda", "Rücken"],
+    ["ventre", "stomach", "vientre", "Bauch"],
+    ["cœur", "heart", "corazón", "Herz"],
+    ["peau", "skin", "piel", "Haut"],
+    ["sang", "blood", "sangre", "Blut"],
+    ["os", "bone", "hueso", "Knochen"],
+    ["langue", "tongue", "lengua", "Zunge"],
+    ["menton", "chin", "barbilla", "Kinn"],
+    ["sourcil", "eyebrow", "ceja", "Augenbraue"],
+    ["poitrine", "chest", "pecho", "Brust"],
+    ["coude", "elbow", "codo", "Ellbogen"],
+    ["cheville", "ankle", "tobillo", "Knöchel"],
+    ["ongle", "nail", "uña", "Nagel"],
+    ["joue", "cheek", "mejilla", "Wange"],
+    ["vêtement", "clothes", "ropa", "Kleidung"],
+    ["pantalon", "trousers", "pantalón", "Hose"],
+    ["robe", "dress", "vestido", "Kleid"],
+    ["jupe", "skirt", "falda", "Rock"],
+    ["chemise", "shirt", "camisa", "Hemd"],
+    ["tee-shirt", "t-shirt", "camiseta", "T-Shirt"],
+    ["pull", "sweater", "jersey", "Pullover"],
+    ["veste", "jacket", "chaqueta", "Jacke"],
+    ["manteau", "coat", "abrigo", "Mantel"],
+    ["chaussure", "shoe", "zapato", "Schuh"],
+    ["botte", "boot", "bota", "Stiefel"],
+    ["chaussette", "sock", "calcetín", "Socke"],
+    ["chapeau", "hat", "sombrero", "Hut"],
+    ["écharpe", "scarf", "bufanda", "Schal"],
+    ["gant", "glove", "guante", "Handschuh"],
+    ["ceinture", "belt", "cinturón", "Gürtel"],
+    ["cravate", "tie", "corbata", "Krawatte"],
+    ["short", "shorts", "pantalón corto", "Shorts"],
+    ["maillot de bain", "swimsuit", "bañador", "Badeanzug"],
+    ["pyjama", "pyjamas", "pijama", "Pyjama"],
+    ["sac", "bag", "bolso", "Tasche"],
+    ["sac à dos", "backpack", "mochila", "Rucksack"],
+    ["lunettes", "glasses", "gafas", "Brille"],
+    ["montre", "watch", "reloj de pulsera", "Armbanduhr"],
+    ["bijou", "jewel", "joya", "Schmuck"],
+    ["bouton", "button", "botón", "Knopf"],
+    ["rouge", "red", "rojo", "rot"],
+    ["bleu", "blue", "azul", "blau"],
+    ["vert", "green", "verde", "grün"],
+    ["jaune", "yellow", "amarillo", "gelb"],
+    ["noir", "black", "negro", "schwarz"],
+    ["blanc", "white", "blanco", "weiß"],
+    ["gris", "grey", "gris", "grau"],
+    ["marron", "brown", "marrón", "braun"],
+    ["rose", "pink", "rosa", "rosa"],
+    ["violet", "purple", "violeta", "violett"],
+    ["orange (couleur)", "orange (colour)", "naranja (color)", "orange"],
+    ["doré", "golden", "dorado", "golden"],
+    ["un", "one", "uno", "eins"],
+    ["deux", "two", "dos", "zwei"],
+    ["trois", "three", "tres", "drei"],
+    ["quatre", "four", "cuatro", "vier"],
+    ["cinq", "five", "cinco", "fünf"],
+    ["six", "six", "seis", "sechs"],
+    ["sept", "seven", "siete", "sieben"],
+    ["huit", "eight", "ocho", "acht"],
+    ["neuf", "nine", "nueve", "neun"],
+    ["dix", "ten", "diez", "zehn"],
+    ["onze", "eleven", "once", "elf"],
+    ["douze", "twelve", "doce", "zwölf"],
+    ["vingt", "twenty", "veinte", "zwanzig"],
+    ["trente", "thirty", "treinta", "dreißig"],
+    ["cent", "one hundred", "cien", "hundert"],
+    ["mille", "one thousand", "mil", "tausend"],
+    ["premier", "first", "primero", "erste"],
+    ["deuxième", "second", "segundo", "zweite"],
+    ["troisième", "third", "tercero", "dritte"],
+    ["dernier", "last", "último", "letzte"],
+    ["lundi", "Monday", "lunes", "Montag"],
+    ["mardi", "Tuesday", "martes", "Dienstag"],
+    ["mercredi", "Wednesday", "miércoles", "Mittwoch"],
+    ["jeudi", "Thursday", "jueves", "Donnerstag"],
+    ["vendredi", "Friday", "viernes", "Freitag"],
+    ["samedi", "Saturday", "sábado", "Samstag"],
+    ["dimanche", "Sunday", "domingo", "Sonntag"],
+    ["janvier", "January", "enero", "Januar"],
+    ["février", "February", "febrero", "Februar"],
+    ["mars", "March", "marzo", "März"],
+    ["avril", "April", "abril", "April"],
+    ["mai", "May", "mayo", "Mai"],
+    ["juin", "June", "junio", "Juni"],
+    ["juillet", "July", "julio", "Juli"],
+    ["août", "August", "agosto", "August"],
+    ["septembre", "September", "septiembre", "September"],
+    ["octobre", "October", "octubre", "Oktober"],
+    ["novembre", "November", "noviembre", "November"],
+    ["décembre", "December", "diciembre", "Dezember"],
+    ["printemps", "spring", "primavera", "Frühling"],
+    ["été", "summer", "verano", "Sommer"],
+    ["automne", "autumn", "otoño", "Herbst"],
+    ["hiver", "winter", "invierno", "Winter"],
+    ["semaine", "week", "semana", "Woche"],
+    ["mois", "month", "mes", "Monat"],
+    ["année", "year", "año", "Jahr"],
+    ["jour", "day", "día", "Tag"],
+    ["nuit", "night", "noche", "Nacht"],
+    ["matin", "morning", "mañana", "Morgen"],
+    ["soir", "evening", "tarde", "Abend"],
+    ["aujourd'hui", "today", "hoy", "heute"],
+    ["demain", "tomorrow", "mañana", "morgen"],
+    ["hier", "yesterday", "ayer", "gestern"],
+    ["école", "school", "escuela", "Schule"],
+    ["collège", "secondary school", "instituto", "Gymnasium"],
+    ["classe", "classroom", "clase", "Klasse"],
+    ["professeur", "teacher", "profesor", "Lehrer"],
+    ["élève", "pupil", "alumno", "Schüler"],
+    ["directeur", "headteacher", "director", "Schulleiter"],
+    ["cahier", "exercise book", "cuaderno", "Heft"],
+    ["livre", "book", "libro", "Buch"],
+    ["stylo", "pen", "bolígrafo", "Kugelschreiber"],
+    ["crayon", "pencil", "lápiz", "Bleistift"],
+    ["gomme", "eraser", "goma", "Radiergummi"],
+    ["règle", "ruler", "regla", "Lineal"],
+    ["ciseaux", "scissors", "tijeras", "Schere"],
+    ["colle", "glue", "pegamento", "Klebstoff"],
+    ["trousse", "pencil case", "estuche", "Federmäppchen"],
+    ["cartable", "schoolbag", "cartera", "Schultasche"],
+    ["tableau", "board", "pizarra", "Tafel"],
+    ["bureau", "desk", "escritorio", "Schreibtisch"],
+    ["leçon", "lesson", "lección", "Lektion"],
+    ["devoir", "homework", "deberes", "Hausaufgabe"],
+    ["examen", "exam", "examen", "Prüfung"],
+    ["note", "mark", "nota", "Note"],
+    ["question", "question", "pregunta", "Frage"],
+    ["réponse", "answer", "respuesta", "Antwort"],
+    ["mathématiques", "maths", "matemáticas", "Mathematik"],
+    ["histoire", "history", "historia", "Geschichte"],
+    ["géographie", "geography", "geografía", "Erdkunde"],
+    ["sciences", "science", "ciencias", "Naturwissenschaften"],
+    ["musique", "music", "música", "Musik"],
+    ["dessin", "drawing", "dibujo", "Zeichnung"],
+    ["sport", "sport", "deporte", "Sport"],
+    ["récréation", "break", "recreo", "Pause"],
+    ["vacances", "holidays", "vacaciones", "Ferien"],
+    ["emploi du temps", "timetable", "horario", "Stundenplan"],
+    ["médecin", "doctor", "médico", "Arzt"],
+    ["infirmier", "nurse", "enfermero", "Krankenpfleger"],
+    ["dentiste", "dentist", "dentista", "Zahnarzt"],
+    ["pompier", "firefighter", "bombero", "Feuerwehrmann"],
+    ["policier", "police officer", "policía", "Polizist"],
+    ["avocat", "lawyer", "abogado", "Anwalt"],
+    ["ingénieur", "engineer", "ingeniero", "Ingenieur"],
+    ["cuisinier", "cook", "cocinero", "Koch"],
+    ["boulanger", "baker", "panadero", "Bäcker"],
+    ["boucher", "butcher", "carnicero", "Metzger"],
+    ["agriculteur", "farmer", "agricultor", "Landwirt"],
+    ["pêcheur", "fisherman", "pescador", "Fischer"],
+    ["chanteur", "singer", "cantante", "Sänger"],
+    ["acteur", "actor", "actor", "Schauspieler"],
+    ["écrivain", "writer", "escritor", "Schriftsteller"],
+    ["peintre", "painter", "pintor", "Maler"],
+    ["musicien", "musician", "músico", "Musiker"],
+    ["journaliste", "journalist", "periodista", "Journalist"],
+    ["vendeur", "salesman", "vendedor", "Verkäufer"],
+    ["serveur", "waiter", "camarero", "Kellner"],
+    ["chauffeur", "driver", "conductor", "Fahrer"],
+    ["pilote", "pilot", "piloto", "Pilot"],
+    ["facteur", "postman", "cartero", "Briefträger"],
+    ["secrétaire", "secretary", "secretario", "Sekretär"],
+    ["architecte", "architect", "arquitecto", "Architekt"],
+    ["électricien", "electrician", "electricista", "Elektriker"],
+    ["plombier", "plumber", "fontanero", "Klempner"],
+    ["coiffeur", "hairdresser", "peluquero", "Friseur"],
+    ["footballeur", "footballer", "futbolista", "Fußballspieler"],
+    ["scientifique", "scientist", "científico", "Wissenschaftler"],
+    ["arbre", "tree", "árbol", "Baum"],
+    ["fleur", "flower", "flor", "Blume"],
+    ["herbe", "grass", "hierba", "Gras"],
+    ["feuille", "leaf", "hoja", "Blatt"],
+    ["forêt", "forest", "bosque", "Wald"],
+    ["montagne", "mountain", "montaña", "Berg"],
+    ["rivière", "river", "río", "Fluss"],
+    ["lac", "lake", "lago", "See"],
+    ["mer", "sea", "mar", "Meer"],
+    ["océan", "ocean", "océano", "Ozean"],
+    ["plage", "beach", "playa", "Strand"],
+    ["île", "island", "isla", "Insel"],
+    ["désert", "desert", "desierto", "Wüste"],
+    ["ciel", "sky", "cielo", "Himmel"],
+    ["soleil", "sun", "sol", "Sonne"],
+    ["lune", "moon", "luna", "Mond"],
+    ["étoile", "star", "estrella", "Stern"],
+    ["nuage", "cloud", "nube", "Wolke"],
+    ["pluie", "rain", "lluvia", "Regen"],
+    ["neige", "snow", "nieve", "Schnee"],
+    ["vent", "wind", "viento", "Wind"],
+    ["tempête", "storm", "tormenta", "Sturm"],
+    ["glace (nature)", "ice", "hielo", "Eis"],
+    ["terre", "earth", "tierra", "Erde"],
+    ["pierre", "stone", "piedra", "Stein"],
+    ["sable", "sand", "arena", "Sand"],
+    ["feu", "fire", "fuego", "Feuer"],
+    ["fumée", "smoke", "humo", "Rauch"],
+    ["vallée", "valley", "valle", "Tal"],
+    ["colline", "hill", "colina", "Hügel"],
+    ["racine", "root", "raíz", "Wurzel"],
+    ["branche", "branch", "rama", "Ast"],
+    ["voiture", "car", "coche", "Auto"],
+    ["vélo", "bicycle", "bicicleta", "Fahrrad"],
+    ["moto", "motorbike", "moto", "Motorrad"],
+    ["bus", "bus", "autobús", "Bus"],
+    ["train", "train", "tren", "Zug"],
+    ["avion", "plane", "avión", "Flugzeug"],
+    ["bateau", "boat", "barco", "Boot"],
+    ["camion", "truck", "camión", "Lastwagen"],
+    ["taxi", "taxi", "taxi", "Taxi"],
+    ["métro", "subway", "metro", "U-Bahn"],
+    ["route", "road", "carretera", "Weg"],
+    ["rue", "street", "calle", "Straße"],
+    ["pont", "bridge", "puente", "Brücke"],
+    ["aéroport", "airport", "aeropuerto", "Flughafen"],
+    ["gare", "train station", "estación", "Bahnhof"],
+    ["port", "harbour", "puerto", "Hafen"],
+    ["billet", "ticket", "billete", "Fahrkarte"],
+    ["voyage", "journey", "viaje", "Reise"],
+    ["valise", "suitcase", "maleta", "Koffer"],
+    ["passeport", "passport", "pasaporte", "Reisepass"],
+    ["être", "to be", "ser", "sein"],
+    ["avoir", "to have", "tener", "haben"],
+    ["faire", "to do", "hacer", "machen"],
+    ["aller", "to go", "ir", "gehen"],
+    ["venir", "to come", "venir", "kommen"],
+    ["voir", "to see", "ver", "sehen"],
+    ["regarder", "to watch", "mirar", "schauen"],
+    ["écouter", "to listen", "escuchar", "hören"],
+    ["parler", "to speak", "hablar", "sprechen"],
+    ["dire", "to say", "decir", "sagen"],
+    ["demander", "to ask", "preguntar", "fragen"],
+    ["répondre", "to answer", "responder", "antworten"],
+    ["manger", "to eat", "comer", "essen"],
+    ["boire", "to drink", "beber", "trinken"],
+    ["dormir", "to sleep", "dormir", "schlafen"],
+    ["réveiller (se)", "to wake up", "despertarse", "aufwachen"],
+    ["marcher", "to walk", "caminar", "laufen"],
+    ["courir", "to run", "correr", "rennen"],
+    ["sauter", "to jump", "saltar", "springen"],
+    ["nager", "to swim", "nadar", "schwimmen"],
+    ["voler (oiseau)", "to fly", "volar", "fliegen"],
+    ["tomber", "to fall", "caer", "fallen"],
+    ["monter", "to go up", "subir", "hochgehen"],
+    ["descendre", "to go down", "bajar", "runtergehen"],
+    ["ouvrir", "to open", "abrir", "öffnen"],
+    ["fermer", "to close", "cerrar", "schließen"],
+    ["donner", "to give", "dar", "geben"],
+    ["prendre", "to take", "tomar", "nehmen"],
+    ["acheter", "to buy", "comprar", "kaufen"],
+    ["vendre", "to sell", "vender", "verkaufen"],
+    ["payer", "to pay", "pagar", "bezahlen"],
+    ["chercher", "to look for", "buscar", "suchen"],
+    ["trouver", "to find", "encontrar", "finden"],
+    ["perdre", "to lose", "perder", "verlieren"],
+    ["gagner", "to win", "ganar", "gewinnen"],
+    ["jouer", "to play", "jugar", "spielen"],
+    ["travailler", "to work", "trabajar", "arbeiten"],
+    ["étudier", "to study", "estudiar", "studieren"],
+    ["apprendre", "to learn", "aprender", "lernen"],
+    ["enseigner", "to teach", "enseñar", "unterrichten"],
+    ["lire", "to read", "leer", "lesen"],
+    ["écrire", "to write", "escribir", "schreiben"],
+    ["compter", "to count", "contar", "zählen"],
+    ["penser", "to think", "pensar", "denken"],
+    ["savoir", "to know", "saber", "wissen"],
+    ["comprendre", "to understand", "entender", "verstehen"],
+    ["aimer", "to like", "gustar", "mögen"],
+    ["détester", "to hate", "odiar", "hassen"],
+    ["vouloir", "to want", "querer", "wollen"],
+    ["pouvoir", "to be able to", "poder", "können"],
+    ["devoir (obligation)", "to have to", "deber", "müssen"],
+    ["aider", "to help", "ayudar", "helfen"],
+    ["commencer", "to start", "empezar", "anfangen"],
+    ["finir", "to finish", "terminar", "beenden"],
+    ["attendre", "to wait", "esperar", "warten"],
+    ["rester", "to stay", "quedarse", "bleiben"],
+    ["partir", "to leave", "partir", "weggehen"],
+    ["arriver", "to arrive", "llegar", "ankommen"],
+    ["entrer", "to enter", "entrar", "eintreten"],
+    ["sortir", "to go out", "salir", "hinausgehen"],
+    ["construire", "to build", "construir", "bauen"],
+    ["casser", "to break", "romper", "zerbrechen"],
+    ["laver", "to wash", "lavar", "waschen"],
+    ["nettoyer", "to clean", "limpiar", "putzen"],
+    ["cuisiner", "to cook", "cocinar", "kochen"],
+    ["chanter", "to sing", "cantar", "singen"],
+    ["danser", "to dance", "bailar", "tanzen"],
+    ["rire", "to laugh", "reír", "lachen"],
+    ["pleurer", "to cry", "llorar", "weinen"],
+    ["sourire", "to smile", "sonreír", "lächeln"],
+    ["crier", "to shout", "gritar", "schreien"],
+    ["appeler", "to call", "llamar", "rufen"],
+    ["grand", "big", "grande", "groß"],
+    ["petit", "small", "pequeño", "klein"],
+    ["long", "long", "largo", "lang"],
+    ["court", "short", "corto", "kurz"],
+    ["large", "wide", "ancho", "breit"],
+    ["étroit", "narrow", "estrecho", "eng"],
+    ["haut", "high", "alto", "hoch"],
+    ["bas", "low", "bajo", "niedrig"],
+    ["lourd", "heavy", "pesado", "schwer"],
+    ["léger", "light", "ligero", "leicht"],
+    ["rapide", "fast", "rápido", "schnell"],
+    ["lent", "slow", "lento", "langsam"],
+    ["chaud", "hot", "caliente", "heiß"],
+    ["froid", "cold", "frío", "kalt"],
+    ["tiède", "warm", "tibio", "lauwarm"],
+    ["propre", "clean", "limpio", "sauber"],
+    ["sale", "dirty", "sucio", "schmutzig"],
+    ["nouveau", "new", "nuevo", "neu"],
+    ["vieux", "old", "viejo", "alt"],
+    ["jeune", "young", "joven", "jung"],
+    ["beau", "beautiful", "hermoso", "schön"],
+    ["laid", "ugly", "feo", "hässlich"],
+    ["joli", "pretty", "bonito", "hübsch"],
+    ["facile", "easy", "fácil", "einfach"],
+    ["difficile", "difficult", "difícil", "schwierig"],
+    ["fort", "strong", "fuerte", "stark"],
+    ["faible", "weak", "débil", "schwach"],
+    ["riche", "rich", "rico", "reich"],
+    ["pauvre", "poor", "pobre", "arm"],
+    ["cher", "expensive", "caro", "teuer"],
+    ["bon marché", "cheap", "barato", "billig"],
+    ["plein", "full", "lleno", "voll"],
+    ["vide", "empty", "vacío", "leer"],
+    ["ouvert", "open", "abierto", "offen"],
+    ["fermé", "closed", "cerrado", "geschlossen"],
+    ["clair", "light (colour)", "claro", "hell"],
+    ["foncé", "dark", "oscuro", "dunkel"],
+    ["doux", "soft", "suave", "weich"],
+    ["dur", "hard", "duro", "hart"],
+    ["calme", "quiet", "tranquilo", "ruhig"],
+    ["bruyant", "noisy", "ruidoso", "laut"],
+    ["gentil", "kind", "amable", "nett"],
+    ["méchant", "mean", "malo", "böse"],
+    ["intelligent", "clever", "inteligente", "intelligent"],
+    ["stupide", "stupid", "estúpido", "dumm"],
+    ["drôle", "funny", "gracioso", "lustig"],
+    ["sérieux", "serious", "serio", "ernst"],
+    ["gros", "fat", "gordo", "dick"],
+    ["mince", "thin", "delgado", "dünn"]
+  ];
+  // [ville, pays, fuseau horaire]
+  const CAPITALS = [
+    ["Londres", "Angleterre", "Europe/London"],
+    ["Paris", "France", "Europe/Paris"],
+    ["Berlin", "Allemagne", "Europe/Berlin"],
+    ["Madrid", "Espagne", "Europe/Madrid"],
+    ["Rome", "Italie", "Europe/Rome"],
+    ["Lisbonne", "Portugal", "Europe/Lisbon"],
+    ["Amsterdam", "Pays-Bas", "Europe/Amsterdam"],
+    ["Bruxelles", "Belgique", "Europe/Brussels"],
+    ["Berne", "Suisse", "Europe/Zurich"],
+    ["Vienne", "Autriche", "Europe/Vienna"],
+    ["Athènes", "Grèce", "Europe/Athens"],
+    ["Varsovie", "Pologne", "Europe/Warsaw"],
+    ["Stockholm", "Suède", "Europe/Stockholm"],
+    ["Oslo", "Norvège", "Europe/Oslo"],
+    ["Copenhague", "Danemark", "Europe/Copenhagen"],
+    ["Helsinki", "Finlande", "Europe/Helsinki"],
+    ["Dublin", "Irlande", "Europe/Dublin"],
+    ["Moscou", "Russie", "Europe/Moscow"],
+    ["Kiev", "Ukraine", "Europe/Kiev"],
+    ["Budapest", "Hongrie", "Europe/Budapest"],
+    ["Prague", "République tchèque", "Europe/Prague"],
+    ["Bucarest", "Roumanie", "Europe/Bucharest"],
+    ["Ankara", "Turquie", "Europe/Istanbul"],
+    ["Reykjavik", "Islande", "Atlantic/Reykjavik"],
+    ["Vilnius", "Lituanie", "Europe/Vilnius"],
+    ["Riga", "Lettonie", "Europe/Riga"],
+    ["Tallinn", "Estonie", "Europe/Tallinn"],
+    ["Bratislava", "Slovaquie", "Europe/Bratislava"],
+    ["Ljubljana", "Slovénie", "Europe/Ljubljana"],
+    ["Zagreb", "Croatie", "Europe/Zagreb"],
+    ["Belgrade", "Serbie", "Europe/Belgrade"],
+    ["Sofia", "Bulgarie", "Europe/Sofia"],
+    ["Minsk", "Biélorussie", "Europe/Minsk"],
+    ["Luxembourg", "Luxembourg", "Europe/Luxembourg"],
+    ["Chisinau", "Moldavie", "Europe/Chisinau"],
+    ["Tirana", "Albanie", "Europe/Tirane"],
+    ["Washington", "États-Unis", "America/New_York"],
+    ["Ottawa", "Canada", "America/Toronto"],
+    ["Mexico", "Mexique", "America/Mexico_City"],
+    ["Brasília", "Brésil", "America/Sao_Paulo"],
+    ["Buenos Aires", "Argentine", "America/Argentina/Buenos_Aires"],
+    ["Santiago", "Chili", "America/Santiago"],
+    ["Lima", "Pérou", "America/Lima"],
+    ["Bogotá", "Colombie", "America/Bogota"],
+    ["Caracas", "Venezuela", "America/Caracas"],
+    ["La Havane", "Cuba", "America/Havana"],
+    ["Quito", "Équateur", "America/Guayaquil"],
+    ["La Paz", "Bolivie", "America/La_Paz"],
+    ["Asunción", "Paraguay", "America/Asuncion"],
+    ["Montevideo", "Uruguay", "America/Montevideo"],
+    ["San José", "Costa Rica", "America/Costa_Rica"],
+    ["Panama", "Panama", "America/Panama"],
+    ["Guatemala", "Guatemala", "America/Guatemala"],
+    ["Tegucigalpa", "Honduras", "America/Tegucigalpa"],
+    ["Managua", "Nicaragua", "America/Managua"],
+    ["Saint-Domingue", "République dominicaine", "America/Santo_Domingo"],
+    ["Le Caire", "Égypte", "Africa/Cairo"],
+    ["Rabat", "Maroc", "Africa/Casablanca"],
+    ["Alger", "Algérie", "Africa/Algiers"],
+    ["Tunis", "Tunisie", "Africa/Tunis"],
+    ["Dakar", "Sénégal", "Africa/Dakar"],
+    ["Abidjan", "Côte d'Ivoire", "Africa/Abidjan"],
+    ["Lagos", "Nigeria", "Africa/Lagos"],
+    ["Nairobi", "Kenya", "Africa/Nairobi"],
+    ["Addis-Abeba", "Éthiopie", "Africa/Addis_Ababa"],
+    ["Pretoria", "Afrique du Sud", "Africa/Johannesburg"],
+    ["Kinshasa", "RD Congo", "Africa/Kinshasa"],
+    ["Accra", "Ghana", "Africa/Accra"],
+    ["Yaoundé", "Cameroun", "Africa/Douala"],
+    ["Bamako", "Mali", "Africa/Bamako"],
+    ["Ouagadougou", "Burkina Faso", "Africa/Ouagadougou"],
+    ["Niamey", "Niger", "Africa/Niamey"],
+    ["Tripoli", "Libye", "Africa/Tripoli"],
+    ["Khartoum", "Soudan", "Africa/Khartoum"],
+    ["Kampala", "Ouganda", "Africa/Kampala"],
+    ["Lusaka", "Zambie", "Africa/Lusaka"],
+    ["Harare", "Zimbabwe", "Africa/Harare"],
+    ["Maputo", "Mozambique", "Africa/Maputo"],
+    ["Luanda", "Angola", "Africa/Luanda"],
+    ["Riyad", "Arabie saoudite", "Asia/Riyadh"],
+    ["Abou Dabi", "Émirats arabes unis", "Asia/Dubai"],
+    ["Téhéran", "Iran", "Asia/Tehran"],
+    ["New Delhi", "Inde", "Asia/Kolkata"],
+    ["Islamabad", "Pakistan", "Asia/Karachi"],
+    ["Dacca", "Bangladesh", "Asia/Dhaka"],
+    ["Bangkok", "Thaïlande", "Asia/Bangkok"],
+    ["Jakarta", "Indonésie", "Asia/Jakarta"],
+    ["Manille", "Philippines", "Asia/Manila"],
+    ["Kuala Lumpur", "Malaisie", "Asia/Kuala_Lumpur"],
+    ["Singapour", "Singapour", "Asia/Singapore"],
+    ["Pékin", "Chine", "Asia/Shanghai"],
+    ["Séoul", "Corée du Sud", "Asia/Seoul"],
+    ["Tokyo", "Japon", "Asia/Tokyo"],
+    ["Kaboul", "Afghanistan", "Asia/Kabul"],
+    ["Bagdad", "Irak", "Asia/Baghdad"],
+    ["Damas", "Syrie", "Asia/Damascus"],
+    ["Beyrouth", "Liban", "Asia/Beirut"],
+    ["Amman", "Jordanie", "Asia/Amman"],
+    ["Canberra", "Australie", "Australia/Sydney"],
+    ["Wellington", "Nouvelle-Zélande", "Pacific/Auckland"]
+  ];
+
+  const WEATHER_CODES = {
+    0:['☀️','Ciel dégagé'], 1:['🌤️','Plutôt dégagé'], 2:['⛅','Partiellement nuageux'], 3:['☁️','Couvert'],
+    45:['🌫️','Brouillard'], 48:['🌫️','Brouillard givrant'],
+    51:['🌦️','Bruine légère'], 53:['🌦️','Bruine'], 55:['🌧️','Bruine dense'], 56:['🌧️','Bruine verglaçante'], 57:['🌧️','Bruine verglaçante'],
+    61:['🌧️','Pluie légère'], 63:['🌧️','Pluie'], 65:['🌧️','Pluie forte'], 66:['🌧️','Pluie verglaçante'], 67:['🌧️','Pluie verglaçante forte'],
+    71:['🌨️','Neige légère'], 73:['🌨️','Neige'], 75:['❄️','Neige forte'], 77:['🌨️','Grains de neige'],
+    80:['🌦️','Averses légères'], 81:['🌦️','Averses'], 82:['⛈️','Averses violentes'], 85:['🌨️','Averses de neige'], 86:['❄️','Averses de neige fortes'],
+    95:['⛈️','Orage'], 96:['⛈️','Orage avec grêle'], 99:['⛈️','Orage avec grêle forte']
+  };
+
+  /* =====================================================================
+     OUTILS
+     ===================================================================== */
+  const $ = (id) => document.getElementById(id);
+  const body = document.body;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const isoDate = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  const capFirst = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const isTv = () => body.classList.contains('tv');
+  const uid = () => 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  function num(v, def, min, max){ const n = parseFloat(v); return isFinite(n) ? clamp(n, min, max) : def; }
+  function el(tag, cls, text){
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function shuffle(arr){
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function debounce(fn, ms){ let t = null; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
+  function swapAnim(node){ node.classList.remove('swap'); void node.offsetWidth; node.classList.add('swap'); }
+
+  const store = {
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } },
+    json(k, def){ const r = store.get(k); if (r === null) return def; try{ const v = JSON.parse(r); return (v === null || v === undefined) ? def : v; }catch(e){ return def; } },
+    setJson(k, v){ return store.set(k, JSON.stringify(v)); }
+  };
+
+  async function fetchJson(url, options, timeoutMs){
+    const ctrl = ('AbortController' in window) ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 15000) : null;
+    try{
+      const res = await fetch(url, Object.assign({ cache:'no-store' }, options || {}, ctrl ? { signal:ctrl.signal } : {}));
+      let data = null;
+      try{ data = await res.json(); }catch(e){ /* réponse non JSON */ }
+      if (!res.ok){
+        const detail = data && data.message ? ' — ' + data.message : '';
+        throw new Error('HTTP ' + res.status + detail);
+      }
+      return data;
+    } finally { if (t) clearTimeout(t); }
+  }
+
+  /* ---------- Notifications ---------- */
+  const toastsEl = $('toasts');
+  function toast(msg, opts){
+    opts = opts || {};
+    if (isTv() && !opts.tv) return { close(){}, set(){} };
+    const t = el('div', 'toast' + (opts.type ? ' ' + opts.type : ''));
+    const span = el('span', null, msg);
+    t.appendChild(span);
+    let timer = null;
+    let closed = false;
+    function close(){
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      t.classList.remove('in');
+      setTimeout(() => t.remove(), 250);
+      if (opts.onClose) opts.onClose();
+    }
+    if (opts.action){
+      const b = el('button', 'toast-btn', opts.action.label);
+      b.type = 'button';
+      b.addEventListener('click', () => { opts.action.run(); close(); });
+      t.appendChild(b);
+    }
+    const x = el('button', 'toast-x', '✕');
+    x.type = 'button';
+    x.title = 'Fermer';
+    x.addEventListener('click', close);
+    t.appendChild(x);
+    toastsEl.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('in'));
+    if (opts.timeout !== 0) timer = setTimeout(close, opts.timeout || 4500);
+    return { close, set(m){ span.textContent = m; } };
+  }
+
+  /* =====================================================================
+     RÉGLAGES (enregistrés dans le navigateur)
+     ===================================================================== */
+  const SETTINGS_KEY = 'rosaTv2Settings';
+  const DEFAULTS = {
+    defaultDuration: 8,
+    fit: 'contain',
+    autoPlay: true,
+    startInTv: false,
+    videoSound: true,
+    canteenMode: 'full',
+    bar: { pos:'bottom', mode:'reserve', size:100 },
+    w: {
+      clock:   { on:true },
+      weather: { on:true, speed:6, metrics:{ temp:true, wind:true, humidity:true, precip:true, uv:true } },
+      flash:   { on:true, speed:5 },
+      logo:    { on:true, size:100 },
+      canteen: { on:true, size:100, speed:5 },
+      culture: { on:true, size:100, speed:7, src:{ world:true, en:true, es:true, de:true } },
+      alert:   { on:true, size:100, speed:6 }
+    },
+    pos: {}
+  };
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  // Fusionne les valeurs enregistrées avec les valeurs par défaut (en ignorant les valeurs invalides)
+  function merge(def, val){
+    if (def && typeof def === 'object' && !Array.isArray(def)){
+      if (Object.keys(def).length === 0) return (val && typeof val === 'object') ? clone(val) : {};
+      const out = {};
+      Object.keys(def).forEach((k) => { out[k] = merge(def[k], val && typeof val === 'object' ? val[k] : undefined); });
+      return out;
+    }
+    return (val !== undefined && val !== null && typeof val === typeof def) ? val : def;
+  }
+
+  // Reprend les réglages de l'ancienne version de la page
+  function migrateOldSettings(){
+    const s = clone(DEFAULTS);
+    const flag = (k) => { const v = store.get(k); return v === null ? null : v === '1'; };
+    const speed = (k, def) => num(store.get(k), def, 1, 60);
+    const onMap = { logo:'rosaTvShowLogo', clock:'rosaTvShowClock', weather:'rosaTvShowWeather', canteen:'rosaTvShowCanteenWidget', flash:'rosaTvShowFlashInfo', alert:'rosaTvShowWeatherAlert' };
+    Object.keys(onMap).forEach((k) => { const v = flag(onMap[k]); if (v !== null) s.w[k].on = v; });
+    const srcMap = { world:'rosaTvShowWorldClock', en:'rosaTvShowVocab', es:'rosaTvShowVocabEs', de:'rosaTvShowVocabDe' };
+    Object.keys(srcMap).forEach((k) => { const v = flag(srcMap[k]); if (v !== null) s.w.culture.src[k] = v; });
+    s.w.culture.on = Object.keys(s.w.culture.src).some((k) => s.w.culture.src[k]);
+    const metrics = store.json('rosaTvWeatherMetrics', null);
+    if (metrics) Object.keys(s.w.weather.metrics).forEach((k) => { if (typeof metrics[k] === 'boolean') s.w.weather.metrics[k] = metrics[k]; });
+    s.w.weather.speed = speed('rosaTvWeatherCycleSpeed', 6);
+    s.w.canteen.speed = speed('rosaTvCanteenWidgetSpeed', 5);
+    s.w.flash.speed = num(store.get('rosaTvFlashInfoSpeed'), 5, 1, 10);
+    s.w.culture.speed = speed('rosaTvVocabSpeed', 7);
+    s.w.alert.speed = speed('rosaTvWeatherAlertSpeed', 6);
+    const mode = store.get('rosaTvCanteenDisplayMode');
+    if (mode === 'full' || mode === 'cycle') s.canteenMode = mode;
+    const scales = store.json('rosaTvWidgetScales', null);
+    if (scales){
+      const sc = (v) => num(v, 100, 50, 200);
+      s.w.logo.size = sc(scales.logoBox);
+      s.w.canteen.size = sc(scales.canteenFont);
+      s.w.culture.size = sc(scales.vocabFont);
+      s.w.alert.size = sc(scales.alertFont);
+    }
+    return s;
+  }
+
+  let S = (function loadSettings(){
+    const saved = store.json(SETTINGS_KEY, null);
+    return saved ? merge(DEFAULTS, saved) : migrateOldSettings();
+  })();
+  const saveSettings = debounce(() => store.setJson(SETTINGS_KEY, S), 250);
+
+  function getPath(path){ return path.split('.').reduce((o, k) => (o ? o[k] : undefined), S); }
+  function setPath(path, value){
+    const keys = path.split('.');
+    let o = S;
+    for (let i = 0; i < keys.length - 1; i++) o = o[keys[i]];
+    o[keys[keys.length - 1]] = value;
+  }
+
+  /* =====================================================================
+     ÉLÉMENTS DE LA PAGE
+     ===================================================================== */
+  const stage = $('stage');
+  const frame = $('frame');
+  const mediaEl = $('media');
+  const idleEl = $('idle');
+  const emptyState = $('emptyState');
+  const stripEl = $('strip');
+  const progressFill = $('progressFill');
+  const canteenOverlay = $('canteenOverlay');
+  const drawer = $('drawer');
+  const fileInput = $('fileInput');
+
+  // Le logo n'est stocké qu'une fois dans le fichier : on le réutilise partout
+  const LOGO_SRC = $('brandLogo').src;
+  $('logoCardImg').src = LOGO_SRC;
+  $('idleLogo').src = LOGO_SRC;
+  $('wxPlace').textContent = CONFIG.placeLabel;
+
+  /* =====================================================================
+     BASE DE DONNÉES LOCALE (IndexedDB) — médias
+     v1 : un seul magasin « media » contenant aussi les fichiers
+     v2 : « media » (infos légères) + « blobs » (fichiers), pour que
+          réordonner ou modifier une diapo ne réécrive plus les vidéos.
+     ===================================================================== */
+  const DB_NAME = 'vitrineMediaDB';
+  let db = null;
+
+  function openDB(){
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)){ reject(new Error('IndexedDB indisponible')); return; }
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = (e) => {
+        const d = req.result;
+        const tx = req.transaction;
+        const media = d.objectStoreNames.contains('media') ? tx.objectStore('media') : d.createObjectStore('media', { keyPath:'id' });
+        if (!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs', { keyPath:'id' });
+        const blobs = tx.objectStore('blobs');
+        if (e.oldVersion >= 1){
+          media.openCursor().onsuccess = (ev) => {
+            const cur = ev.target.result;
+            if (!cur) return;
+            const v = cur.value;
+            if (v.blob){
+              blobs.put({ id:v.id, blob:v.blob });
+              delete v.blob;
+              cur.update(v);
+            }
+            cur.continue();
+          };
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => toast('La page est ouverte dans un autre onglet : fermez-le puis rechargez.', { type:'error', timeout:0, tv:true });
+    });
+  }
+  function dbTx(stores, mode, fn){
+    return new Promise((resolve, reject) => {
+      if (!db){ resolve(null); return; }
+      let out;
+      const t = db.transaction(stores, mode);
+      t.oncomplete = () => resolve(out);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('Transaction annulée'));
+      out = fn(t);
+    });
+  }
+  function reqResult(r){ return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  function metaOf(it){
+    return { id:it.id, type:it.type, name:it.name, duration:it.duration, order:it.order, enabled:it.enabled !== false, from:it.from || '', to:it.to || '', deleted:!!it.deleted };
+  }
+  const dbSaveMeta = (items) => dbTx(['media'], 'readwrite', (t) => { const st = t.objectStore('media'); items.forEach((it) => st.put(metaOf(it))); });
+  const dbAdd = (item, blob) => dbTx(['media', 'blobs'], 'readwrite', (t) => {
+    t.objectStore('media').put(metaOf(item));
+    if (blob) t.objectStore('blobs').put({ id:item.id, blob });
+  });
+  const dbPurge = (ids) => dbTx(['media', 'blobs'], 'readwrite', (t) => {
+    ids.forEach((id) => { t.objectStore('media').delete(id); t.objectStore('blobs').delete(id); });
+  });
+  async function dbLoadAll(){
+    let metas = [], blobs = [];
+    await dbTx(['media', 'blobs'], 'readonly', (t) => {
+      reqResult(t.objectStore('media').getAll()).then((r) => { metas = r || []; });
+      reqResult(t.objectStore('blobs').getAll()).then((r) => { blobs = r || []; });
+    });
+    const byId = {};
+    blobs.forEach((b) => { byId[b.id] = b.blob; });
+    return { metas, byId };
+  }
+
+  function storageError(err){
+    console.error(err);
+    const full = err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || ''));
+    toast(full ? 'Espace de stockage plein : ce média ne sera pas conservé après rechargement.' : 'Sauvegarde locale impossible : le média sera perdu au rechargement.', { type:'error', timeout:8000 });
+  }
+
+  /* =====================================================================
+     PLAYLIST
+     ===================================================================== */
+  let playlist = [];   // { id, type:'image'|'video'|'canteen'|'ligue1', name, duration, order, enabled, from, to, url }
+
+  const IMAGE_EXT = ['png','jpg','jpeg','gif','webp','bmp','svg','avif'];
+  const VIDEO_EXT = ['mp4','mov','m4v','webm','ogv','avi','mkv'];
+  function kindOf(file){
+    const type = (file.type || '').toLowerCase();
+    if (type === 'application/pdf') return 'pdf';
+    if (type.startsWith('image/')) return 'image';
+    if (type.startsWith('video/')) return 'video';
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') return 'pdf';
+    if (IMAGE_EXT.includes(ext)) return 'image';
+    if (VIDEO_EXT.includes(ext)) return 'video';
+    return null;
+  }
+  function durationOf(item){
+    if (item.type === 'ligue1') return item.duration || 20;
+    return item.duration || S.defaultDuration;
+  }
+
+  // Une diapo est-elle à montrer aujourd'hui ?
+  function itemStatus(item){
+    if (item.enabled === false) return { ok:false, why:'Masquée' };
+    const today = isoDate(new Date());
+    if (item.from && today < item.from) return { ok:false, why:'À partir du ' + frDate(item.from) };
+    if (item.to && today > item.to) return { ok:false, why:'Terminée le ' + frDate(item.to) };
+    if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
+    if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.token ? 'Classement indisponible' : 'Clé API manquante' };
+    if (item.to) return { ok:true, why:"Jusqu'au " + frDate(item.to) };
+    return { ok:true, why:'' };
+  }
+  function frDate(iso){
+    const p = iso.split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] : iso;
+  }
+
+  async function addFiles(fileList){
+    const files = Array.from(fileList || []);
+    const ok = files.filter((f) => kindOf(f));
+    const ignored = files.length - ok.length;
+    if (ignored) toast(ignored + ' fichier(s) ignoré(s) : format non pris en charge.', { type:'error' });
+    if (!ok.length) return;
+
+    const wasEmpty = playlist.length === 0;
+    const addBtn = $('addBtn');
+    addBtn.disabled = true;
+    const progress = toast('Ajout en cours…', { timeout:0 });
+    let added = 0;
+    try{
+      for (let i = 0; i < ok.length; i++){
+        const f = ok[i];
+        const kind = kindOf(f);
+        progress.set('Ajout de « ' + f.name + ' » (' + (i + 1) + '/' + ok.length + ')…');
+        if (kind === 'pdf'){
+          try{
+            const pages = await pdfToImages(f, (p, n) => progress.set('PDF « ' + f.name + ' » : page ' + p + '/' + n + '…'));
+            for (const pg of pages){ await addMedia('image', pg.name, pg.blob); added++; }
+          }catch(err){
+            console.error(err);
+            toast('Impossible de lire le PDF « ' + f.name + ' ». ' + (err.message || ''), { type:'error', timeout:8000 });
+          }
+          continue;
+        }
+        if (kind === 'video'){
+          const probe = document.createElement('video');
+          if (f.type && !probe.canPlayType(f.type)) toast('« ' + f.name + ' » risque de ne pas être lisible. Préférez le format MP4 (H.264).', { type:'error', timeout:8000 });
+        }
+        await addMedia(kind, f.name, f);
+        added++;
+      }
+    } finally {
+      addBtn.disabled = false;
+      progress.close();
+    }
+    renderPlaylist();
+    if (added) toast(added + ' diapo(s) ajoutée(s).');
+    if (wasEmpty && added){
+      if (S.autoPlay) play(); else showSlide(firstEligible(), false);
+    }
+  }
+
+  async function addMedia(type, name, blob){
+    const item = {
+      id: uid(), type, name,
+      duration: type === 'video' ? null : S.defaultDuration,
+      order: playlist.length, enabled: true, from:'', to:'',
+      url: URL.createObjectURL(blob)
+    };
+    playlist.push(item);
+    try{ await dbAdd(item, blob); }catch(err){ storageError(err); }
+    return item;
+  }
+
+  async function addSpecial(type){
+    const exists = playlist.find((p) => p.type === type);
+    if (exists){ removeItems([exists.id]); return; }
+    const wasEmpty = playlist.length === 0;
+    const item = {
+      id: type + '-' + Date.now(), type,
+      name: type === 'canteen' ? 'Menu du jour' : 'Ligue 1 — Classement',
+      duration: type === 'canteen' ? 10 : 20,
+      order: playlist.length, enabled:true, from:'', to:'', url:null
+    };
+    playlist.push(item);
+    try{ await dbAdd(item, null); }catch(err){ storageError(err); }
+    renderPlaylist();
+    updateSpecialButtons();
+    if (type === 'ligue1') refreshLigue1(true);
+    if (wasEmpty && S.autoPlay) play();
+    else if (wasEmpty) showSlide(firstEligible(), false);
+  }
+
+  /* ---------- Conversion PDF → images (pdf.js chargé seulement si besoin) ---------- */
+  let pdfJsPromise = null;
+  function loadPdfJs(){
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfJsPromise){
+      pdfJsPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = CONFIG.pdfJs;
+        s.onload = () => {
+          if (!window.pdfjsLib){ reject(new Error('pdf.js introuvable')); return; }
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = CONFIG.pdfWorker;
+          resolve(window.pdfjsLib);
+        };
+        s.onerror = () => { pdfJsPromise = null; reject(new Error('Connexion internet nécessaire pour lire les PDF.')); };
+        document.head.appendChild(s);
+      });
+    }
+    return pdfJsPromise;
+  }
+  async function pdfToImages(file, onProgress){
+    const lib = await loadPdfJs();
+    const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const base = file.name.replace(/\.pdf$/i, '');
+    const out = [];
+    for (let n = 1; n <= pdf.numPages; n++){
+      if (onProgress) onProgress(n, pdf.numPages);
+      const page = await pdf.getPage(n);
+      const v1 = page.getViewport({ scale:1 });
+      // Taille suffisante pour un écran Full HD, sans créer d'images énormes
+      const scale = Math.min(2400 / v1.width, 1350 / v1.height, 4);
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(vp.width);
+      canvas.height = Math.ceil(vp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext:ctx, viewport:vp }).promise;
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
+      page.cleanup();
+      canvas.width = canvas.height = 0;
+      if (blob) out.push({ name: base + ' — p.' + n + '/' + pdf.numPages, blob });
+    }
+    pdf.destroy();
+    return out;
+  }
+
+  /* ---------- Suppression (avec possibilité d'annuler) ---------- */
+  function removeItems(ids, opts){
+    opts = opts || {};
+    const removed = [];
+    ids.forEach((id) => {
+      const idx = playlist.findIndex((p) => p.id === id);
+      if (idx !== -1) removed.push({ item:playlist[idx], idx });
+    });
+    if (!removed.length) return;
+    const currentGone = removed.some((r) => r.item.id === player.currentId);
+    playlist = playlist.filter((p) => !ids.includes(p.id));
+    playlist.forEach((p, i) => { p.order = i; });
+    removed.forEach((r) => { r.item.deleted = true; });
+    // marqué « supprimé » tout de suite (au cas où la page serait fermée), effacé pour de bon ensuite
+    dbSaveMeta(removed.map((r) => r.item).concat(playlist)).catch(storageError);
+    afterPlaylistChange(currentGone, removed.length ? removed[0].idx : 0);
+
+    const purge = () => {
+      dbPurge(removed.map((r) => r.item.id)).catch(() => {});
+      removed.forEach((r) => { if (r.item.url) URL.revokeObjectURL(r.item.url); });
+    };
+    if (opts.noUndo){ purge(); return; }
+    let undone = false;
+    toast(removed.length > 1 ? removed.length + ' diapos supprimées.' : '« ' + removed[0].item.name + ' » supprimée.', {
+      timeout: 7000,
+      action: { label:'Annuler', run(){
+        undone = true;
+        removed.sort((a, b) => a.idx - b.idx).forEach((r) => { r.item.deleted = false; playlist.splice(Math.min(r.idx, playlist.length), 0, r.item); });
+        playlist.forEach((p, i) => { p.order = i; });
+        dbSaveMeta(playlist).catch(storageError);
+        afterPlaylistChange(false);
+      } },
+      onClose(){ if (!undone) purge(); }
+    });
+  }
+
+  function afterPlaylistChange(currentGone, atIndex){
+    renderPlaylist();
+    updateSpecialButtons();
+    if (!playlist.length){ showNothing(); return; }
+    if (currentGone){
+      // on affiche la diapo qui a pris la place de celle supprimée
+      const from = clamp((atIndex || 0) - 1, -1, playlist.length - 1);
+      const i = nextEligibleFrom(from, 1);
+      if (i === -1) showNothing(); else showSlide(i, player.playing);
+    } else if (player.idle && player.playing){
+      advance(1);
+    }
+    updateNowPlaying();
+  }
+
+  function moveItem(srcId, targetId, after){
+    const from = playlist.findIndex((p) => p.id === srcId);
+    if (from === -1 || srcId === targetId) return;
+    const [moved] = playlist.splice(from, 1);
+    let to = playlist.findIndex((p) => p.id === targetId);
+    if (to === -1) to = playlist.length; else if (after) to++;
+    playlist.splice(to, 0, moved);
+    playlist.forEach((p, i) => { p.order = i; });
+    dbSaveMeta(playlist).catch(storageError);
+    renderPlaylist();
+    updateNowPlaying();
+  }
+
+  /* ---------- Affichage des vignettes ---------- */
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽' };
+  function renderPlaylist(){
+    stripEl.innerHTML = '';
+    let total = 0, hasVideo = false, shown = 0;
+    playlist.forEach((item) => {
+      const st = itemStatus(item);
+      if (st.ok){
+        shown++;
+        if (item.type === 'video') hasVideo = true; else total += durationOf(item);
+      }
+      const t = el('div', 'thumb' + (st.ok ? '' : ' off') + (item.id === player.currentId ? ' active' : ''));
+      t.draggable = true;
+      t.dataset.id = item.id;
+      t.title = item.name + (st.why ? ' — ' + st.why : '') + '\nClic : afficher · Double-clic : modifier';
+
+      let media;
+      if (item.type === 'image'){
+        media = el('img', 'thumb-media');
+        media.loading = 'lazy';
+        media.decoding = 'async';
+        media.alt = '';
+        media.src = item.url;
+      } else if (item.type === 'video'){
+        media = el('video', 'thumb-media');
+        media.muted = true;
+        media.preload = 'metadata';
+        media.src = item.url + '#t=1';
+      } else {
+        media = el('div', 'thumb-media thumb-icon ' + item.type, TYPE_ICON[item.type]);
+      }
+      t.appendChild(media);
+      t.appendChild(el('span', 'thumb-type', TYPE_ICON[item.type] || '📄'));
+      if (st.why) t.appendChild(el('span', 'thumb-flag', st.why));
+
+      const actions = el('div', 'thumb-actions');
+      [['toggle', item.enabled === false ? '👁' : '🚫', item.enabled === false ? 'Réafficher dans le diaporama' : 'Masquer sans supprimer'],
+       ['edit', '✎', 'Modifier (durée, dates…)'],
+       ['del', '✕', 'Supprimer']].forEach((a) => {
+        const b = el('button', null, a[1]);
+        b.type = 'button';
+        b.dataset.act = a[0];
+        b.title = a[2];
+        actions.appendChild(b);
+      });
+      t.appendChild(actions);
+
+      const foot = el('div', 'thumb-foot');
+      foot.appendChild(el('span', 'thumb-name', item.name));
+      foot.appendChild(el('span', 'thumb-dur', item.type === 'video' ? 'vidéo' : durationOf(item) + ' s'));
+      t.appendChild(foot);
+      stripEl.appendChild(t);
+    });
+    if (!playlist.length) stripEl.appendChild(el('div', 'strip-empty', 'La playlist est vide : cliquez sur « ＋ Ajouter des médias » ou glissez des fichiers dans la fenêtre.'));
+    const mins = Math.floor(total / 60), secs = Math.round(total % 60);
+    $('playlistInfo').textContent = '(' + playlist.length + ')' + (shown ? ' · un tour ≈ ' + (mins ? mins + ' min ' : '') + secs + ' s' + (hasVideo ? ' + vidéos' : '') : '');
+    emptyState.classList.toggle('show', playlist.length === 0);
+  }
+
+  function highlightThumb(){
+    stripEl.querySelectorAll('.thumb').forEach((t) => {
+      const on = t.dataset.id === player.currentId;
+      if (on && !t.classList.contains('active') && !isTv()){
+        const left = t.offsetLeft - (stripEl.clientWidth - t.offsetWidth) / 2;
+        if (stripEl.scrollTo) stripEl.scrollTo({ left, behavior:'smooth' }); else stripEl.scrollLeft = left;
+      }
+      t.classList.toggle('active', on);
+    });
+  }
+
+  stripEl.addEventListener('click', (e) => {
+    const t = e.target.closest('.thumb');
+    if (!t) return;
+    const item = playlist.find((p) => p.id === t.dataset.id);
+    if (!item) return;
+    const btn = e.target.closest('button[data-act]');
+    if (btn){
+      e.stopPropagation();
+      if (btn.dataset.act === 'del') removeItems([item.id]);
+      else if (btn.dataset.act === 'edit') openItemModal(item);
+      else if (btn.dataset.act === 'toggle'){
+        item.enabled = item.enabled === false;
+        dbSaveMeta([item]).catch(storageError);
+        renderPlaylist();
+        if (!item.enabled && item.id === player.currentId && player.playing) advance(1);
+        else if (item.enabled && player.idle && player.playing) advance(1);
+      }
+      return;
+    }
+    showSlide(playlist.indexOf(item), player.playing);
+  });
+  stripEl.addEventListener('dblclick', (e) => {
+    const t = e.target.closest('.thumb');
+    const item = t && playlist.find((p) => p.id === t.dataset.id);
+    if (item) openItemModal(item);
+  });
+
+  /* ---------- Glisser-déposer pour réordonner ---------- */
+  let dragId = null, dropTarget = null;
+  function clearDropMarks(){ stripEl.querySelectorAll('.drop-before,.drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after')); }
+  stripEl.addEventListener('dragstart', (e) => {
+    const t = e.target.closest('.thumb');
+    if (!t) return;
+    dragId = t.dataset.id;
+    t.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try{ e.dataTransfer.setData('text/plain', dragId); }catch(err){ /* rien */ }
+  });
+  stripEl.addEventListener('dragover', (e) => {
+    if (!dragId) return;
+    e.preventDefault();
+    const t = e.target.closest('.thumb');
+    clearDropMarks();
+    dropTarget = null;
+    if (!t || t.dataset.id === dragId) return;
+    const r = t.getBoundingClientRect();
+    const after = e.clientX > r.left + r.width / 2;
+    t.classList.add(after ? 'drop-after' : 'drop-before');
+    dropTarget = { id:t.dataset.id, after };
+  });
+  stripEl.addEventListener('drop', (e) => {
+    if (!dragId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (dropTarget) moveItem(dragId, dropTarget.id, dropTarget.after);
+    endDrag();
+  });
+  stripEl.addEventListener('dragend', endDrag);
+  function endDrag(){
+    dragId = null; dropTarget = null;
+    clearDropMarks();
+    stripEl.querySelectorAll('.dragging').forEach((n) => n.classList.remove('dragging'));
+  }
+
+  /* ---------- Dépôt de fichiers depuis l'ordinateur ---------- */
+  let fileDragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1;
+  window.addEventListener('dragenter', (e) => { if (!hasFiles(e) || isTv()) return; e.preventDefault(); fileDragDepth++; body.classList.add('file-drag'); });
+  window.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = isTv() ? 'none' : 'copy'; });
+  window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; fileDragDepth = Math.max(0, fileDragDepth - 1); if (!fileDragDepth) body.classList.remove('file-drag'); });
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    fileDragDepth = 0;
+    body.classList.remove('file-drag');
+    if (!isTv()) addFiles(e.dataTransfer.files);
+  });
+
+  fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+  $('addBtn').addEventListener('click', () => fileInput.click());
+  $('emptyAddBtn').addEventListener('click', () => fileInput.click());
+  $('clearBtn').addEventListener('click', () => {
+    if (!playlist.length) return;
+    if (!confirm('Supprimer définitivement les ' + playlist.length + ' diapos de la playlist ?')) return;
+    removeItems(playlist.map((p) => p.id), { noUndo:true });
+  });
+
+  /* ---------- Fenêtre « Modifier la diapo » ---------- */
+  const itemModal = $('itemModal');
+  let editing = null;
+  function openItemModal(item){
+    editing = item;
+    $('itemName').value = item.name;
+    $('itemDurRow').hidden = item.type === 'video';
+    $('itemDur').value = durationOf(item);
+    $('itemOn').checked = item.enabled !== false;
+    $('itemFrom').value = item.from || '';
+    $('itemTo').value = item.to || '';
+    itemModal.classList.add('show');
+    setTimeout(() => $('itemName').focus(), 30);
+  }
+  function closeItemModal(){
+    if (!editing) return;
+    const item = editing;
+    editing = null;
+    itemModal.classList.remove('show');
+    const before = JSON.stringify(metaOf(item));
+    item.name = $('itemName').value.trim() || item.name;
+    if (item.type !== 'video') item.duration = num($('itemDur').value, durationOf(item), 1, 600);
+    item.enabled = $('itemOn').checked;
+    item.from = $('itemFrom').value || '';
+    item.to = $('itemTo').value || '';
+    if (item.from && item.to && item.from > item.to){ const t = item.from; item.from = item.to; item.to = t; }
+    if (JSON.stringify(metaOf(item)) !== before){
+      dbSaveMeta([item]).catch(storageError);
+      renderPlaylist();
+      updateNowPlaying();
+      if (item.id === player.currentId && !itemStatus(item).ok && player.playing) advance(1);
+      else if (player.idle && player.playing) advance(1);
+    }
+  }
+  $('itemOk').addEventListener('click', closeItemModal);
+  $('itemClose').addEventListener('click', closeItemModal);
+  itemModal.addEventListener('mousedown', (e) => { if (e.target === itemModal) closeItemModal(); });
+  itemModal.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); closeItemModal(); } });
+  $('itemDelete').addEventListener('click', () => {
+    const item = editing;
+    editing = null;
+    itemModal.classList.remove('show');
+    if (item) removeItems([item.id]);
+  });
+
+  /* =====================================================================
+     LECTEUR
+     ===================================================================== */
+  const player = {
+    currentId: null,   // diapo affichée
+    playing: false,
+    idle: false,       // écran d'attente affiché (rien à montrer)
+    token: 0,          // pour ignorer les chargements devenus inutiles
+    timer: null,
+    remaining: 0,      // ms restantes pour la diapo en cours (photo / diapo spéciale)
+    total: 0,
+    deadline: 0,
+    video: null,
+    videoLastTime: -1,
+    videoStuck: 0,
+    soundBlocked: false
+  };
+
+  const currentIndex = () => playlist.findIndex((p) => p.id === player.currentId);
+  function nextEligibleFrom(from, dir){
+    const n = playlist.length;
+    for (let k = 1; k <= n; k++){
+      const i = (((from + dir * k) % n) + n) % n;
+      if (itemStatus(playlist[i]).ok) return i;
+    }
+    return -1;
+  }
+  // Sur l'écran d'attente : repart dès qu'une diapo redevient affichable
+  function recheckIdle(){
+    if (player.playing && player.idle && nextEligibleFrom(-1, 1) !== -1) advance(1);
+  }
+  function firstEligible(){ const i = nextEligibleFrom(-1, 1); return i === -1 ? 0 : i; }
+
+  function advance(dir){
+    if (!playlist.length){ showNothing(); return; }
+    let from = currentIndex();
+    if (from === -1) from = dir > 0 ? -1 : 0;
+    const i = nextEligibleFrom(from, dir);
+    if (i === -1){ showNothing(); return; }
+    showSlide(i, player.playing);
+  }
+
+  function clearSlideTimer(){
+    if (player.timer){ clearTimeout(player.timer); player.timer = null; }
+  }
+
+  // Affiche l'écran d'attente (aucune diapo affichable) ; on réessaie régulièrement
+  function showNothing(){
+    clearSlideTimer();
+    player.token++;
+    player.currentId = null;
+    player.video = null;
+    player.idle = true;
+    idleEl.classList.add('show');
+    frame.classList.toggle('canteen-on', canteenOverlay.classList.contains('show'));
+    mediaEl.querySelectorAll('.layer').forEach((l) => { l.classList.remove('show'); setTimeout(() => destroyLayer(l), 650); });
+    setProgress(0, 0);
+    updateNowPlaying();
+    highlightThumb();
+  }
+
+  function destroyLayer(layer){
+    if (!layer || !layer.parentNode) return;
+    if (layer._cleanup) layer._cleanup();
+    const v = layer.querySelector('video');
+    if (v){ v.pause(); v.removeAttribute('src'); try{ v.load(); }catch(e){ /* rien */ } }
+    layer.remove();
+  }
+
+  function showSlide(index, autoplay){
+    if (!playlist.length){ showNothing(); return; }
+    index = clamp(index, 0, playlist.length - 1);
+    const item = playlist[index];
+    const tok = ++player.token;
+    clearSlideTimer();
+    player.currentId = item.id;
+    player.playing = !!autoplay;
+    player.video = null;
+
+    const layer = el('div', 'layer');
+    let ready;
+    if (item.type === 'image'){
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.src = item.url;
+      layer.appendChild(img);
+      ready = (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
+    } else if (item.type === 'video'){
+      const v = document.createElement('video');
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.muted = !S.videoSound || player.soundBlocked;
+      v.src = item.url;
+      layer.appendChild(v);
+      ready = new Promise((r) => {
+        v.addEventListener('loadeddata', r, { once:true });
+        v.addEventListener('error', r, { once:true });
+        setTimeout(r, 5000);
+      });
+      v.addEventListener('ended', () => { if (tok === player.token) advance(1); });
+      v.addEventListener('error', () => {
+        if (tok !== player.token) return;
+        toast('Vidéo illisible : « ' + item.name + ' ». Elle est passée.', { type:'error' });
+        setTimeout(() => { if (tok === player.token) advance(1); }, 1200);
+      });
+      v.addEventListener('timeupdate', () => {
+        if (tok === player.token && v.duration) setProgress(v.currentTime / v.duration, 0);
+      });
+    } else if (item.type === 'canteen'){
+      layer._cleanup = renderCanteenSlide(layer, false, durationOf(item));
+      ready = Promise.resolve();
+    } else {
+      renderLigue1Slide(layer);
+      ready = Promise.resolve();
+    }
+    mediaEl.appendChild(layer);
+    player.idle = false;
+    updateNowPlaying();
+    highlightThumb();
+
+    ready.then(() => {
+      if (tok !== player.token){ destroyLayer(layer); return; }
+      // fondu enchaîné : la nouvelle diapo apparaît, l'ancienne disparaît ensuite
+      const old = Array.prototype.filter.call(mediaEl.querySelectorAll('.layer'), (l) => l !== layer);
+      old.forEach((l) => { const ov = l.querySelector('video'); if (ov) ov.pause(); });
+      requestAnimationFrame(() => {
+        layer.classList.add('show');
+        idleEl.classList.remove('show');
+        frame.classList.toggle('canteen-on', item.type === 'canteen' || canteenOverlay.classList.contains('show'));
+        setTimeout(() => old.forEach(destroyLayer), 650);
+      });
+      startSlideClock(item, layer);
+    });
+  }
+
+  function startSlideClock(item, layer){
+    clearSlideTimer();
+    if (item.type === 'video'){
+      const v = layer.querySelector('video');
+      player.video = v;
+      player.videoLastTime = -1;
+      player.videoStuck = 0;
+      setProgress(0, 0);
+      if (player.playing) playVideo(v); else v.pause();
+      return;
+    }
+    player.total = durationOf(item) * 1000;
+    player.remaining = player.total;
+    setProgress(0, 0);
+    if (player.playing) armTimer();
+  }
+
+  function armTimer(){
+    clearSlideTimer();
+    player.deadline = performance.now() + player.remaining;
+    player.timer = setTimeout(() => { player.timer = null; advance(1); }, player.remaining);
+    setProgress(player.total ? 1 - player.remaining / player.total : 0, 0);
+    void progressFill.offsetWidth; // applique la position de départ avant d'animer
+    setProgress(1, player.remaining);
+  }
+
+  function setProgress(ratio, animateMs){
+    progressFill.style.transition = animateMs ? 'width ' + animateMs + 'ms linear' : 'none';
+    progressFill.style.width = (clamp(ratio, 0, 1) * 100).toFixed(2) + '%';
+  }
+
+  function playVideo(v){
+    if (!v) return;
+    v.muted = !S.videoSound || player.soundBlocked;
+    const p = v.play();
+    if (p && p.catch){
+      p.catch(() => {
+        if (!v.muted){
+          // Le navigateur refuse le son sans clic préalable : on relance sans le son
+          player.soundBlocked = true;
+          v.muted = true;
+          v.play().catch(() => {});
+          toast('Vidéos lues sans le son : cliquez une fois dans la page pour l\'autoriser.', { timeout:7000 });
+        }
+      });
+    }
+  }
+  // Le premier clic ou la première touche autorise le son des vidéos
+  function unlockSound(){
+    if (!player.soundBlocked) return;
+    player.soundBlocked = false;
+    if (player.video && S.videoSound && player.playing){ player.video.muted = false; player.video.play().catch(() => { player.video.muted = true; }); }
+  }
+  window.addEventListener('pointerdown', unlockSound, true);
+  window.addEventListener('keydown', unlockSound, true);
+
+  function play(){
+    if (!playlist.length){ showNothing(); return; }
+    player.playing = true;
+    const idx = currentIndex();
+    const item = idx === -1 ? null : playlist[idx];
+    if (!item || player.idle || !itemStatus(item).ok) advance(1);
+    else if (item.type === 'video') playVideo(player.video);
+    else armTimer();
+    requestWakeLock();
+    updateNowPlaying();
+  }
+  function pause(){
+    player.playing = false;
+    if (player.timer){
+      player.remaining = Math.max(0, player.deadline - performance.now());
+      clearSlideTimer();
+      setProgress(player.total ? 1 - player.remaining / player.total : 0, 0);
+    }
+    if (player.video) player.video.pause();
+    updateNowPlaying();
+  }
+  function togglePlay(){ if (player.playing) pause(); else play(); }
+  function next(){ if (canteenOverlay.classList.contains('show')) hideCanteenOverlay(); advance(1); }
+  function prev(){ if (canteenOverlay.classList.contains('show')) hideCanteenOverlay(); advance(-1); }
+
+  function updateNowPlaying(){
+    const idx = currentIndex();
+    const item = idx === -1 ? null : playlist[idx];
+    $('nowCount').textContent = item ? (idx + 1) + ' / ' + playlist.length : '– / ' + playlist.length;
+    $('nowName').textContent = item ? item.name : (playlist.length ? "Rien à afficher pour le moment (diapos masquées, programmées ou sans contenu aujourd'hui)" : '—');
+    document.querySelectorAll('[data-cmd="play"]').forEach((b) => { b.textContent = player.playing ? '⏸' : '▶'; });
+    const pill = $('statusPill');
+    pill.classList.toggle('playing', player.playing);
+    $('statusText').textContent = player.playing ? 'En lecture' : 'En pause';
+  }
+
+  /* Surveillance des vidéos : relance si bloquée, passe à la suite si figée */
+  function watchVideo(){
+    const v = player.video;
+    if (!v || !player.playing || canteenOverlay.classList.contains('show')) return;
+    if (v.ended) return;
+    if (Math.abs(v.currentTime - player.videoLastTime) < 0.01){
+      player.videoStuck++;
+      if (player.videoStuck === 3) playVideo(v);
+      if (player.videoStuck >= 15){ player.videoStuck = 0; advance(1); }
+    } else {
+      player.videoStuck = 0;
+      player.videoLastTime = v.currentTime;
+    }
+  }
+
+  /* ---------- Empêcher la mise en veille de l'écran pendant la diffusion ---------- */
+  let wakeLock = null;
+  async function requestWakeLock(){
+    if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible' || !player.playing) return;
+    try{
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }catch(e){ wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+
+  /* =====================================================================
+     CADRE 16:9 (taille calculée selon la place disponible)
+     ===================================================================== */
+  const onFrameResized = debounce(() => buildTicker(), 200);
+  let lastFrameW = 0;
+  function fitFrame(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    let fw = w, fh = w * 9 / 16;
+    if (fh > h){ fh = h; fw = h * 16 / 9; }
+    fw = Math.floor(fw); fh = Math.floor(fh);
+    frame.style.width = fw + 'px';
+    frame.style.height = fh + 'px';
+    frame.style.setProperty('--u', (fw / 100).toFixed(3) + 'px');
+    if (fw !== lastFrameW){ lastFrameW = fw; onFrameResized(); }
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(fitFrame).observe(stage);
+  window.addEventListener('resize', fitFrame);
+
+  /* =====================================================================
+     MODE DIFFUSION (TV)
+     ===================================================================== */
+  let tvUiTimer = null;
+  let tvFullscreen = false;
+  function enterTv(){
+    closeDrawer();
+    body.classList.add('tv');
+    const de = document.documentElement;
+    if (de.requestFullscreen && !document.fullscreenElement){
+      de.requestFullscreen().then(() => { tvFullscreen = true; }).catch(() => {});
+    }
+    if (!player.playing) play();
+    pokeTvUi();
+    requestWakeLock();
+  }
+  function exitTv(){
+    body.classList.remove('tv', 'show-ui', 'hide-cursor');
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    tvFullscreen = false;
+  }
+  function toggleTv(){ if (isTv()) exitTv(); else enterTv(); }
+  document.addEventListener('fullscreenchange', () => {
+    // Échap quitte le plein écran : on quitte aussi le mode diffusion
+    if (!document.fullscreenElement && tvFullscreen){ tvFullscreen = false; exitTv(); }
+  });
+  function pokeTvUi(){
+    if (!isTv()) return;
+    body.classList.add('show-ui');
+    body.classList.remove('hide-cursor');
+    clearTimeout(tvUiTimer);
+    tvUiTimer = setTimeout(() => { body.classList.remove('show-ui'); body.classList.add('hide-cursor'); }, 3000);
+  }
+  let lastMouse = '';
+  document.addEventListener('mousemove', (e) => {
+    // certains navigateurs envoient de faux mouvements quand l'image change : on vérifie que la souris a bougé
+    const pos = e.screenX + ',' + e.screenY;
+    if (pos === lastMouse) return;
+    lastMouse = pos;
+    pokeTvUi();
+  });
+  document.addEventListener('pointerdown', pokeTvUi);
+  $('tvBtn').addEventListener('click', enterTv);
+
+  // Boutons de commande (barre de contrôle + commandes du mode TV)
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cmd]');
+    if (!b) return;
+    const cmd = b.dataset.cmd;
+    if (cmd === 'play') togglePlay();
+    else if (cmd === 'next') next();
+    else if (cmd === 'prev') prev();
+    else if (cmd === 'menu') toggleCanteenOverlay();
+    else if (cmd === 'exit-tv') exitTv();
+    if (e.detail > 0) b.blur(); // garde les raccourcis clavier utilisables après un clic
+  });
+
+  /* =====================================================================
+     ENCADRÉS : positions (glisser-déposer sur l'aperçu) et tailles
+     ===================================================================== */
+  const cardsEl = $('cards');
+  const CARD_IDS = { logo:'logoCard', canteen:'canteenCard', culture:'cultureCard', alert:'alertCard' };
+
+  function applyPositions(){
+    Object.keys(CARD_IDS).forEach((key) => {
+      const c = $(CARD_IDS[key]);
+      const p = S.pos[key];
+      if (p && isFinite(p.x) && isFinite(p.y)){
+        c.style.left = p.x + '%'; c.style.top = p.y + '%';
+        c.style.right = 'auto'; c.style.bottom = 'auto'; c.style.transform = 'none';
+      } else {
+        c.style.left = c.style.top = c.style.right = c.style.bottom = c.style.transform = '';
+      }
+    });
+  }
+
+  function makeDraggable(card, key){
+    let start = null;
+    card.addEventListener('pointerdown', (e) => {
+      if (isTv() || e.button !== 0) return;
+      e.preventDefault();
+      const cr = cardsEl.getBoundingClientRect();
+      const r = card.getBoundingClientRect();
+      start = { px:e.clientX, py:e.clientY, x:r.left - cr.left, y:r.top - cr.top, w:r.width, h:r.height, cw:cr.width, ch:cr.height };
+      card.setPointerCapture(e.pointerId);
+      card.classList.add('dragging');
+      card.style.right = 'auto'; card.style.bottom = 'auto'; card.style.transform = 'none';
+      card.style.left = (start.x / start.cw * 100) + '%';
+      card.style.top = (start.y / start.ch * 100) + '%';
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const x = clamp(start.x + e.clientX - start.px, 0, Math.max(0, start.cw - start.w));
+      const y = clamp(start.y + e.clientY - start.py, 0, Math.max(0, start.ch - start.h));
+      card.style.left = (x / start.cw * 100) + '%';
+      card.style.top = (y / start.ch * 100) + '%';
+    });
+    const end = () => {
+      if (!start) return;
+      start = null;
+      card.classList.remove('dragging');
+      S.pos[key] = { x: parseFloat(card.style.left) || 0, y: parseFloat(card.style.top) || 0 };
+      saveSettings();
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+  }
+  Object.keys(CARD_IDS).forEach((k) => makeDraggable($(CARD_IDS[k]), k));
+
+  $('resetPosBtn').addEventListener('click', () => { S.pos = {}; saveSettings(); applyPositions(); toast('Encadrés replacés à leur position d\'origine.'); });
+  $('resetSizeBtn').addEventListener('click', () => {
+    ['logo', 'canteen', 'culture', 'alert'].forEach((k) => { S.w[k].size = 100; });
+    S.bar.size = 100;
+    saveSettings(); syncControls(); applySettings();
+  });
+
+  /* =====================================================================
+     APPLICATION DES RÉGLAGES À L'ÉCRAN
+     ===================================================================== */
+  function applySettings(){
+    const w = S.w;
+    frame.classList.toggle('fit-cover', S.fit === 'cover');
+    frame.classList.toggle('bar-top', S.bar.pos === 'top');
+    frame.classList.toggle('bar-bottom', S.bar.pos !== 'top');
+    frame.classList.toggle('bar-reserve', S.bar.mode !== 'overlay');
+    frame.classList.toggle('bar-overlay', S.bar.mode === 'overlay');
+    frame.style.setProperty('--bar-s', (S.bar.size / 100).toFixed(2));
+
+    const tickerOn = w.flash.on && flashMessages().length > 0;
+    $('barClock').hidden = !w.clock.on;
+    $('barWeather').hidden = !w.weather.on;
+    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn));
+
+    $('logoCard').classList.toggle('off', !w.logo.on);
+    $('canteenCard').classList.toggle('off', !w.canteen.on);
+    $('cultureCard').classList.toggle('off', !w.culture.on || cultureSources().length === 0);
+    $('alertCard').classList.toggle('off', !w.alert.on);
+    ['logo', 'canteen', 'culture', 'alert'].forEach((k) => { $(CARD_IDS[k]).style.setProperty('--s', (w[k].size / 100).toFixed(2)); });
+
+    // grise les réglages des encadrés désactivés
+    document.querySelectorAll('.section[data-widget]').forEach((sec) => {
+      sec.classList.toggle('disabled', !w[sec.dataset.widget].on);
+    });
+    applyPositions();
+  }
+
+  // Liaison automatique des champs du panneau avec les réglages (attribut data-bind)
+  const bound = Array.prototype.slice.call(document.querySelectorAll('[data-bind]'));
+  function syncControls(){
+    bound.forEach((input) => {
+      const v = getPath(input.dataset.bind);
+      if (input.type === 'checkbox') input.checked = !!v; else input.value = v;
+      const out = input.parentNode.querySelector('output');
+      if (out) out.textContent = input.type === 'range' && input.max === '10' ? v : v + '%';
+    });
+  }
+  bound.forEach((input) => {
+    const evt = (input.type === 'range' || input.type === 'checkbox' || input.tagName === 'SELECT') ? 'input' : 'change';
+    input.addEventListener(evt, () => {
+      const path = input.dataset.bind;
+      const old = getPath(path);
+      let v;
+      if (input.type === 'checkbox') v = input.checked;
+      else if (typeof old === 'number'){
+        v = num(input.value, old, parseFloat(input.dataset.min || input.min || -1e9), parseFloat(input.dataset.max || input.max || 1e9));
+        input.value = v;
+      } else v = input.value;
+      setPath(path, v);
+      saveSettings();
+      syncControls();
+      onSettingChanged(path);
+    });
+  });
+
+  function onSettingChanged(path){
+    applySettings();
+    if (path.indexOf('bar.') === 0 || path.indexOf('w.flash') === 0 || path === 'w.clock.on' || path === 'w.weather.on') setTimeout(buildTicker, 30);
+    if (path.indexOf('w.weather') === 0){ rot.weather.next = 0; tick(); }
+    if (path.indexOf('w.culture') === 0){ rot.culture.next = 0; tick(); }
+    if (path.indexOf('w.canteen') === 0){ rot.canteen.next = 0; tick(); }
+    if (path.indexOf('w.alert') === 0){ rot.alert.next = 0; tick(); }
+    if (path === 'canteenMode'){
+      const item = playlist[currentIndex()];
+      if (item && item.type === 'canteen') showSlide(currentIndex(), player.playing);
+    }
+    if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
+    if (path === 'defaultDuration') renderPlaylist();
+  }
+
+  $('applyDurationBtn').addEventListener('click', () => {
+    const photos = playlist.filter((p) => p.type === 'image');
+    if (!photos.length){ toast('Aucune photo dans la playlist.'); return; }
+    photos.forEach((p) => { p.duration = S.defaultDuration; });
+    dbSaveMeta(photos).catch(storageError);
+    renderPlaylist();
+    toast(photos.length + ' photo(s) réglée(s) sur ' + S.defaultDuration + ' s.');
+  });
+
+  /* ---------- Panneau de réglages ---------- */
+  function openDrawer(tab){
+    drawer.classList.add('open');
+    $('settingsBtn').classList.add('on');
+    $('settingsBtn').setAttribute('aria-expanded', 'true');
+    if (tab) selectTab(tab);
+    refreshStorageInfo();
+  }
+  function closeDrawer(){
+    drawer.classList.remove('open');
+    $('settingsBtn').classList.remove('on');
+    $('settingsBtn').setAttribute('aria-expanded', 'false');
+  }
+  function selectTab(name){
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.dataset.pane === name));
+    document.querySelector('.panes').scrollTop = 0;
+    if (name === 'canteen') renderCanteenEditor();
+    if (name === 'flash') renderMessages();
+  }
+  $('settingsBtn').addEventListener('click', () => { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
+  $('drawerClose').addEventListener('click', closeDrawer);
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+
+  async function refreshStorageInfo(){
+    const info = $('storageInfo');
+    if (!navigator.storage || !navigator.storage.estimate){ info.textContent = ''; return; }
+    try{
+      const est = await navigator.storage.estimate();
+      const go = (b) => (b / 1e9).toFixed(b > 1e10 ? 0 : 1).replace('.', ',') + ' Go';
+      info.textContent = 'Espace utilisé par les médias : ' + go(est.usage || 0) + ' sur ' + go(est.quota || 0) + ' disponibles.';
+    }catch(e){ info.textContent = ''; }
+  }
+
+  /* =====================================================================
+     HORLOGE + ROTATIONS (une seule minuterie pour tout l'affichage)
+     ===================================================================== */
+  const rot = {
+    weather: { next:0, i:0 },
+    canteen: { next:0, i:0, sig:'' },
+    culture: { next:0, i:0, src:null },
+    alert:   { next:0, i:0 }
+  };
+  let lastMinute = -1;
+
+  function tick(){
+    const now = new Date();
+    const ms = Date.now();
+    const hh = pad2(now.getHours()), mm = pad2(now.getMinutes());
+    const dateTxt = now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+    $('barTime').innerHTML = hh + ':' + mm + '<small>' + pad2(now.getSeconds()) + '</small>';
+    $('barDate').textContent = capFirst(dateTxt);
+    $('idleTime').textContent = hh + ':' + mm;
+    $('idleDate').textContent = capFirst(dateTxt);
+
+    if (ms >= rot.weather.next){ stepWeather(); rot.weather.next = ms + S.w.weather.speed * 1000; }
+    if (ms >= rot.canteen.next){ stepCanteenCard(); rot.canteen.next = ms + S.w.canteen.speed * 1000; }
+    if (ms >= rot.culture.next){ stepCulture(); rot.culture.next = ms + S.w.culture.speed * 1000; }
+    else if (rot.culture.src === 'world') updateWorldTime();
+    if (ms >= rot.alert.next){ stepAlert(); rot.alert.next = ms + S.w.alert.speed * 1000; }
+
+    watchVideo();
+
+    if (now.getMinutes() !== lastMinute){
+      lastMinute = now.getMinutes();
+      everyMinute(now);
+    }
+  }
+  function startClock(){
+    tick();
+    setTimeout(function loop(){ tick(); setTimeout(loop, 1000 - (Date.now() % 1000) + 15); }, 1000 - (Date.now() % 1000) + 15);
+  }
+
+  let lastDay = isoDate(new Date());
+  function everyMinute(now){
+    // changement de jour : menu, diapos programmées…
+    const day = isoDate(now);
+    if (day !== lastDay){
+      lastDay = day;
+      rot.canteen.sig = '';
+      rot.canteen.next = 0;
+      lastMenuOk = !!todayMenu();
+      renderPlaylist();
+    }
+    // la diapo en cours n'est plus valable (ex. programmation terminée)
+    const item = playlist[currentIndex()];
+    if (player.playing && item && !itemStatus(item).ok) advance(1);
+    // écran d'attente : on regarde si une diapo est redevenue disponible
+    recheckIdle();
+    if (now.getMinutes() % 15 === 0){ updateWeather(); updateAlerts(); }
+    refreshLigue1(false);
+  }
+
+  /* =====================================================================
+     MÉTÉO (Open-Meteo, sans clé)
+     ===================================================================== */
+  const wx = { temp:null, code:null, wind:null, humidity:null, precip:null, uv:null };
+  async function updateWeather(){
+    try{
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon +
+        '&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m' +
+        '&daily=precipitation_sum,uv_index_max&timezone=Europe%2FParis&forecast_days=1';
+      const d = await fetchJson(url);
+      const c = (d && d.current) || {};
+      if (typeof c.temperature_2m !== 'number') throw new Error('données manquantes');
+      const daily = (d && d.daily) || {};
+      wx.temp = c.temperature_2m;
+      wx.code = c.weather_code;
+      wx.wind = typeof c.wind_speed_10m === 'number' ? c.wind_speed_10m : null;
+      wx.humidity = typeof c.relative_humidity_2m === 'number' ? c.relative_humidity_2m : null;
+      wx.precip = daily.precipitation_sum && typeof daily.precipitation_sum[0] === 'number' ? daily.precipitation_sum[0] : null;
+      wx.uv = daily.uv_index_max && typeof daily.uv_index_max[0] === 'number' ? daily.uv_index_max[0] : null;
+      const info = WEATHER_CODES[wx.code];
+      $('barWeather').title = info ? info[1] : '';
+      if ($('wxValue').textContent === '--°C') rot.weather.next = 0;
+    }catch(e){ /* pas de réseau : on garde la dernière valeur connue */ }
+  }
+  function weatherSteps(){
+    const m = S.w.weather.metrics, out = [];
+    if (m.temp && wx.temp !== null) out.push([(WEATHER_CODES[wx.code] || ['🌡️'])[0], Math.round(wx.temp) + '°C']);
+    if (m.wind && wx.wind !== null) out.push(['💨', Math.round(wx.wind) + ' km/h']);
+    if (m.humidity && wx.humidity !== null) out.push(['💧', Math.round(wx.humidity) + ' %']);
+    if (m.precip && wx.precip !== null) out.push(['🌧️', wx.precip.toFixed(1).replace('.', ',') + ' mm']);
+    if (m.uv && wx.uv !== null) out.push(['🔆', 'UV ' + Math.round(wx.uv)]);
+    return out;
+  }
+  function stepWeather(){
+    const steps = weatherSteps();
+    const icon = $('wxIcon'), val = $('wxValue');
+    $('barWeather').classList.toggle('nodata', wx.temp === null);
+    if (!steps.length){ icon.textContent = '🌡️'; val.textContent = '--°C'; return; }
+    const s = steps[rot.weather.i++ % steps.length];
+    if (val.textContent !== s[1]){
+      icon.textContent = s[0];
+      val.textContent = s[1];
+      if (steps.length > 1) swapAnim(val.parentNode);
+    }
+  }
+
+  /* =====================================================================
+     CANTINE
+     ===================================================================== */
+  const CANTEEN_KEY = 'rosaTvCanteenWeeks';
+  const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  const WEEKDAY_KEY = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const EDIT_DAYS = 5; // lundi → vendredi dans l'éditeur
+  let canteenWeeks = store.json(CANTEEN_KEY, {});
+  if (!canteenWeeks || typeof canteenWeeks !== 'object' || Array.isArray(canteenWeeks)) canteenWeeks = {};
+
+  function mondayOf(d){
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    const day = x.getDay();
+    x.setDate(x.getDate() + (day === 0 ? -6 : 1 - day));
+    return x;
+  }
+  function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  const trimStr = (v) => (typeof v === 'string' ? v.trim() : '');
+  function dayHasContent(day){ return !!(day && (trimStr(day.entree) || trimStr(day.plat) || trimStr(day.dessert))); }
+  function weekHasContent(w){ return !!w && DAYS.some((d) => dayHasContent(w[d])); }
+
+  function todayMenu(){
+    const now = new Date();
+    const week = canteenWeeks[isoDate(mondayOf(now))];
+    const day = week && week[WEEKDAY_KEY[now.getDay()]];
+    if (!dayHasContent(day)) return null;
+    return {
+      date: capFirst(now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' })),
+      courses: [['Entrée', trimStr(day.entree), '🥗'], ['Plat', trimStr(day.plat), '🍲'], ['Dessert', trimStr(day.dessert), '🍰']].filter((c) => c[1])
+    };
+  }
+
+  // Diapo « Menu du jour » ; renvoie une fonction de nettoyage
+  function renderCanteenSlide(container, forceFull, durationSec){
+    container.innerHTML = '';
+    const wrap = el('div', 'slide-html canteen-slide');
+    container.appendChild(wrap);
+    const menu = todayMenu();
+    const head = el('div', 'cs-head');
+    head.appendChild(el('div', 'cs-day', menu ? menu.date : capFirst(new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }))));
+    head.appendChild(el('div', 'cs-title', '🍽️ Menu du jour'));
+    wrap.appendChild(head);
+    if (!menu){ wrap.appendChild(el('div', 'cs-empty', "Aucun menu renseigné pour aujourd'hui.")); return null; }
+
+    const grid = el('div', 'cs-courses');
+    wrap.appendChild(grid);
+    const course = (c) => {
+      const box = el('div', 'cs-course');
+      box.appendChild(el('div', 'cs-icon', c[2]));
+      box.appendChild(el('div', 'cs-label', c[0]));
+      box.appendChild(el('div', 'cs-value', c[1]));
+      return box;
+    };
+    const cycle = !forceFull && S.canteenMode === 'cycle' && menu.courses.length > 1;
+    if (!cycle){
+      grid.style.setProperty('--n', menu.courses.length);
+      menu.courses.forEach((c) => grid.appendChild(course(c)));
+      return null;
+    }
+    grid.classList.add('single');
+    let i = 0;
+    const show = () => { grid.innerHTML = ''; const b = course(menu.courses[i++ % menu.courses.length]); grid.appendChild(b); swapAnim(b); };
+    show();
+    const per = Math.max(2000, (durationSec || 10) * 1000 / menu.courses.length);
+    const timer = setInterval(show, per);
+    return () => clearInterval(timer);
+  }
+
+  // Petit encadré : fait défiler entrée / plat / dessert
+  function stepCanteenCard(){
+    const card = $('canteenCard');
+    const menu = todayMenu();
+    const courses = menu ? menu.courses : [];
+    card.classList.toggle('empty', courses.length === 0);
+    if (!courses.length) return;
+    const sig = JSON.stringify(courses);
+    if (sig !== rot.canteen.sig){ rot.canteen.sig = sig; rot.canteen.i = 0; }
+    const c = courses[rot.canteen.i++ % courses.length];
+    $('canteenCardLabel').textContent = c[0];
+    $('canteenCardValue').textContent = c[1];
+    if (courses.length > 1) swapAnim($('canteenCardBody'));
+  }
+
+  // Menu affiché à la demande, par-dessus le diaporama
+  let canteenOverlayCleanup = null;
+  let wasPlayingBeforeMenu = false;
+  function showCanteenOverlay(){
+    canteenOverlayCleanup = renderCanteenSlide(canteenOverlay, true, 0);
+    canteenOverlay.classList.add('show');
+    frame.classList.add('canteen-on');
+    document.querySelectorAll('[data-cmd="menu"]').forEach((b) => b.classList.add('on'));
+    wasPlayingBeforeMenu = player.playing;
+    if (player.playing) pause();
+  }
+  function hideCanteenOverlay(){
+    if (canteenOverlayCleanup) canteenOverlayCleanup();
+    canteenOverlayCleanup = null;
+    canteenOverlay.classList.remove('show');
+    canteenOverlay.innerHTML = '';
+    const cur = playlist[currentIndex()];
+    frame.classList.toggle('canteen-on', !!cur && cur.type === 'canteen' && !player.idle);
+    document.querySelectorAll('[data-cmd="menu"]').forEach((b) => b.classList.remove('on'));
+    if (wasPlayingBeforeMenu) play();
+  }
+  function toggleCanteenOverlay(){ if (canteenOverlay.classList.contains('show')) hideCanteenOverlay(); else showCanteenOverlay(); }
+  canteenOverlay.addEventListener('click', () => { if (!isTv()) hideCanteenOverlay(); });
+
+  /* ---------- Éditeur des menus ---------- */
+  let editMonday = mondayOf(new Date());
+  let lastMenuOk = !!todayMenu();
+  const saveCanteen = debounce(() => {
+    store.setJson(CANTEEN_KEY, canteenWeeks);
+    const st = $('canteenStatus');
+    st.textContent = '✓ Enregistré';
+    st.classList.add('ok');
+    renderWeekChips();
+    rot.canteen.next = 0;
+    rot.canteen.sig = '';
+    const menuOk = !!todayMenu();
+    if (menuOk !== lastMenuOk){ lastMenuOk = menuOk; renderPlaylist(); }
+    const item = playlist[currentIndex()];
+    if (item && item.type === 'canteen' && !itemStatus(item).ok && player.playing) advance(1);
+    recheckIdle();
+  }, 500);
+
+  function weekRangeLabel(monday){
+    const opts = { day:'numeric', month:'long' };
+    return 'Semaine du ' + monday.toLocaleDateString('fr-FR', opts) + ' au ' + addDays(monday, EDIT_DAYS - 1).toLocaleDateString('fr-FR', opts);
+  }
+  function renderCanteenEditor(){
+    const key = isoDate(editMonday);
+    const week = canteenWeeks[key] || {};
+    const todayKey = isoDate(new Date());
+    $('weekLabel').textContent = weekRangeLabel(editMonday);
+    const days = $('days');
+    days.innerHTML = '';
+    for (let i = 0; i < EDIT_DAYS; i++){
+      const dKey = DAYS[i];
+      const date = addDays(editMonday, i);
+      const box = el('div', 'day' + (isoDate(date) === todayKey ? ' today' : ''));
+      const name = el('div', 'day-name');
+      name.appendChild(el('span', null, capFirst(date.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }))));
+      if (isoDate(date) === todayKey) name.appendChild(el('span', null, "aujourd'hui"));
+      box.appendChild(name);
+      const inputs = el('div', 'day-inputs');
+      [['entree', 'Entrée'], ['plat', 'Plat'], ['dessert', 'Dessert']].forEach((f) => {
+        const inp = el('input', 'field');
+        inp.type = 'text';
+        inp.id = 'cm-' + dKey + '-' + f[0];
+        const lab = el('label', null, f[1]);
+        lab.htmlFor = inp.id;
+        inputs.appendChild(lab);
+        inp.value = (week[dKey] && typeof week[dKey][f[0]] === 'string') ? week[dKey][f[0]] : '';
+        inp.addEventListener('input', () => {
+          if (!canteenWeeks[key]) canteenWeeks[key] = {};
+          if (!canteenWeeks[key][dKey]) canteenWeeks[key][dKey] = { entree:'', plat:'', dessert:'' };
+          canteenWeeks[key][dKey][f[0]] = inp.value;
+          if (!weekHasContent(canteenWeeks[key])) delete canteenWeeks[key];
+          const st = $('canteenStatus');
+          st.textContent = 'Enregistrement…';
+          st.classList.remove('ok');
+          saveCanteen();
+        });
+        inputs.appendChild(inp);
+      });
+      box.appendChild(inputs);
+      days.appendChild(box);
+    }
+    renderWeekChips();
+  }
+  function renderWeekChips(){
+    const chips = $('weekChips');
+    chips.innerHTML = '';
+    const current = isoDate(editMonday);
+    const keys = Object.keys(canteenWeeks).filter((k) => weekHasContent(canteenWeeks[k])).sort();
+    if (!keys.length){ chips.appendChild(el('span', 'hint', 'Aucune semaine remplie pour le moment.')); return; }
+    keys.forEach((k) => {
+      const d = new Date(k + 'T00:00:00');
+      const b = el('button', 'week-chip' + (k === current ? ' current' : ''), d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' }));
+      b.type = 'button';
+      b.title = weekRangeLabel(d);
+      b.addEventListener('click', () => { editMonday = d; renderCanteenEditor(); });
+      chips.appendChild(b);
+    });
+  }
+  $('weekPrev').addEventListener('click', () => { editMonday = addDays(editMonday, -7); renderCanteenEditor(); });
+  $('weekNext').addEventListener('click', () => { editMonday = addDays(editMonday, 7); renderCanteenEditor(); });
+  $('weekToday').addEventListener('click', () => { editMonday = mondayOf(new Date()); renderCanteenEditor(); });
+  $('weekClear').addEventListener('click', () => {
+    const key = isoDate(editMonday);
+    if (!canteenWeeks[key]) return;
+    if (!confirm('Effacer le menu de cette semaine ?')) return;
+    delete canteenWeeks[key];
+    saveCanteen();
+    renderCanteenEditor();
+  });
+
+  /* =====================================================================
+     FLASH INFO
+     ===================================================================== */
+  const FLASH_KEY = 'rosaTvFlashInfoMessages';
+  let messages = store.json(FLASH_KEY, []);
+  if (!Array.isArray(messages)) messages = [];
+  messages = messages.map((m) => (typeof m === 'string' ? m : ''));
+  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean);
+  const saveMessages = debounce(() => { store.setJson(FLASH_KEY, messages); applySettings(); buildTicker(); }, 400);
+
+  function renderMessages(focusIndex){
+    const list = $('msgList');
+    list.innerHTML = '';
+    if (!messages.length) list.appendChild(el('p', 'hint', 'Aucun message. Cliquez sur « Ajouter un message ».'));
+    messages.forEach((m, i) => {
+      const row = el('div', 'msg-row');
+      const inp = el('input', 'field');
+      inp.type = 'text';
+      inp.value = m;
+      inp.placeholder = 'Ex. : Portes ouvertes samedi 10 h – 12 h';
+      inp.addEventListener('input', () => { messages[i] = inp.value; saveMessages(); });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); messages.splice(i + 1, 0, ''); saveMessages(); renderMessages(i + 1); } });
+      const del = el('button', 'btn btn-sm btn-ghost btn-danger', '✕');
+      del.type = 'button';
+      del.title = 'Supprimer ce message';
+      del.addEventListener('click', () => { messages.splice(i, 1); saveMessages(); renderMessages(); });
+      row.appendChild(inp);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+    if (typeof focusIndex === 'number'){ const inputs = list.querySelectorAll('input'); if (inputs[focusIndex]) inputs[focusIndex].focus(); }
+  }
+  $('msgAdd').addEventListener('click', () => { messages.push(''); saveMessages(); renderMessages(messages.length - 1); });
+
+  /* Bandeau défilant fluide (Web Animations, calculé sur la largeur réelle du texte) */
+  let tickerAnim = null;
+  function buildTicker(){
+    const box = $('barTicker');
+    const inner = $('tickerInner');
+    const track = $('tickerTrack');
+    const msgs = flashMessages();
+    const on = S.w.flash.on && msgs.length > 0;
+    box.classList.toggle('empty', !on);
+    if (tickerAnim){ tickerAnim.cancel(); tickerAnim = null; }
+    inner.innerHTML = '';
+    if (!on) return;
+    const makeCopy = () => {
+      const c = el('div', 'ticker-copy');
+      msgs.forEach((m) => { c.appendChild(el('span', null, m)); c.appendChild(el('i', null, '◆')); });
+      return c;
+    };
+    const first = makeCopy();
+    inner.appendChild(first);
+    const trackW = track.clientWidth;
+    if (!trackW) return;
+    // on répète le texte pour qu'il remplisse toujours toute la largeur
+    let guard = 0;
+    while (first.getBoundingClientRect().width < trackW && guard++ < 30){
+      msgs.forEach((m) => { first.appendChild(el('span', null, m)); first.appendChild(el('i', null, '◆')); });
+    }
+    const copyW = first.getBoundingClientRect().width;
+    inner.appendChild(first.cloneNode(true));
+    const u = parseFloat(getComputedStyle(frame).getPropertyValue('--u')) || 12.8;
+    const pxPerSec = (1 + S.w.flash.speed * 1.2) * u * (S.bar.size / 100); // vitesse identique quelle que soit la taille de l'écran
+    const duration = (copyW / pxPerSec) * 1000;
+    if (inner.animate){
+      tickerAnim = inner.animate([{ transform:'translateX(0)' }, { transform:'translateX(' + (-copyW) + 'px)' }], { duration, iterations:Infinity });
+    }
+  }
+
+  /* =====================================================================
+     COIN CULTURE (heure du monde + vocabulaire)
+     ===================================================================== */
+  const LANGS = {
+    en: { col:1, chip:'EN', title:'Vocabulaire anglais' },
+    es: { col:2, chip:'ES', title:'Vocabulario español' },
+    de: { col:3, chip:'DE', title:'Wortschatz Deutsch' }
+  };
+  const vocabOrder = { en:shuffle(VOCAB), es:shuffle(VOCAB), de:shuffle(VOCAB) };
+  const vocabPos = { en:0, es:0, de:0 };
+  let worldOrder = shuffle(CAPITALS);
+  let worldPos = 0;
+  let worldCurrent = null;
+
+  function cultureSources(){
+    const src = S.w.culture.src;
+    return ['world', 'en', 'es', 'de'].filter((k) => src[k] && (k === 'world' ? CAPITALS.length : VOCAB.length));
+  }
+  function capitalTime(tz){
+    try{ return new Date().toLocaleTimeString('fr-FR', { timeZone:tz, hour:'2-digit', minute:'2-digit', hour12:false }); }
+    catch(e){ return '--:--'; }
+  }
+  function updateWorldTime(){
+    if (!worldCurrent) return;
+    $('cultureMain').innerHTML = '';
+    $('cultureMain').appendChild(document.createTextNode(worldCurrent[0] + ' · '));
+    $('cultureMain').appendChild(el('b', null, capitalTime(worldCurrent[2])));
+  }
+  function stepCulture(){
+    const srcs = cultureSources();
+    const card = $('cultureCard');
+    card.classList.toggle('off', !S.w.culture.on || !srcs.length);
+    if (!srcs.length) return;
+    const src = srcs[rot.culture.i++ % srcs.length];
+    rot.culture.src = src;
+    const main = $('cultureMain');
+    if (src === 'world'){
+      worldCurrent = worldOrder[worldPos++ % worldOrder.length];
+      $('cultureChip').textContent = '🌍';
+      $('cultureTitle').textContent = 'Heure dans le monde';
+      updateWorldTime();
+      $('cultureSub').textContent = worldCurrent[1];
+    } else {
+      const L = LANGS[src];
+      const w = vocabOrder[src][vocabPos[src]++ % VOCAB.length];
+      $('cultureChip').textContent = L.chip;
+      $('cultureTitle').textContent = L.title;
+      main.innerHTML = '';
+      main.appendChild(document.createTextNode(capFirst(w[0]) + '  →  '));
+      main.appendChild(el('b', null, capFirst(w[L.col])));
+      $('cultureSub').textContent = '';
+    }
+    swapAnim($('cultureBody'));
+  }
+
+  /* =====================================================================
+     ALERTE MÉTÉO (vigilance orange / rouge)
+     Lecture souple des champs : le schéma exact du jeu de données
+     open data peut varier.
+     ===================================================================== */
+  const PHENOMENES = {
+    vent:'Vent violent', vent_violent:'Vent violent', pluie:'Pluie-inondation', pluie_inondation:'Pluie-inondation',
+    orage:'Orages', orages:'Orages', inondation:'Inondation', crues:'Crues', neige:'Neige-verglas', neige_verglas:'Neige-verglas',
+    canicule:'Canicule', grand_froid:'Grand froid', froid:'Grand froid', avalanches:'Avalanches',
+    vagues_submersion:'Vagues-submersion', submersion:'Vagues-submersion'
+  };
+  let alerts = [];
+  let alertTest = false;
+  let alertTestTimer = null;
+  const normKey = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  function phenomeneLabel(raw){
+    const k = normKey(raw);
+    if (PHENOMENES[k]) return PHENOMENES[k];
+    for (const p in PHENOMENES){ if (k.indexOf(p) !== -1) return PHENOMENES[p]; }
+    return raw ? capFirst(String(raw)) : 'Phénomène dangereux';
+  }
+  function pick(fields, names){
+    for (let i = 0; i < names.length; i++){
+      const v = fields[names[i]];
+      if (v !== undefined && v !== null && v !== '') return v;
+    }
+    return null;
+  }
+  async function updateAlerts(){
+    try{
+      const data = await fetchJson(CONFIG.alertUrl);
+      const records = (data && (data.records || data.results)) || [];
+      const found = [];
+      records.forEach((r) => {
+        const f = (r && (r.fields || r)) || {};
+        const dep = pick(f, ['dep', 'code_dep', 'code_insee_dep', 'num_dep', 'departement', 'code_departement', 'insee_dep']);
+        if (dep === null || String(dep).replace(/^0+(?=\d)/, '') !== CONFIG.alertDep) return;
+        const colorRaw = pick(f, ['couleur', 'etat_vigilance', 'niveau', 'code_couleur', 'niveau_vigilance', 'vigilance', 'couleur_phenomene']);
+        if (colorRaw === null) return;
+        const ck = normKey(colorRaw);
+        let level = null;
+        if (ck.indexOf('rouge') !== -1 || String(colorRaw) === '4') level = 'rouge';
+        else if (ck.indexOf('orange') !== -1 || String(colorRaw) === '3') level = 'orange';
+        if (!level) return;
+        found.push({ level, label: phenomeneLabel(pick(f, ['phenomene_libelle', 'phenomene', 'libelle_phenomene', 'risque', 'type_phenomene', 'nom_phenomene'])) });
+      });
+      const seen = {};
+      alerts = found
+        .sort((a, b) => (a.level === 'rouge' ? 0 : 1) - (b.level === 'rouge' ? 0 : 1))
+        .filter((a) => { const k = a.level + '|' + a.label; if (seen[k]) return false; seen[k] = true; return true; });
+      rot.alert.next = 0;
+    }catch(e){ /* données indisponibles : on garde le dernier état connu */ }
+  }
+  function stepAlert(){
+    const list = alertTest ? [{ level:'rouge', label:'Canicule (test)' }, { level:'orange', label:'Vent violent (test)' }] : alerts;
+    const card = $('alertCard');
+    card.classList.toggle('empty', list.length === 0);
+    if (!list.length) return;
+    const a = list[rot.alert.i++ % list.length];
+    card.classList.toggle('orange', a.level === 'orange');
+    $('alertIcon').textContent = a.level === 'rouge' ? '🔴' : '🟠';
+    $('alertText').textContent = 'Vigilance ' + a.level + ' : ' + a.label;
+  }
+  $('alertTestBtn').addEventListener('click', () => {
+    alertTest = !alertTest;
+    $('alertTestBtn').textContent = alertTest ? '✕ Arrêter le test' : '🧪 Tester l\'affichage';
+    clearTimeout(alertTestTimer);
+    if (alertTest) alertTestTimer = setTimeout(() => { if (alertTest) $('alertTestBtn').click(); }, 60000);
+    rot.alert.next = 0;
+    rot.alert.i = 0;
+    tick();
+  });
+
+  /* =====================================================================
+     LIGUE 1 (football-data.org v4)
+     ===================================================================== */
+  const L1 = { token:'', standings:[], matches:[], updated:null, error:'', lastStandings:0, lastMatches:0, busy:false };
+  L1.token = (store.get('rosaTvLigue1Token') || '').trim();
+  const L1_BASE = 'https://api.football-data.org/v4/competitions/' + CONFIG.ligue1Competition;
+
+  async function refreshLigue1(force){
+    if (!L1.token || L1.busy) return;
+    if (!force && !playlist.some((p) => p.type === 'ligue1')) return; // rien à faire si la diapo n'est pas utilisée
+    const now = Date.now();
+    const needStandings = force || now - L1.lastStandings > 30 * 60 * 1000;
+    const needMatches = force || now - L1.lastMatches > 2 * 60 * 1000;
+    if (!needStandings && !needMatches) return;
+    L1.busy = true;
+    const hadData = L1.standings.length > 0;
+    const headers = { 'X-Auth-Token': L1.token };
+    try{
+      if (needStandings){
+        const d = await fetchJson(L1_BASE + '/standings', { headers });
+        const blocks = (d && d.standings) || [];
+        const total = blocks.find((b) => b.type === 'TOTAL') || blocks[0];
+        L1.standings = ((total && total.table) || []).map((r) => ({
+          rank: r.position || 0,
+          team: (r.team && (r.team.shortName || r.team.name)) || '',
+          crest: (r.team && r.team.crest) || '',
+          played: r.playedGames || 0,
+          diff: typeof r.goalDifference === 'number' ? r.goalDifference : (r.goalsFor || 0) - (r.goalsAgainst || 0),
+          points: r.points || 0
+        }));
+        L1.lastStandings = now;
+      }
+      if (needMatches){
+        const day = isoDate(new Date());
+        const d = await fetchJson(L1_BASE + '/matches?dateFrom=' + day + '&dateTo=' + day, { headers });
+        L1.matches = ((d && d.matches) || []).map((m) => {
+          const ft = (m.score && m.score.fullTime) || {};
+          // l'API v4 utilise « home » / « away » (et non homeTeam / awayTeam) pour le score
+          const hs = ft.home !== undefined ? ft.home : ft.homeTeam;
+          const as = ft.away !== undefined ? ft.away : ft.awayTeam;
+          return {
+            home: (m.homeTeam && (m.homeTeam.shortName || m.homeTeam.name)) || '',
+            away: (m.awayTeam && (m.awayTeam.shortName || m.awayTeam.name)) || '',
+            hs: (hs === null || hs === undefined) ? null : hs,
+            as: (as === null || as === undefined) ? null : as,
+            utc: m.utcDate || '', status: m.status || '', minute: m.minute || null
+          };
+        });
+        L1.lastMatches = now;
+      }
+      L1.updated = new Date();
+      L1.error = '';
+    }catch(err){
+      L1.error = err.name === 'AbortError' ? 'délai dépassé' : (err.message || 'erreur réseau');
+      if (needStandings) L1.lastStandings = now - 25 * 60 * 1000; // nouvel essai dans 5 min
+    } finally {
+      L1.busy = false;
+    }
+    const item = playlist[currentIndex()];
+    if (item && item.type === 'ligue1' && !player.idle && mediaEl.lastElementChild) renderLigue1Slide(mediaEl.lastElementChild);
+    if ((L1.standings.length > 0) !== hadData){ renderPlaylist(); recheckIdle(); }
+  }
+
+  function l1Status(m){
+    const s = (m.status || '').toUpperCase();
+    if (s === 'FINISHED') return ['Terminé', false];
+    if (s === 'IN_PLAY' || s === 'LIVE') return [m.minute ? m.minute + "'" : 'En direct', true];
+    if (s === 'PAUSED') return ['Mi-temps', true];
+    if (s === 'POSTPONED') return ['Reporté', false];
+    if (s === 'SUSPENDED') return ['Suspendu', false];
+    if (s === 'CANCELLED') return ['Annulé', false];
+    try{ return [new Date(m.utc).toLocaleTimeString('fr-FR', { timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit' }), false]; }
+    catch(e){ return ['À venir', false]; }
+  }
+
+  function renderLigue1Slide(container){
+    container.innerHTML = '';
+    const wrap = el('div', 'slide-html l1-slide');
+    container.appendChild(wrap);
+    const head = el('div', 'l1-head');
+    head.appendChild(el('div', 'l1-title', '⚽ Ligue 1 — Classement'));
+    head.appendChild(el('div', 'l1-updated', L1.updated ? 'Mis à jour à ' + L1.updated.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : ''));
+    wrap.appendChild(head);
+
+    if (L1.matches.length){
+      const ms = el('div', 'l1-matches');
+      L1.matches.forEach((m) => {
+        const st = l1Status(m);
+        const c = el('div', 'l1-match');
+        c.appendChild(el('span', null, m.home));
+        c.appendChild(el('span', 'l1-score', m.hs !== null ? m.hs + ' - ' + m.as : 'vs'));
+        c.appendChild(el('span', null, m.away));
+        c.appendChild(el('span', 'l1-status' + (st[1] ? ' live' : ''), (st[1] ? '● ' : '') + st[0]));
+        ms.appendChild(c);
+      });
+      wrap.appendChild(ms);
+    }
+
+    if (!L1.standings.length){
+      let msg = 'Classement indisponible pour le moment.';
+      if (!L1.token) msg = 'Ajoutez la clé API football-data.org dans Réglages › Diaporama.';
+      else if (L1.error && location.protocol === 'file:' && /fetch/i.test(L1.error)) msg = 'Page ouverte en « file:// » : utilisez le serveur local (http://localhost:8000/vitrine.html).';
+      else if (L1.error) msg = 'Classement indisponible : ' + L1.error;
+      wrap.appendChild(el('div', 'l1-empty', msg));
+      return;
+    }
+    const table = el('div', 'l1-table');
+    const n = L1.standings.length;
+    const half = Math.ceil(n / 2);
+    [L1.standings.slice(0, half), L1.standings.slice(half)].forEach((rows) => {
+      const col = el('div', 'l1-col');
+      col.style.gridTemplateRows = 'auto repeat(' + half + ', minmax(0,1fr))';
+      const hdr = el('div', 'l1-row hdr');
+      ['#', 'Équipe', 'J', 'Diff', 'Pts'].forEach((h, i) => hdr.appendChild(el('span', i === 1 ? '' : 'num', h)));
+      col.appendChild(hdr);
+      rows.forEach((r) => {
+        const zone = r.rank <= 3 ? ' top' : (r.rank === n - 2 ? ' playoff' : (r.rank > n - 2 ? ' down' : ''));
+        const row = el('div', 'l1-row' + zone);
+        row.appendChild(el('span', 'l1-rank', r.rank));
+        const team = el('span', 'l1-team');
+        if (r.crest){
+          const img = el('img');
+          img.alt = '';
+          img.loading = 'lazy';
+          img.src = r.crest;
+          img.onerror = () => img.remove();
+          team.appendChild(img);
+        }
+        team.appendChild(el('span', null, r.team));
+        row.appendChild(team);
+        row.appendChild(el('span', 'num', r.played));
+        row.appendChild(el('span', 'num', (r.diff > 0 ? '+' : '') + r.diff));
+        row.appendChild(el('span', 'l1-pts', r.points));
+        col.appendChild(row);
+      });
+      table.appendChild(col);
+    });
+    wrap.appendChild(table);
+  }
+
+  $('l1Token').value = L1.token;
+  $('l1FileWarn').hidden = location.protocol !== 'file:';
+  $('l1SaveBtn').addEventListener('click', async () => {
+    L1.token = $('l1Token').value.trim();
+    store.set('rosaTvLigue1Token', L1.token);
+    const st = $('l1Status');
+    st.classList.remove('ok');
+    if (!L1.token){ st.textContent = 'Clé effacée.'; L1.standings = []; renderPlaylist(); return; }
+    st.textContent = 'Test de la connexion…';
+    $('l1SaveBtn').disabled = true;
+    await refreshLigue1(true);
+    $('l1SaveBtn').disabled = false;
+    if (L1.error){ st.textContent = '✕ Échec : ' + L1.error; }
+    else { st.textContent = '✓ Connexion réussie (' + L1.standings.length + ' équipes).'; st.classList.add('ok'); }
+  });
+
+  /* ---------- Boutons « Ajouter / Retirer » des diapos automatiques ---------- */
+  function updateSpecialButtons(){
+    [['canteen', 'canteenSlideBtn'], ['ligue1', 'ligue1SlideBtn']].forEach((p) => {
+      const present = playlist.some((i) => i.type === p[0]);
+      const b = $(p[1]);
+      b.textContent = present ? 'Retirer' : 'Ajouter';
+      b.classList.toggle('btn-danger', present);
+      b.classList.toggle('btn-accent', !present);
+    });
+  }
+  $('canteenSlideBtn').addEventListener('click', () => addSpecial('canteen'));
+  $('ligue1SlideBtn').addEventListener('click', () => addSpecial('ligue1'));
+
+  /* =====================================================================
+     SAUVEGARDE / RESTAURATION DES RÉGLAGES
+     ===================================================================== */
+  $('exportBtn').addEventListener('click', () => {
+    const data = {
+      app: 'rosa-tv', version: 2, exportedAt: new Date().toISOString(),
+      settings: S, canteenWeeks, flashMessages: messages, ligue1Token: L1.token
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rosa-tv-reglages-' + isoDate(new Date()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+  $('importBtn').addEventListener('click', () => $('importInput').click());
+  $('importInput').addEventListener('change', async () => {
+    const f = $('importInput').files[0];
+    $('importInput').value = '';
+    if (!f) return;
+    try{
+      const data = JSON.parse(await f.text());
+      if (!data || data.app !== 'rosa-tv') throw new Error('fichier non reconnu');
+      if (!confirm('Remplacer les réglages, menus et flash infos actuels par ceux du fichier ?')) return;
+      if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
+      if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
+      if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
+      if (typeof data.ligue1Token === 'string') store.set('rosaTvLigue1Token', data.ligue1Token);
+      location.reload();
+    }catch(err){
+      toast('Import impossible : ' + err.message, { type:'error' });
+    }
+  });
+
+  /* =====================================================================
+     CLAVIER
+     ===================================================================== */
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    const tag = t && t.tagName;
+    if (itemModal.classList.contains('show')){ if (e.key === 'Escape') closeItemModal(); return; }
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)){
+      if (e.key === 'Escape') t.blur();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; // laisse le bouton réagir normalement
+    switch (e.key){
+      case ' ': e.preventDefault(); togglePlay(); break;
+      case 'ArrowRight': e.preventDefault(); next(); break;
+      case 'ArrowLeft': e.preventDefault(); prev(); break;
+      case 't': case 'T': toggleTv(); break;
+      case 'f': case 'F': toggleTv(); break;
+      case 'm': case 'M': toggleCanteenOverlay(); break;
+      case 'Escape':
+        if (canteenOverlay.classList.contains('show')) hideCanteenOverlay();
+        else if (drawer.classList.contains('open')) closeDrawer();
+        else if (isTv()) exitTv();
+        break;
+      default: return;
+    }
+    pokeTvUi();
+  });
+
+  /* =====================================================================
+     DÉMARRAGE
+     ===================================================================== */
+  async function init(){
+    syncControls();
+    applySettings();
+    fitFrame();
+    updateSpecialButtons();
+
+    const params = new URLSearchParams(location.search);
+    if (S.startInTv || params.has('tv')) body.classList.add('tv');
+
+    try{
+      db = await openDB();
+      const { metas, byId } = await dbLoadAll();
+      const trash = [];
+      metas.sort((a, b) => (a.order || 0) - (b.order || 0)).forEach((m) => {
+        if (m.deleted){ trash.push(m.id); return; }
+        const needsFile = m.type === 'image' || m.type === 'video';
+        if (needsFile && !byId[m.id]){ trash.push(m.id); return; }
+        if (!needsFile && m.type !== 'canteen' && m.type !== 'ligue1'){ trash.push(m.id); return; }
+        playlist.push({
+          id:m.id, type:m.type, name:m.name || 'Sans nom',
+          duration: m.type === 'video' ? null : num(m.duration, S.defaultDuration, 1, 600),
+          order:playlist.length, enabled:m.enabled !== false, from:m.from || '', to:m.to || '',
+          url: needsFile ? URL.createObjectURL(byId[m.id]) : null
+        });
+      });
+      if (trash.length) dbPurge(trash).catch(() => {});
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    }catch(err){
+      console.error(err);
+      toast('Stockage local indisponible : les médias ajoutés ne seront pas conservés après rechargement (navigation privée ?).', { type:'error', timeout:10000 });
+    }
+
+    renderPlaylist();
+    updateSpecialButtons();
+    startClock();
+    buildTicker();
+    updateWeather();
+    updateAlerts();
+    refreshLigue1(false);
+
+    if (!playlist.length){ showNothing(); }
+    else if (S.autoPlay || body.classList.contains('tv')){ player.playing = true; advance(1); requestWakeLock(); }
+    else { showSlide(firstEligible(), false); }
+    updateNowPlaying();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
