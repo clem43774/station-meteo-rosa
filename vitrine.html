@@ -117,7 +117,13 @@
   .logo-card img{ display:block; width:5.4em; height:5.4em; border-radius:.75em; object-fit:cover; box-shadow:0 .3em 1.2em rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.14); pointer-events:none; }
 
   .canteen-card{ top:3%; right:2%; max-width:19em; }
-  .frame.canteen-on .canteen-card{ display:none; }
+  .frame.canteen-on .canteen-card,.frame[data-slide="canteen"] .canteen-card,.frame[data-slide="birthday"] .birthday-card{ display:none; }
+  /* diapos météo et Ligue 1 : elles occupent tout l'écran, on libère les coins */
+  .frame[data-slide="weather"] .canteen-card,.frame[data-slide="weather"] .culture-card,.frame[data-slide="weather"] .birthday-card,.frame[data-slide="ligue1"] .canteen-card,.frame[data-slide="ligue1"] .culture-card,.frame[data-slide="ligue1"] .birthday-card{ display:none; }
+
+  .birthday-card{ bottom:3.5%; left:2%; max-width:22em; background:linear-gradient(135deg, rgba(126,32,96,.92), rgba(44,14,44,.92)); border-color:rgba(255,150,210,.35); }
+  .birthday-card .bd-main{ margin-top:.15em; font-size:1.35em; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .birthday-card .bd-sub{ font-size:.75em; color:rgba(255,255,255,.75); white-space:nowrap; }
   .canteen-card .cc-label{ margin-top:.2em; font-size:.68em; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.14em; }
   .canteen-card .cc-value{ font-size:1.22em; font-weight:700; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 
@@ -174,31 +180,79 @@
   .cs-courses.single .cs-icon{ font-size:5em; }
   .cs-empty{ font-size:2em; color:var(--dim); }
 
-  .l1-slide{ display:flex; flex-direction:column; gap:1em; padding:2.2em 3.2em 1.8em; background:radial-gradient(ellipse at 20% 0%, #0f2c3d 0%, #0b1620 50%, #0a0c10 100%); }
+  .l1-slide,.wx-slide{ display:flex; flex-direction:column; gap:.9em; padding:2em 3em 1.8em; }
+  .l1-slide{ background:radial-gradient(ellipse at 20% 0%, #0f2c3d 0%, #0b1620 50%, #0a0c10 100%); }
   /* en-tête centré : laisse libres les coins occupés par le logo et le menu */
-  .l1-head{ display:flex; flex-direction:column; align-items:center; gap:.35em; min-height:5.6em; justify-content:center; text-align:center; }
+  .l1-head{ display:flex; flex-direction:column; align-items:center; gap:.3em; min-height:5.2em; justify-content:center; text-align:center; flex-shrink:0; }
   .l1-title{ font-family:var(--font-display); font-size:2.6em; line-height:1; }
-  .l1-updated{ font-size:.95em; color:rgba(255,255,255,.6); }
-  .l1-matches{ display:flex; flex-wrap:wrap; justify-content:center; gap:.6em; }
-  .l1-match{ display:flex; align-items:center; gap:.6em; padding:.4em .8em; border-radius:.5em; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); font-size:1.05em; }
-  .l1-score{ font-weight:800; color:var(--accent); min-width:2.6em; text-align:center; }
-  .l1-status{ font-size:.8em; color:rgba(255,255,255,.6); }
-  .l1-status.live{ color:#ff6b6b; font-weight:700; }
-  .l1-table{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:0 2.4em; }
-  .l1-col{ display:grid; grid-template-rows:auto repeat(9, minmax(0,1fr)); min-height:0; }
-  .l1-row{ display:grid; grid-template-columns:2.2em 1fr 3em 3.6em 3.4em; align-items:center; gap:.4em; padding:0 .6em; border-bottom:1px solid rgba(255,255,255,.07); font-size:1.3em; min-height:0; }
-  .l1-row.hdr{ font-size:.85em; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; padding-bottom:.4em; }
+  .l1-updated{ font-size:.95em; color:rgba(255,255,255,.62); }
+  .l1-body{ flex:1; min-height:0; display:grid; grid-template-columns:1.05fr 1fr; gap:0 2.6em; }
+  .l1-col{ display:flex; flex-direction:column; min-height:0; gap:.5em; }
+  .l1-sec{ display:flex; flex-direction:column; min-height:0; }
+  .l1-sec-title{ font-size:.95em; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.1em; padding:.1em .4em .35em; flex-shrink:0; }
+  .l1-rows{ flex:1; min-height:0; display:grid; }
+  .l1-row{ display:grid; grid-template-columns:2.1em 1fr 2.2em 3em 2.8em; align-items:center; gap:.5em; padding:0 .4em; border-bottom:1px solid rgba(255,255,255,.07); font-size:1.08em; min-height:0; }
+  .l1-row.hdr{ font-size:.75em; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; padding-bottom:.3em; flex-shrink:0; }
   .l1-row .num{ text-align:center; font-variant-numeric:tabular-nums; }
   .l1-rank{ font-weight:800; text-align:center; border-radius:.3em; }
-  .l1-row.top .l1-rank{ background:#1f7a4d; }
-  .l1-row.playoff .l1-rank{ background:#b4741b; }
-  .l1-row.down .l1-rank{ background:#a8322d; }
-  .l1-team{ display:flex; align-items:center; gap:.5em; min-width:0; font-weight:600; }
-  .l1-team img{ width:1.4em; height:1.4em; object-fit:contain; flex-shrink:0; }
-  .l1-team span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .l1-rank.zone{ color:#0b1620; }
+  .l1-team,.l1-side{ display:flex; align-items:center; gap:.5em; min-width:0; font-weight:600; }
+  .l1-team img,.l1-side img{ width:1.3em; height:1.3em; object-fit:contain; flex-shrink:0; }
+  .l1-team span,.l1-side span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .l1-pts{ font-weight:800; color:var(--accent); text-align:center; }
-  .l1-empty{ margin:auto; font-size:1.6em; color:rgba(255,255,255,.7); text-align:center; max-width:30em; }
+  .l1-legend{ display:flex; flex-wrap:wrap; gap:.3em 1.1em; font-size:.78em; color:rgba(255,255,255,.65); flex-shrink:0; }
+  .l1-legend i{ display:inline-block; width:.8em; height:.8em; border-radius:.2em; margin-right:.35em; vertical-align:-.05em; }
+  .l1-match{ display:grid; grid-template-columns:4.8em 1fr 3.2em 1fr; align-items:center; gap:.5em; padding:0 .4em; border-bottom:1px solid rgba(255,255,255,.07); font-size:1.02em; min-height:0; }
+  .l1-side.home{ justify-content:flex-end; text-align:right; }
+  .l1-when{ font-size:.75em; color:rgba(255,255,255,.65); white-space:nowrap; }
+  .l1-when.live{ color:#ff6b6b; font-weight:800; }
+  .l1-score{ font-weight:800; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .l1-score.played{ color:var(--accent); }
+  .l1-score.pending{ color:rgba(255,255,255,.4); font-weight:600; }
+  .l1-empty{ margin:auto; font-size:1.6em; color:rgba(255,255,255,.75); text-align:center; max-width:30em; }
 
+  /* Diapo météo */
+  .wx-slide{ background:linear-gradient(160deg,#2a6db3 0%,#16406e 50%,#0b1d36 100%); }
+  .wx-slide.cloudy{ background:linear-gradient(160deg,#5b6b80 0%,#323e4d 50%,#151b24 100%); }
+  .wx-slide.rain{ background:linear-gradient(160deg,#30506f 0%,#1a2c44 50%,#0b121d 100%); }
+  .wx-slide.storm{ background:linear-gradient(160deg,#3e3458 0%,#211b33 50%,#0d0b16 100%); }
+  .wx-slide.snow{ background:linear-gradient(160deg,#7d93b0 0%,#43546d 50%,#1b2333 100%); }
+  .wx-slide.night{ background:linear-gradient(160deg,#18214a 0%,#0d132e 50%,#060812 100%); }
+  .wxs-main{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 1.15fr; gap:1.6em; }
+  .wxs-now{ display:flex; align-items:center; justify-content:center; gap:1.4em; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); border-radius:1em; padding:1em 1.6em; min-height:0; }
+  .wxs-now-icon{ font-size:7em; line-height:1; }
+  .wxs-now-temp{ font-family:var(--font-display); font-size:6em; line-height:1; }
+  .wxs-now-label{ font-size:1.5em; font-weight:700; }
+  .wxs-now-feel{ font-size:1.1em; opacity:.75; }
+  .wxs-facts{ display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); gap:.7em; min-height:0; }
+  .wxs-fact{ display:flex; align-items:center; gap:.7em; background:rgba(0,0,0,.18); border-radius:.8em; padding:.5em 1em; min-height:0; }
+  .wxs-fact .ic{ font-size:2em; line-height:1; }
+  .wxs-fact small{ display:block; font-size:.85em; opacity:.7; }
+  .wxs-fact b{ display:block; font-size:1.35em; white-space:nowrap; }
+  .wxs-hours{ display:grid; grid-template-columns:repeat(6,1fr); gap:.6em; flex-shrink:0; }
+  .wxs-hour{ text-align:center; background:rgba(0,0,0,.2); border-radius:.8em; padding:.45em .3em; }
+  .wxs-hour .h{ font-size:.95em; opacity:.8; }
+  .wxs-hour .i{ font-size:2em; line-height:1.15; }
+  .wxs-hour .t{ font-size:1.35em; font-weight:800; }
+  .wxs-hour .p{ font-size:.8em; color:#9fd8ff; min-height:1.2em; }
+  .wxs-days{ display:grid; grid-template-columns:repeat(5,1fr); gap:.6em; flex-shrink:0; }
+  .wxs-day{ display:flex; align-items:center; gap:.6em; background:rgba(0,0,0,.25); border-radius:.8em; padding:.5em .8em; }
+  .wxs-day .i{ font-size:2.1em; line-height:1; }
+  .wxs-day .d{ font-size:.9em; font-weight:700; text-transform:capitalize; }
+  .wxs-day .t{ font-size:1.15em; font-weight:800; white-space:nowrap; }
+  .wxs-day .t span{ opacity:.6; font-weight:600; }
+  .wxs-day .r{ font-size:.75em; color:#9fd8ff; }
+
+  /* Diapo anniversaires */
+  .bd-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.6em; padding:4em 5em; text-align:center;
+    background-image:radial-gradient(circle, rgba(249,199,79,.5) 0 .28em, transparent .33em), radial-gradient(circle, rgba(241,91,181,.5) 0 .22em, transparent .27em), radial-gradient(circle, rgba(0,187,249,.45) 0 .25em, transparent .3em), radial-gradient(ellipse at 50% 0%, #5a1f4a 0%, #2a1030 50%, #0e0f13 100%);
+    background-size:9em 7em, 11em 9em, 13em 8em, 100% 100%; background-position:0 0, 3em 2em, 6em 4em, 0 0; }
+  .bd-date{ font-size:1.6em; color:#f9c74f; font-weight:700; }
+  .bd-title{ font-family:var(--font-display); font-size:4.4em; line-height:1.05; text-shadow:0 .08em .4em rgba(0,0,0,.5); }
+  .bd-grid{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.1em; max-width:96em; }
+  .bd-name{ font-size:calc(1em * var(--bd-fs,1)); background:rgba(52,20,50,.92); box-shadow:0 .4em 1.6em rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.2); border-radius:1em; padding:.9em 1.8em; }
+  .bd-name b{ display:block; font-size:2.6em; line-height:1.15; }
+  .bd-name span{ display:block; font-size:1.2em; opacity:.8; margin-top:.2em; }
   /* Menu affiché à la demande par-dessus tout */
   .canteen-overlay{ position:absolute; top:0; left:0; right:0; bottom:0; z-index:20; display:none; }
   .canteen-overlay.show{ display:block; }
@@ -237,6 +291,8 @@
   .thumb-icon{ display:flex; align-items:center; justify-content:center; font-size:32px; }
   .thumb-icon.canteen{ background:linear-gradient(135deg,#3a2709,#14110b); }
   .thumb-icon.ligue1{ background:linear-gradient(135deg,#0f2c3d,#0a0c10); }
+  .thumb-icon.weather{ background:linear-gradient(135deg,#2a6db3,#0b1d36); }
+  .thumb-icon.birthday{ background:linear-gradient(135deg,#7e2060,#2a1030); }
   .thumb-type{ position:absolute; top:5px; left:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.7); font-size:11px; }
   .thumb-flag{ position:absolute; top:62px; left:5px; right:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.78); color:var(--accent-2); font-size:10px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .thumb-actions{ position:absolute; top:4px; right:4px; display:flex; gap:3px; opacity:0; transition:opacity .15s; }
@@ -257,7 +313,7 @@
   .icon-btn{ width:32px; height:32px; border-radius:8px; border:none; background:transparent; color:var(--dim); font-size:18px; cursor:pointer; }
   .icon-btn:hover{ background:var(--panel-2); color:var(--text); }
   .tabs{ display:flex; gap:4px; padding:10px 12px 0; border-bottom:1px solid var(--border); }
-  .tab{ flex:1; padding:8px 4px 10px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .tab{ flex:1 1 auto; padding:8px 6px 10px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
   .tab:hover{ color:var(--text); }
   .tab.active{ color:var(--accent); border-bottom-color:var(--accent); }
   .panes{ flex:1; overflow-y:auto; padding:14px; }
@@ -319,6 +375,20 @@
   .msg-row{ display:flex; gap:6px; align-items:center; }
   .msg-row .field{ flex:1; }
 
+  .svc{ display:grid; grid-template-columns:12px 1fr; gap:8px 10px; font-size:13px; }
+  .svc-dot{ width:10px; height:10px; border-radius:50%; margin-top:5px; background:var(--dim); }
+  .svc-dot.ok{ background:var(--ok); box-shadow:0 0 6px var(--ok); }
+  .svc-dot.ko{ background:var(--danger); }
+  .svc small{ display:block; color:var(--dim); font-size:12px; }
+  textarea.field{ width:100%; min-height:90px; resize:vertical; font-family:var(--font-mono); font-size:12px; }
+  .bd-list{ display:flex; flex-direction:column; max-height:380px; overflow:auto; border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+  .bd-item{ display:flex; align-items:center; gap:10px; padding:5px 6px 5px 10px; border-bottom:1px solid var(--border); font-size:13px; }
+  .bd-item:last-child{ border-bottom:none; }
+  .bd-item.today{ background:rgba(232,163,61,.12); }
+  .bd-item .dt{ width:64px; flex-shrink:0; color:var(--accent); font-family:var(--font-mono); font-size:12px; }
+  .bd-item .nm{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bd-item .cl{ color:var(--dim); font-size:12px; }
+  .bd-empty{ padding:12px; color:var(--dim); font-size:13px; }
   .kbd-list{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; color:var(--dim); }
   kbd{ font-family:var(--font-mono); font-size:11px; padding:1px 6px; border-radius:4px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
 
@@ -408,6 +478,11 @@
               </div>
             </div>
 
+            <div class="card birthday-card empty" id="birthdayCard" data-pos="birthday">
+              <div class="card-title">🎂 Joyeux anniversaire !</div>
+              <div id="birthdayBody"><div class="bd-main" id="birthdayName">—</div><div class="bd-sub" id="birthdaySub"></div></div>
+            </div>
+
             <div class="card alert-card empty" id="alertCard" data-pos="alert">
               <span class="al-icon" id="alertIcon">⚠️</span>
               <span class="al-text" id="alertText">Alerte météo</span>
@@ -483,6 +558,7 @@
           <button class="tab" type="button" data-tab="screen">Écran</button>
           <button class="tab" type="button" data-tab="canteen">Cantine</button>
           <button class="tab" type="button" data-tab="flash">Flash info</button>
+          <button class="tab" type="button" data-tab="birthday">Anniversaires</button>
         </div>
         <div class="panes">
 
@@ -502,21 +578,35 @@
 
             <div class="section">
               <h3>Diapos automatiques</h3>
+              <p class="hint">Elles se mettent à jour toutes seules, sans clé ni inscription, et sont sautées quand elles n'ont rien à montrer.</p>
               <div class="special">
                 <span class="sp-icon">🍽️</span>
-                <span class="sp-text">Menu du jour<small>Sautée automatiquement les jours sans menu.</small></span>
-                <button class="btn btn-sm" type="button" id="canteenSlideBtn">Ajouter</button>
+                <span class="sp-text">Menu du jour<small>À remplir dans l'onglet « Cantine ».</small></span>
+                <button class="btn btn-sm" type="button" data-special="canteen">Ajouter</button>
               </div>
               <div class="row"><label for="sCanteenMode">Présentation du menu</label>
                 <select class="field" id="sCanteenMode" data-bind="canteenMode"><option value="full">Tout en même temps</option><option value="cycle">Entrée → Plat → Dessert</option></select></div>
               <div class="special">
-                <span class="sp-icon">⚽</span>
-                <span class="sp-text">Ligue 1 : classement et matchs du jour<small>Données football-data.org (clé gratuite).</small></span>
-                <button class="btn btn-sm" type="button" id="ligue1SlideBtn">Ajouter</button>
+                <span class="sp-icon">🌤️</span>
+                <span class="sp-text">Météo détaillée<small>Maintenant, heure par heure et sur 5 jours.</small></span>
+                <button class="btn btn-sm" type="button" data-special="weather">Ajouter</button>
               </div>
-              <div class="row"><input class="field" id="l1Token" type="text" placeholder="Clé API football-data.org" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="l1SaveBtn">Enregistrer</button></div>
-              <p class="hint"><a href="https://www.football-data.org/client/register" target="_blank" rel="noopener" style="color:var(--accent)">Obtenir une clé gratuite →</a> <span class="save-status" id="l1Status"></span></p>
-              <p class="hint warn" id="l1FileWarn" hidden>Cette page est ouverte depuis un fichier (adresse « file:// »). football-data.org refuse ce mode : utilisez le lanceur de serveur local puis ouvrez <code>http://localhost:8000/vitrine.html</code>.</p>
+              <div class="special">
+                <span class="sp-icon">⚽</span>
+                <span class="sp-text">Ligue 1<small>Classement, résultats en direct et prochains matchs.</small></span>
+                <button class="btn btn-sm" type="button" data-special="ligue1">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🎂</span>
+                <span class="sp-text">Anniversaires du jour<small>Liste à remplir dans l'onglet « Anniversaires ».</small></span>
+                <button class="btn btn-sm" type="button" data-special="birthday">Ajouter</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <h3>État des services en ligne <button class="btn btn-sm" type="button" id="svcTestBtn">↻ Tester maintenant</button></h3>
+              <div class="svc" id="svcList"></div>
+              <p class="hint">Un voyant rouge au collège signifie que le service ne répond pas : vérifiez la connexion internet ou demandez si le filtrage du réseau de l'établissement le bloque.</p>
             </div>
 
             <div class="section">
@@ -588,9 +678,19 @@
               <div class="row"><label>Changement toutes les</label><input class="field num" type="number" min="2" max="60" data-bind="w.culture.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
             </div>
 
+            <div class="section" data-widget="birthday">
+              <h3>Encadré « Anniversaires » <label class="switch"><input type="checkbox" data-bind="w.birthday.on"><span></span></label></h3>
+              <div class="row"><label>Anniversaires du samedi et du dimanche</label>
+                <select class="field" data-bind="w.birthday.weekend"><option value="friday">Fêtés le vendredi</option><option value="monday">Fêtés le lundi</option><option value="none">Non affichés</option></select></div>
+              <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.birthday.size"><output></output></div>
+              <div class="row"><label>Changement de nom toutes les</label><input class="field num" type="number" min="2" max="60" data-bind="w.birthday.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
+              <p class="hint">Les noms se saisissent dans l'onglet « Anniversaires ». L'encadré se masque les jours sans anniversaire.</p>
+            </div>
+
             <div class="section" data-widget="alert">
               <h3>Alerte météo <label class="switch"><input type="checkbox" data-bind="w.alert.on"><span></span></label></h3>
-              <p class="hint">S'affiche seule en cas de vigilance orange ou rouge sur l'Essonne (données Météo-France via l'open data Île-de-France).</p>
+              <p class="hint">S'affiche seule en cas de vigilance Météo-France orange ou rouge sur l'Essonne, ou quand les prévisions annoncent un phénomène marqué.</p>
+              <div class="row"><label>Alertes d'après les prévisions (rafales, chaleur, grand froid, neige, orages, fortes pluies)</label><label class="switch"><input type="checkbox" data-bind="w.alert.forecast"><span></span></label></div>
               <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.alert.size"><output></output></div>
               <div class="row"><label>Changement toutes les</label><input class="field num" type="number" min="2" max="60" data-bind="w.alert.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
               <div class="btn-row"><button class="btn btn-sm" type="button" id="alertTestBtn">🧪 Tester l'affichage</button></div>
@@ -617,6 +717,32 @@
             <div class="section">
               <h3>Semaines déjà remplies</h3>
               <div class="chips" id="weekChips"></div>
+            </div>
+          </div>
+
+          <!-- ========== ANNIVERSAIRES ========== -->
+          <div class="pane" data-pane="birthday">
+            <div class="section">
+              <h3>Ajouter un anniversaire</h3>
+              <div class="row"><input class="field" id="bdName" type="text" placeholder="Prénom (et initiale du nom)" style="flex:1" autocomplete="off"><input class="field" id="bdClass" type="text" placeholder="Classe" style="width:84px" autocomplete="off"></div>
+              <div class="row"><select class="field" id="bdDay" aria-label="Jour"></select><select class="field" id="bdMonth" aria-label="Mois" style="flex:1"></select><button class="btn btn-accent btn-sm" type="button" id="bdAdd">Ajouter</button></div>
+              <p class="hint">Les données restent dans le navigateur de cet ordinateur. Pour la vie privée, le prénom et la classe suffisent.</p>
+            </div>
+            <div class="section">
+              <h3>Importer une liste</h3>
+              <p class="hint">Une ligne par élève : nom, classe (facultative) et date de naissance, séparés par « ; », « , » ou une tabulation. Un copier-coller depuis un tableur fonctionne. Exemple : <code>Léa M. ; 4eB ; 12/03/2013</code></p>
+              <textarea class="field" id="bdPaste" placeholder="Léa M. ; 4eB ; 12/03/2013&#10;Hugo B. ; 6eA ; 05/11"></textarea>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-accent" type="button" id="bdImport">Importer ces lignes</button>
+                <button class="btn btn-sm" type="button" id="bdFileBtn">Charger un fichier CSV…</button>
+                <input type="file" id="bdFile" accept=".csv,.txt,text/csv,text/plain" hidden>
+              </div>
+            </div>
+            <div class="section">
+              <h3><span>Liste (<span id="bdCount">0</span>)</span><button class="btn btn-sm btn-ghost btn-danger" type="button" id="bdClear">Tout effacer</button></h3>
+              <p class="hint" id="bdNext"></p>
+              <input class="field" id="bdSearch" type="search" placeholder="Rechercher un nom ou une classe…">
+              <div class="bd-list" id="bdList"></div>
             </div>
           </div>
 
@@ -664,13 +790,23 @@
      ===================================================================== */
   const CONFIG = {
     placeLabel: 'Lisses (91)',
+    placeName: 'Lisses',
     lat: 48.598,
     lon: 2.425,
     alertDep: '91',
     alertUrl: 'https://data.iledefrance.fr/api/records/1.0/search/?dataset=meteo-vigilance-niveau-departemental-idf&rows=50',
-    ligue1Competition: 'FL1',
+    espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
+    espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
     pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
     pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+  };
+
+  // Diapos automatiques : [nom, durée par défaut en secondes]
+  const SPECIALS = {
+    canteen:  ['Menu du jour', 10],
+    weather:  ['Météo détaillée', 15],
+    ligue1:   ['Ligue 1 — Classement et matchs', 20],
+    birthday: ['Anniversaires du jour', 10]
   };
 
   // [français, anglais, espagnol, allemand]
@@ -1345,7 +1481,7 @@
       let data = null;
       try{ data = await res.json(); }catch(e){ /* réponse non JSON */ }
       if (!res.ok){
-        const detail = data && data.message ? ' — ' + data.message : '';
+        const detail = data && (data.message || data.reason) ? ' — ' + (data.message || data.reason) : '';
         throw new Error('HTTP ' + res.status + detail);
       }
       return data;
@@ -1406,7 +1542,8 @@
       logo:    { on:true, size:100 },
       canteen: { on:true, size:100, speed:5 },
       culture: { on:true, size:100, speed:7, src:{ world:true, en:true, es:true, de:true } },
-      alert:   { on:true, size:100, speed:6 }
+      alert:   { on:true, size:100, speed:6, forecast:true },
+      birthday:{ on:true, size:100, speed:5, weekend:'friday' }
     },
     pos: {}
   };
@@ -1584,7 +1721,7 @@
     return null;
   }
   function durationOf(item){
-    if (item.type === 'ligue1') return item.duration || 20;
+    if (SPECIALS[item.type]) return item.duration || SPECIALS[item.type][1];
     return item.duration || S.defaultDuration;
   }
 
@@ -1595,7 +1732,9 @@
     if (item.from && today < item.from) return { ok:false, why:'À partir du ' + frDate(item.from) };
     if (item.to && today > item.to) return { ok:false, why:'Terminée le ' + frDate(item.to) };
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
-    if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.token ? 'Classement indisponible' : 'Clé API manquante' };
+    if (item.type === 'weather' && !wx) return { ok:false, why:'Météo indisponible' };
+    if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.error ? 'Ligue 1 indisponible' : 'Chargement…' };
+    if (item.type === 'birthday' && !birthdaysToday().length) return { ok:false, why:"Pas d'anniversaire aujourd'hui" };
     if (item.to) return { ok:true, why:"Jusqu'au " + frDate(item.to) };
     return { ok:true, why:'' };
   }
@@ -1667,8 +1806,8 @@
     const wasEmpty = playlist.length === 0;
     const item = {
       id: type + '-' + Date.now(), type,
-      name: type === 'canteen' ? 'Menu du jour' : 'Ligue 1 — Classement',
-      duration: type === 'canteen' ? 10 : 20,
+      name: SPECIALS[type][0],
+      duration: SPECIALS[type][1],
       order: playlist.length, enabled:true, from:'', to:'', url:null
     };
     playlist.push(item);
@@ -1676,6 +1815,8 @@
     renderPlaylist();
     updateSpecialButtons();
     if (type === 'ligue1') refreshLigue1(true);
+    if (type === 'weather' && !wx) updateWeather();
+    if (type === 'birthday' && !birthdays.length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
     if (wasEmpty && S.autoPlay) play();
     else if (wasEmpty) showSlide(firstEligible(), false);
   }
@@ -1792,7 +1933,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -1848,6 +1989,7 @@
     const mins = Math.floor(total / 60), secs = Math.round(total % 60);
     $('playlistInfo').textContent = '(' + playlist.length + ')' + (shown ? ' · un tour ≈ ' + (mins ? mins + ' min ' : '') + secs + ' s' + (hasVideo ? ' + vidéos' : '') : '');
     emptyState.classList.toggle('show', playlist.length === 0);
+    updateNowPlaying();
   }
 
   function highlightThumb(){
@@ -2047,6 +2189,7 @@
     player.video = null;
     player.idle = true;
     idleEl.classList.add('show');
+    frame.dataset.slide = '';
     frame.classList.toggle('canteen-on', canteenOverlay.classList.contains('show'));
     mediaEl.querySelectorAll('.layer').forEach((l) => { l.classList.remove('show'); setTimeout(() => destroyLayer(l), 650); });
     setProgress(0, 0);
@@ -2106,7 +2249,7 @@
       layer._cleanup = renderCanteenSlide(layer, false, durationOf(item));
       ready = Promise.resolve();
     } else {
-      renderLigue1Slide(layer);
+      renderHtmlSlide(item.type, layer);
       ready = Promise.resolve();
     }
     mediaEl.appendChild(layer);
@@ -2123,10 +2266,25 @@
         layer.classList.add('show');
         idleEl.classList.remove('show');
         frame.classList.toggle('canteen-on', item.type === 'canteen' || canteenOverlay.classList.contains('show'));
+        frame.dataset.slide = item.type;
         setTimeout(() => old.forEach(destroyLayer), 650);
       });
       startSlideClock(item, layer);
     });
+  }
+
+  // Diapos générées par la page (météo, Ligue 1, anniversaires)
+  function renderHtmlSlide(type, layer){
+    if (type === 'weather') renderWeatherSlide(layer);
+    else if (type === 'birthday') renderBirthdaySlide(layer);
+    else renderLigue1Slide(layer);
+  }
+  // Met à jour la diapo affichée quand ses données changent
+  function refreshVisibleSlide(type){
+    const item = playlist[currentIndex()];
+    if (!item || item.type !== type || player.idle) return;
+    const layer = mediaEl.lastElementChild;
+    if (layer) renderHtmlSlide(type, layer);
   }
 
   function startSlideClock(item, layer){
@@ -2327,7 +2485,7 @@
      ENCADRÉS : positions (glisser-déposer sur l'aperçu) et tailles
      ===================================================================== */
   const cardsEl = $('cards');
-  const CARD_IDS = { logo:'logoCard', canteen:'canteenCard', culture:'cultureCard', alert:'alertCard' };
+  const CARD_IDS = { logo:'logoCard', canteen:'canteenCard', culture:'cultureCard', alert:'alertCard', birthday:'birthdayCard' };
 
   function applyPositions(){
     Object.keys(CARD_IDS).forEach((key) => {
@@ -2377,7 +2535,7 @@
 
   $('resetPosBtn').addEventListener('click', () => { S.pos = {}; saveSettings(); applyPositions(); toast('Encadrés replacés à leur position d\'origine.'); });
   $('resetSizeBtn').addEventListener('click', () => {
-    ['logo', 'canteen', 'culture', 'alert'].forEach((k) => { S.w[k].size = 100; });
+    ['logo', 'canteen', 'culture', 'alert', 'birthday'].forEach((k) => { S.w[k].size = 100; });
     S.bar.size = 100;
     saveSettings(); syncControls(); applySettings();
   });
@@ -2403,7 +2561,8 @@
     $('canteenCard').classList.toggle('off', !w.canteen.on);
     $('cultureCard').classList.toggle('off', !w.culture.on || cultureSources().length === 0);
     $('alertCard').classList.toggle('off', !w.alert.on);
-    ['logo', 'canteen', 'culture', 'alert'].forEach((k) => { $(CARD_IDS[k]).style.setProperty('--s', (w[k].size / 100).toFixed(2)); });
+    $('birthdayCard').classList.toggle('off', !w.birthday.on);
+    ['logo', 'canteen', 'culture', 'alert', 'birthday'].forEach((k) => { $(CARD_IDS[k]).style.setProperty('--s', (w[k].size / 100).toFixed(2)); });
 
     // grise les réglages des encadrés désactivés
     document.querySelectorAll('.section[data-widget]').forEach((sec) => {
@@ -2446,7 +2605,10 @@
     if (path.indexOf('w.weather') === 0){ rot.weather.next = 0; tick(); }
     if (path.indexOf('w.culture') === 0){ rot.culture.next = 0; tick(); }
     if (path.indexOf('w.canteen') === 0){ rot.canteen.next = 0; tick(); }
+    if (path === 'w.alert.forecast') computeForecastAlerts();
     if (path.indexOf('w.alert') === 0){ rot.alert.next = 0; tick(); }
+    if (path.indexOf('w.birthday') === 0){ rot.birthday.next = 0; rot.birthday.sig = ''; tick(); }
+    if (path === 'w.birthday.weekend'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('birthday'); renderBirthdayEditor(); }
     if (path === 'canteenMode'){
       const item = playlist[currentIndex()];
       if (item && item.type === 'canteen') showSlide(currentIndex(), player.playing);
@@ -2483,6 +2645,7 @@
     document.querySelector('.panes').scrollTop = 0;
     if (name === 'canteen') renderCanteenEditor();
     if (name === 'flash') renderMessages();
+    if (name === 'birthday') renderBirthdayEditor();
   }
   $('settingsBtn').addEventListener('click', () => { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
   $('drawerClose').addEventListener('click', closeDrawer);
@@ -2505,7 +2668,9 @@
     weather: { next:0, i:0 },
     canteen: { next:0, i:0, sig:'' },
     culture: { next:0, i:0, src:null },
-    alert:   { next:0, i:0 }
+    alert:   { next:0, i:0 },
+    birthday:{ next:0, i:0, sig:'' },
+    ligue1:  { next:0 }
   };
   let lastMinute = -1;
 
@@ -2524,6 +2689,9 @@
     if (ms >= rot.culture.next){ stepCulture(); rot.culture.next = ms + S.w.culture.speed * 1000; }
     else if (rot.culture.src === 'world') updateWorldTime();
     if (ms >= rot.alert.next){ stepAlert(); rot.alert.next = ms + S.w.alert.speed * 1000; }
+    if (ms >= rot.birthday.next){ stepBirthdayCard(); rot.birthday.next = ms + S.w.birthday.speed * 1000; }
+    // Ligue 1 : vérifié toutes les 10 s (rien n'est téléchargé tant que ce n'est pas nécessaire)
+    if (ms >= rot.ligue1.next){ rot.ligue1.next = ms + 10000; refreshLigue1(false); }
 
     watchVideo();
 
@@ -2546,60 +2714,262 @@
       rot.canteen.sig = '';
       rot.canteen.next = 0;
       lastMenuOk = !!todayMenu();
+      rot.birthday.sig = '';
+      rot.birthday.next = 0;
       renderPlaylist();
+      refreshVisibleSlide('birthday');
+      if (document.querySelector('.pane.active[data-pane="birthday"]')) renderBirthdayEditor();
     }
     // la diapo en cours n'est plus valable (ex. programmation terminée)
     const item = playlist[currentIndex()];
     if (player.playing && item && !itemStatus(item).ok) advance(1);
     // écran d'attente : on regarde si une diapo est redevenue disponible
     recheckIdle();
-    if (now.getMinutes() % 15 === 0){ updateWeather(); updateAlerts(); }
-    refreshLigue1(false);
+    if (weatherDue()) updateWeather();
+    else computeForecastAlerts();
+    if (now.getMinutes() % 15 === 0) updateAlerts();
   }
 
   /* =====================================================================
-     MÉTÉO (Open-Meteo, sans clé)
+     MÉTÉO (Open-Meteo, sans clé ni inscription)
+     Une seule requête donne l'actuel, l'heure par heure et 6 jours.
+     La dernière réponse est gardée : l'écran reste rempli même si
+     internet coupe un moment.
      ===================================================================== */
-  const wx = { temp:null, code:null, wind:null, humidity:null, precip:null, uv:null };
+  const WX_KEY = 'rosaTvWeatherCache';
+  let wx = null;          // { at, current:{…}, days:[…], hours:[…] }
+  let wxLastTry = 0;
+  let wxFailed = false;
+  (function loadWeatherCache(){
+    const c = store.json(WX_KEY, null);
+    if (c && c.current && typeof c.current.temp === 'number' && Array.isArray(c.days) && Date.now() - c.at < 3 * 3600e3){
+      wx = c;
+      wxLastTry = c.at;
+    }
+  })();
+
+  const numOrNull = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+  const arrAt = (a, i) => (Array.isArray(a) ? numOrNull(a[i]) : null);
+
   async function updateWeather(){
+    wxLastTry = Date.now();
+    const had = !!wx;
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,is_day' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max,wind_gusts_10m_max,snowfall_sum,sunrise,sunset' +
+      '&timezone=Europe%2FParis&forecast_days=6';
     try{
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon +
-        '&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m' +
-        '&daily=precipitation_sum,uv_index_max&timezone=Europe%2FParis&forecast_days=1';
       const d = await fetchJson(url);
       const c = (d && d.current) || {};
-      if (typeof c.temperature_2m !== 'number') throw new Error('données manquantes');
-      const daily = (d && d.daily) || {};
-      wx.temp = c.temperature_2m;
-      wx.code = c.weather_code;
-      wx.wind = typeof c.wind_speed_10m === 'number' ? c.wind_speed_10m : null;
-      wx.humidity = typeof c.relative_humidity_2m === 'number' ? c.relative_humidity_2m : null;
-      wx.precip = daily.precipitation_sum && typeof daily.precipitation_sum[0] === 'number' ? daily.precipitation_sum[0] : null;
-      wx.uv = daily.uv_index_max && typeof daily.uv_index_max[0] === 'number' ? daily.uv_index_max[0] : null;
-      const info = WEATHER_CODES[wx.code];
-      $('barWeather').title = info ? info[1] : '';
-      if ($('wxValue').textContent === '--°C') rot.weather.next = 0;
-    }catch(e){ /* pas de réseau : on garde la dernière valeur connue */ }
+      if (typeof c.temperature_2m !== 'number') throw new Error('réponse incomplète');
+      const D = d.daily || {}, H = d.hourly || {};
+      wx = {
+        at: Date.now(),
+        current: {
+          temp: c.temperature_2m, feels: numOrNull(c.apparent_temperature), code: numOrNull(c.weather_code),
+          wind: numOrNull(c.wind_speed_10m), gust: numOrNull(c.wind_gusts_10m),
+          humidity: numOrNull(c.relative_humidity_2m), isDay: c.is_day === 0 ? 0 : 1
+        },
+        days: (D.time || []).map((t, i) => ({
+          date: t, code: arrAt(D.weather_code, i), max: arrAt(D.temperature_2m_max, i), min: arrAt(D.temperature_2m_min, i),
+          rain: arrAt(D.precipitation_sum, i), rainProb: arrAt(D.precipitation_probability_max, i), uv: arrAt(D.uv_index_max, i),
+          gust: arrAt(D.wind_gusts_10m_max, i), snow: arrAt(D.snowfall_sum, i),
+          sunrise: (D.sunrise || [])[i] || '', sunset: (D.sunset || [])[i] || ''
+        })),
+        hours: (H.time || []).map((t, i) => ({
+          time: t, temp: arrAt(H.temperature_2m, i), code: arrAt(H.weather_code, i),
+          prob: arrAt(H.precipitation_probability, i), isDay: arrAt(H.is_day, i)
+        }))
+      };
+      wxFailed = false;
+      store.setJson(WX_KEY, wx);
+      svcSet('weather', true, Math.round(wx.current.temp) + ' °C, ' + wx.days.length + ' jours de prévisions reçus');
+    }catch(err){
+      wxFailed = true;
+      svcSet('weather', false, errMsg(err) + (wx ? ' — dernières données gardées' : ''));
+      // données trop vieilles : mieux vaut ne rien afficher que se tromper
+      if (wx && Date.now() - wx.at > 6 * 3600e3) wx = null;
+    }
+    onWeatherData(had);
   }
+  // relance automatique : toutes les 15 min, ou 5 min après un échec
+  function weatherDue(){ return Date.now() - wxLastTry >= (wxFailed || !wx ? 5 : 15) * 60e3 - 5000; }
+
+  function onWeatherData(had){
+    const c = wx && wx.current;
+    const info = c && WEATHER_CODES[c.code];
+    $('barWeather').title = info ? info[1] : '';
+    rot.weather.next = 0;
+    computeForecastAlerts();
+    refreshVisibleSlide('weather');
+    if (had !== !!wx){ renderPlaylist(); recheckIdle(); }
+  }
+
+  function wxToday(){
+    if (!wx) return null;
+    const iso = isoDate(new Date());
+    return wx.days.find((d) => d.date === iso) || null;
+  }
+  function wxIcon(code, isDay){
+    if (isDay === 0 && (code === 0 || code === 1)) return '🌙';
+    return (WEATHER_CODES[code] || ['🌡️'])[0];
+  }
+  const wxNum = (v, dec) => (dec ? v.toFixed(dec).replace('.', ',') : String(Math.round(v)));
+  function uvLabel(uv){
+    if (uv < 3) return 'faible';
+    if (uv < 6) return 'modéré';
+    if (uv < 8) return 'élevé';
+    if (uv < 11) return 'très élevé';
+    return 'extrême';
+  }
+
   function weatherSteps(){
-    const m = S.w.weather.metrics, out = [];
-    if (m.temp && wx.temp !== null) out.push([(WEATHER_CODES[wx.code] || ['🌡️'])[0], Math.round(wx.temp) + '°C']);
-    if (m.wind && wx.wind !== null) out.push(['💨', Math.round(wx.wind) + ' km/h']);
-    if (m.humidity && wx.humidity !== null) out.push(['💧', Math.round(wx.humidity) + ' %']);
-    if (m.precip && wx.precip !== null) out.push(['🌧️', wx.precip.toFixed(1).replace('.', ',') + ' mm']);
-    if (m.uv && wx.uv !== null) out.push(['🔆', 'UV ' + Math.round(wx.uv)]);
+    const out = [];
+    if (!wx) return out;
+    const m = S.w.weather.metrics, c = wx.current, td = wxToday();
+    if (m.temp) out.push([wxIcon(c.code, c.isDay), Math.round(c.temp) + '°C']);
+    if (m.wind && c.wind !== null) out.push(['💨', Math.round(c.wind) + ' km/h']);
+    if (m.humidity && c.humidity !== null) out.push(['💧', Math.round(c.humidity) + ' %']);
+    if (m.precip && td && td.rain !== null) out.push(['🌧️', wxNum(td.rain, 1) + ' mm']);
+    if (m.uv && td && td.uv !== null) out.push(['🔆', 'UV ' + Math.round(td.uv)]);
     return out;
   }
   function stepWeather(){
     const steps = weatherSteps();
     const icon = $('wxIcon'), val = $('wxValue');
-    $('barWeather').classList.toggle('nodata', wx.temp === null);
+    $('barWeather').classList.toggle('nodata', !wx);
     if (!steps.length){ icon.textContent = '🌡️'; val.textContent = '--°C'; return; }
     const s = steps[rot.weather.i++ % steps.length];
-    if (val.textContent !== s[1]){
+    if (val.textContent !== s[1] || icon.textContent !== s[0]){
       icon.textContent = s[0];
       val.textContent = s[1];
       if (steps.length > 1) swapAnim(val.parentNode);
+    }
+  }
+
+  // Diapo « Météo détaillée »
+  function renderWeatherSlide(container){
+    container.innerHTML = '';
+    const now = new Date();
+    const wrap = el('div', 'slide-html wx-slide');
+    container.appendChild(wrap);
+    const head = el('div', 'l1-head');
+    head.appendChild(el('div', 'l1-title', '🌤️ Météo à ' + CONFIG.placeName));
+    head.appendChild(el('div', 'l1-updated', wx ? 'Relevé de ' + new Date(wx.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ' · Open-Meteo' : ''));
+    wrap.appendChild(head);
+    if (!wx){ wrap.appendChild(el('div', 'l1-empty', 'Météo indisponible pour le moment.')); return; }
+
+    const c = wx.current, td = wxToday();
+    const code = c.code;
+    let theme = '';
+    if (code >= 95) theme = 'storm';
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) theme = 'snow';
+    else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) theme = 'rain';
+    else if (code === 3 || code === 45 || code === 48) theme = 'cloudy';
+    else if (c.isDay === 0) theme = 'night';
+    if (theme) wrap.classList.add(theme);
+
+    const main = el('div', 'wxs-main');
+    const nowBox = el('div', 'wxs-now');
+    nowBox.appendChild(el('div', 'wxs-now-icon', wxIcon(code, c.isDay)));
+    const nowTxt = el('div');
+    nowTxt.appendChild(el('div', 'wxs-now-temp', Math.round(c.temp) + '°'));
+    nowTxt.appendChild(el('div', 'wxs-now-label', (WEATHER_CODES[code] || ['', ''])[1]));
+    if (c.feels !== null) nowTxt.appendChild(el('div', 'wxs-now-feel', 'Ressenti ' + Math.round(c.feels) + '°'));
+    nowBox.appendChild(nowTxt);
+    main.appendChild(nowBox);
+
+    const facts = el('div', 'wxs-facts');
+    const fact = (ic, label, value) => {
+      if (value === null) return;
+      const f = el('div', 'wxs-fact');
+      f.appendChild(el('span', 'ic', ic));
+      const t = el('div');
+      t.appendChild(el('small', null, label));
+      t.appendChild(el('b', null, value));
+      f.appendChild(t);
+      facts.appendChild(f);
+    };
+    const hm = (s) => (s && s.length >= 16 ? s.slice(11, 16).replace(':', 'h') : '');
+    fact('🌡️', "Aujourd'hui", td && td.min !== null && td.max !== null ? 'de ' + Math.round(td.min) + '° à ' + Math.round(td.max) + '°' : null);
+    fact('💨', 'Vent', c.wind !== null ? Math.round(c.wind) + ' km/h' + (c.gust !== null && c.gust >= c.wind + 10 ? ' · rafales ' + Math.round(c.gust) : '') : null);
+    fact('💧', 'Humidité', c.humidity !== null ? Math.round(c.humidity) + ' %' : null);
+    fact('🌧️', "Pluie aujourd'hui", td && td.rain !== null ? wxNum(td.rain, 1) + ' mm' + (td.rainProb !== null ? ' · ' + Math.round(td.rainProb) + ' %' : '') : null);
+    fact('🔆', 'Indice UV', td && td.uv !== null ? Math.round(td.uv) + ' (' + uvLabel(td.uv) + ')' : null);
+    fact('🌅', 'Soleil', td && td.sunrise && td.sunset ? hm(td.sunrise) + ' → ' + hm(td.sunset) : null);
+    main.appendChild(facts);
+    wrap.appendChild(main);
+
+    // heure par heure : les 12 prochaines heures, une case toutes les 2 h
+    const key = isoDate(now) + 'T' + pad2(now.getHours()) + ':00';
+    let h0 = wx.hours.findIndex((h) => h.time === key);
+    if (h0 === -1) h0 = wx.hours.findIndex((h) => h.time > key) - 1;
+    const slots = [];
+    if (h0 >= -1) for (let k = 1; k <= 11 && slots.length < 6; k += 2){ const h = wx.hours[h0 + k]; if (h && h.temp !== null) slots.push(h); }
+    if (slots.length){
+      const hours = el('div', 'wxs-hours');
+      slots.forEach((h) => {
+        const b = el('div', 'wxs-hour');
+        b.appendChild(el('div', 'h', parseInt(h.time.slice(11, 13), 10) + ' h'));
+        b.appendChild(el('div', 'i', wxIcon(h.code, h.isDay)));
+        b.appendChild(el('div', 't', Math.round(h.temp) + '°'));
+        b.appendChild(el('div', 'p', h.prob !== null && h.prob >= 20 ? '💧 ' + Math.round(h.prob) + ' %' : ''));
+        hours.appendChild(b);
+      });
+      wrap.appendChild(hours);
+    }
+
+    // les jours suivants
+    const todayIso = isoDate(now);
+    const next = wx.days.filter((d) => d.date > todayIso && d.max !== null).slice(0, 5);
+    if (next.length){
+      const days = el('div', 'wxs-days');
+      next.forEach((d) => {
+        const b = el('div', 'wxs-day');
+        b.appendChild(el('div', 'i', wxIcon(d.code, 1)));
+        const t = el('div');
+        const p = d.date.split('-');
+        t.appendChild(el('div', 'd', new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('fr-FR', { weekday:'short', day:'numeric' })));
+        const tt = el('div', 't', Math.round(d.max) + '° ');
+        if (d.min !== null) tt.appendChild(el('span', null, Math.round(d.min) + '°'));
+        t.appendChild(tt);
+        const rain = d.rainProb !== null && d.rainProb >= 30 ? '💧 ' + Math.round(d.rainProb) + ' %' : (d.snow !== null && d.snow > 0.5 ? '❄️ ' + Math.round(d.snow) + ' cm' : '');
+        t.appendChild(el('div', 'r', rain));
+        b.appendChild(t);
+        days.appendChild(b);
+      });
+      wrap.appendChild(days);
+    }
+  }
+
+  /* ---------- Alertes calculées d'après les prévisions ----------
+     Complètent la vigilance officielle (qui n'est pas toujours joignable
+     depuis le réseau du collège). Seuils volontairement élevés. */
+  let fcAlerts = [];
+  function computeForecastAlerts(){
+    const out = [];
+    if (S.w.alert.forecast && wx){
+      const now = new Date();
+      const check = [[isoDate(now), "aujourd'hui"]];
+      if (now.getHours() >= 16) check.push([isoDate(addDays(now, 1)), 'demain']);
+      check.forEach((pair) => {
+        const d = wx.days.find((x) => x.date === pair[0]);
+        if (!d) return;
+        const add = (label) => out.push({ level:'orange', kind:'prev', label: label + ' ' + pair[1] });
+        if (d.gust !== null && d.gust >= 80) add("Rafales jusqu'à " + Math.round(d.gust) + ' km/h');
+        if (d.max !== null && d.max >= 35) add('Forte chaleur (' + Math.round(d.max) + '°C)');
+        if (d.min !== null && d.min <= -7) add('Grand froid (' + Math.round(d.min) + '°C)');
+        if (d.snow !== null && d.snow >= 2) add('Neige (' + Math.round(d.snow) + ' cm)');
+        if (d.code === 56 || d.code === 57 || d.code === 66 || d.code === 67) add('Risque de verglas');
+        if (d.code !== null && d.code >= 95) add("Risque d'orages");
+        if (d.rain !== null && d.rain >= 30) add('Fortes pluies (' + Math.round(d.rain) + ' mm)');
+      });
+    }
+    if (JSON.stringify(out) !== JSON.stringify(fcAlerts)){
+      fcAlerts = out;
+      rot.alert.i = 0;
+      rot.alert.next = 0;
     }
   }
 
@@ -2977,17 +3347,23 @@
         .sort((a, b) => (a.level === 'rouge' ? 0 : 1) - (b.level === 'rouge' ? 0 : 1))
         .filter((a) => { const k = a.level + '|' + a.label; if (seen[k]) return false; seen[k] = true; return true; });
       rot.alert.next = 0;
-    }catch(e){ /* données indisponibles : on garde le dernier état connu */ }
+      svcSet('alerts', true, records.length ? (alerts.length ? alerts.length + ' vigilance(s) orange/rouge en cours' : "Pas de vigilance orange ou rouge sur l'Essonne") : 'réponse reçue mais vide');
+    }catch(e){
+      // données indisponibles : on garde le dernier état connu ; les alertes d'après les prévisions restent actives
+      svcSet('alerts', false, errMsg(e) + (S.w.alert.forecast ? " — les alertes d'après les prévisions restent actives" : ''));
+    }
   }
   function stepAlert(){
-    const list = alertTest ? [{ level:'rouge', label:'Canicule (test)' }, { level:'orange', label:'Vent violent (test)' }] : alerts;
+    const list = alertTest
+      ? [{ level:'rouge', label:'Canicule (test)' }, { level:'orange', label:'Vent violent (test)' }, { level:'orange', kind:'prev', label:"Rafales jusqu'à 85 km/h aujourd'hui (test)" }]
+      : alerts.concat(fcAlerts);
     const card = $('alertCard');
     card.classList.toggle('empty', list.length === 0);
     if (!list.length) return;
     const a = list[rot.alert.i++ % list.length];
     card.classList.toggle('orange', a.level === 'orange');
-    $('alertIcon').textContent = a.level === 'rouge' ? '🔴' : '🟠';
-    $('alertText').textContent = 'Vigilance ' + a.level + ' : ' + a.label;
+    $('alertIcon').textContent = a.kind === 'prev' ? '⚠️' : (a.level === 'rouge' ? '🔴' : '🟠');
+    $('alertText').textContent = a.kind === 'prev' ? 'Prévision : ' + a.label : 'Vigilance ' + a.level + ' : ' + a.label;
   }
   $('alertTestBtn').addEventListener('click', () => {
     alertTest = !alertTest;
@@ -3000,173 +3376,600 @@
   });
 
   /* =====================================================================
-     LIGUE 1 (football-data.org v4)
+     LIGUE 1 (données publiques ESPN, sans clé ni inscription)
+     - classement complet + zones européennes / relégation
+     - journée en cours (ou derniers résultats) et prochaine journée
+     - scores en direct : rafraîchis chaque minute pendant les matchs
      ===================================================================== */
-  const L1 = { token:'', standings:[], matches:[], updated:null, error:'', lastStandings:0, lastMatches:0, busy:false };
-  L1.token = (store.get('rosaTvLigue1Token') || '').trim();
-  const L1_BASE = 'https://api.football-data.org/v4/competitions/' + CONFIG.ligue1Competition;
-
-  async function refreshLigue1(force){
-    if (!L1.token || L1.busy) return;
-    if (!force && !playlist.some((p) => p.type === 'ligue1')) return; // rien à faire si la diapo n'est pas utilisée
-    const now = Date.now();
-    const needStandings = force || now - L1.lastStandings > 30 * 60 * 1000;
-    const needMatches = force || now - L1.lastMatches > 2 * 60 * 1000;
-    if (!needStandings && !needMatches) return;
-    L1.busy = true;
-    const hadData = L1.standings.length > 0;
-    const headers = { 'X-Auth-Token': L1.token };
-    try{
-      if (needStandings){
-        const d = await fetchJson(L1_BASE + '/standings', { headers });
-        const blocks = (d && d.standings) || [];
-        const total = blocks.find((b) => b.type === 'TOTAL') || blocks[0];
-        L1.standings = ((total && total.table) || []).map((r) => ({
-          rank: r.position || 0,
-          team: (r.team && (r.team.shortName || r.team.name)) || '',
-          crest: (r.team && r.team.crest) || '',
-          played: r.playedGames || 0,
-          diff: typeof r.goalDifference === 'number' ? r.goalDifference : (r.goalsFor || 0) - (r.goalsAgainst || 0),
-          points: r.points || 0
-        }));
-        L1.lastStandings = now;
-      }
-      if (needMatches){
-        const day = isoDate(new Date());
-        const d = await fetchJson(L1_BASE + '/matches?dateFrom=' + day + '&dateTo=' + day, { headers });
-        L1.matches = ((d && d.matches) || []).map((m) => {
-          const ft = (m.score && m.score.fullTime) || {};
-          // l'API v4 utilise « home » / « away » (et non homeTeam / awayTeam) pour le score
-          const hs = ft.home !== undefined ? ft.home : ft.homeTeam;
-          const as = ft.away !== undefined ? ft.away : ft.awayTeam;
-          return {
-            home: (m.homeTeam && (m.homeTeam.shortName || m.homeTeam.name)) || '',
-            away: (m.awayTeam && (m.awayTeam.shortName || m.awayTeam.name)) || '',
-            hs: (hs === null || hs === undefined) ? null : hs,
-            as: (as === null || as === undefined) ? null : as,
-            utc: m.utcDate || '', status: m.status || '', minute: m.minute || null
-          };
-        });
-        L1.lastMatches = now;
-      }
-      L1.updated = new Date();
-      L1.error = '';
-    }catch(err){
-      L1.error = err.name === 'AbortError' ? 'délai dépassé' : (err.message || 'erreur réseau');
-      if (needStandings) L1.lastStandings = now - 25 * 60 * 1000; // nouvel essai dans 5 min
-    } finally {
-      L1.busy = false;
+  const L1_KEY = 'rosaTvLigue1Cache';
+  const L1 = { standings:[], season:'', rounds:[], updated:null, error:'', lastFull:0, lastLive:0, busy:null };
+  (function loadL1Cache(){
+    const c = store.json(L1_KEY, null);
+    if (c && Array.isArray(c.standings) && c.standings.length && Date.now() - c.updated < 12 * 3600e3){
+      L1.standings = c.standings;
+      L1.rounds = Array.isArray(c.rounds) ? c.rounds : [];
+      L1.season = c.season || '';
+      L1.updated = new Date(c.updated);
     }
-    const item = playlist[currentIndex()];
-    if (item && item.type === 'ligue1' && !player.idle && mediaEl.lastElementChild) renderLigue1Slide(mediaEl.lastElementChild);
-    if ((L1.standings.length > 0) !== hadData){ renderPlaylist(); recheckIdle(); }
+  })();
+  function saveL1Cache(){
+    store.setJson(L1_KEY, { standings:L1.standings, rounds:L1.rounds, season:L1.season, updated: L1.updated ? L1.updated.getTime() : Date.now() });
   }
 
-  function l1Status(m){
-    const s = (m.status || '').toUpperCase();
-    if (s === 'FINISHED') return ['Terminé', false];
-    if (s === 'IN_PLAY' || s === 'LIVE') return [m.minute ? m.minute + "'" : 'En direct', true];
-    if (s === 'PAUSED') return ['Mi-temps', true];
-    if (s === 'POSTPONED') return ['Reporté', false];
-    if (s === 'SUSPENDED') return ['Suspendu', false];
-    if (s === 'CANCELLED') return ['Annulé', false];
-    try{ return [new Date(m.utc).toLocaleTimeString('fr-FR', { timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit' }), false]; }
-    catch(e){ return ['À venir', false]; }
+  const ZONES_FR = {
+    'champions league':'Ligue des champions', 'champions league qualifying':'Qualif. Ligue des champions',
+    'europa league':'Ligue Europa', 'europa league qualifying':'Qualif. Ligue Europa',
+    'conference league':'Ligue Conférence', 'conference league qualifying':'Qualif. Ligue Conférence',
+    'relegation playoff':'Barrage', 'relegation':'Relégation'
+  };
+  function zoneLabel(desc){
+    const k = String(desc || '').toLowerCase().replace(/^uefa\s+/, '').replace(/\s+/g, ' ').trim();
+    return ZONES_FR[k] || String(desc || '');
+  }
+  function statOf(entry, name){
+    const s = (entry.stats || []).find((x) => x && x.name === name);
+    if (!s) return null;
+    const v = typeof s.value === 'number' ? s.value : parseFloat(s.displayValue);
+    return isFinite(v) ? v : null;
+  }
+  function parseStandings(d){
+    const child = d && d.children && d.children[0];
+    const block = (child && child.standings) || (d && d.standings) || {};
+    const entries = block.entries || [];
+    const rows = entries.map((e, i) => {
+      const t = e.team || {};
+      const rank = statOf(e, 'rank');
+      return {
+        rank: rank || i + 1,
+        team: t.shortDisplayName || t.displayName || t.name || '',
+        crest: (t.logos && t.logos[0] && t.logos[0].href) || t.logo || '',
+        played: statOf(e, 'gamesPlayed') || 0,
+        diff: statOf(e, 'pointDifferential') || 0,
+        points: statOf(e, 'points') || 0,
+        zone: e.note && e.note.description ? { color: e.note.color || '#888', label: zoneLabel(e.note.description) } : null
+      };
+    }).filter((r) => r.team);
+    rows.sort((a, b) => a.rank - b.rank);
+    const season = String(block.seasonDisplayName || (d && d.seasonDisplayName) || (child && child.seasonDisplayName) || '').match(/\d{4}\s*[-/]\s*\d{2,4}/);
+    if (season) L1.season = season[0].replace(/\s+/g, '');
+    return rows;
+  }
+
+  function teamOf(c){
+    const t = (c && c.team) || {};
+    return { name: t.shortDisplayName || t.displayName || t.name || '?', logo: t.logo || (t.logos && t.logos[0] && t.logos[0].href) || '' };
+  }
+  function scoreOf(c){
+    const v = c && c.score !== null && typeof c.score === 'object' ? c.score.value : (c ? c.score : null);
+    const n = parseInt(v, 10);
+    return isFinite(n) ? n : null;
+  }
+  // Ajoute les matchs d'une réponse « scoreboard » dans un dictionnaire id → match
+  // src = date demandée à l'API (pour recharger exactement la même page en direct)
+  function addEvents(map, data, src){
+    ((data && data.events) || []).forEach((ev) => {
+      const comp = ev.competitions && ev.competitions[0];
+      if (!comp) return;
+      const cs = comp.competitors || [];
+      const h = cs.find((c) => c.homeAway === 'home') || cs[0];
+      const a = cs.find((c) => c.homeAway === 'away') || cs[1];
+      if (!h || !a) return;
+      const st = ev.status || comp.status || {};
+      const type = st.type || {};
+      const th = teamOf(h), ta = teamOf(a);
+      map[ev.id] = {
+        id: String(ev.id), t: Date.parse(ev.date) || 0, day: String(ev.date || '').slice(0, 10),
+        home: th.name, homeLogo: th.logo, away: ta.name, awayLogo: ta.logo,
+        hs: scoreOf(h), as: scoreOf(a),
+        state: type.state || 'pre', name: String(type.name || ''), clock: st.displayClock || '',
+        src: src || (map[ev.id] && map[ev.id].src) || ''
+      };
+    });
+  }
+  // Regroupe les dates du calendrier en journées (jours consécutifs)
+  function l1Plan(calendar){
+    const seen = {};
+    const dates = (calendar || []).map((s) => String(typeof s === 'object' && s ? s.startDate || '' : s).slice(0, 10))
+      .filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !seen[s] && (seen[s] = true)).sort();
+    const clusters = [];
+    dates.forEach((dt) => {
+      const last = clusters[clusters.length - 1];
+      if (last && (Date.parse(dt) - Date.parse(last[last.length - 1])) / 864e5 <= 1) last.push(dt);
+      else clusters.push([dt]);
+    });
+    const today = isoDate(new Date());
+    let cur = -1;
+    clusters.forEach((c, i) => { if (c[0] <= today) cur = i; });
+    const plan = [];
+    if (cur >= 0){
+      const c = clusters[cur];
+      plan.push({ title: today <= c[c.length - 1] ? 'Journée en cours' : 'Derniers résultats', dates:c });
+    }
+    if (cur + 1 < clusters.length) plan.push({ title:'Prochaine journée', dates:clusters[cur + 1] });
+    return plan;
+  }
+  const ymd = (iso) => iso.replace(/-/g, '');
+
+  async function l1Full(){
+    L1.lastFull = Date.now();
+    try{
+      const res = await Promise.all([fetchJson(CONFIG.espnStandings), fetchJson(CONFIG.espnScoreboard)]);
+      const standings = parseStandings(res[0]);
+      if (!standings.length) throw new Error('classement vide');
+      const sb = res[1] || {};
+      const events = {};
+      addEvents(events, sb);
+      const league = sb.leagues && sb.leagues[0];
+      const plan = l1Plan(league && league.calendar);
+      const want = [];
+      plan.forEach((r) => r.dates.forEach((dt) => { if (want.indexOf(dt) === -1) want.push(dt); }));
+      const days = await Promise.all(want.map((dt) => fetchJson(CONFIG.espnScoreboard + '?dates=' + ymd(dt)).catch(() => null)));
+      days.forEach((d, i) => addEvents(events, d, want[i]));
+      const all = Object.keys(events).map((k) => events[k]).sort((a, b) => a.t - b.t);
+      // un match appartient à une journée s'il se joue entre la veille et le lendemain de ses dates
+      const inRound = (m, r) => m.t >= Date.parse(r.dates[0]) - 864e5 && m.t < Date.parse(r.dates[r.dates.length - 1]) + 2 * 864e5;
+      let rounds = plan.map((r) => ({ title:r.title, matches: all.filter((m) => inRound(m, r)) })).filter((r) => r.matches.length);
+      if (!plan.length && all.length) rounds = [{ title:'Matchs', matches:all }];
+      L1.standings = standings;
+      L1.rounds = rounds;
+      L1.updated = new Date();
+      L1.error = '';
+      L1.lastLive = Date.now();
+      saveL1Cache();
+      const n = rounds.reduce((s, r) => s + r.matches.length, 0);
+      svcSet('ligue1', true, standings.length + ' équipes au classement, ' + n + ' matchs chargés');
+    }catch(err){
+      L1.error = errMsg(err);
+      svcSet('ligue1', false, L1.error + (L1.standings.length ? ' — dernières données gardées' : ''));
+    }
+  }
+  // Pendant un match : on ne recharge que les scores du jour
+  async function l1Live(){
+    L1.lastLive = Date.now();
+    const days = [];
+    l1LiveMatches().forEach((m) => { const dt = m.src || m.day; if (days.indexOf(dt) === -1) days.push(dt); });
+    try{
+      const res = await Promise.all(days.map((dt) => fetchJson(CONFIG.espnScoreboard + '?dates=' + ymd(dt))));
+      const events = {};
+      res.forEach((d, i) => addEvents(events, d, days[i]));
+      let finished = false;
+      L1.rounds.forEach((r) => {
+        r.matches = r.matches.map((m) => {
+          const n = events[m.id];
+          if (!n) return m;
+          if (m.state !== 'post' && n.state === 'post') finished = true;
+          return n;
+        });
+      });
+      L1.updated = new Date();
+      saveL1Cache();
+      // un match vient de finir : classement rechargé dans ~3 min (le temps qu'ESPN le mette à jour)
+      if (finished) L1.lastFull = Math.min(L1.lastFull, Date.now() - 12 * 60e3);
+    }catch(err){ /* nouvel essai à la minute suivante */ }
+  }
+  function l1LiveMatches(){
+    const now = Date.now();
+    const out = [];
+    L1.rounds.forEach((r) => r.matches.forEach((m) => {
+      if (m.state === 'in' || (m.state === 'pre' && m.t && now >= m.t - 15 * 60e3 && now <= m.t + 150 * 60e3)) out.push(m);
+    }));
+    return out;
+  }
+
+  function refreshLigue1(force){
+    if (L1.busy) return L1.busy;
+    if (!force && !playlist.some((p) => p.type === 'ligue1')) return Promise.resolve(); // diapo non utilisée : aucune requête
+    const now = Date.now();
+    let job = null;
+    if (force || now - L1.lastFull >= (L1.error || !L1.standings.length ? 5 : 15) * 60e3 - 5000) job = l1Full;
+    else if (l1LiveMatches().length && now - L1.lastLive >= 55e3) job = l1Live;
+    if (!job) return Promise.resolve();
+    const sig = () => (L1.standings.length > 0) + '|' + !!L1.error;
+    const before = sig();
+    L1.busy = job().then(() => {
+      L1.busy = null;
+      refreshVisibleSlide('ligue1');
+      if (sig() !== before) renderPlaylist();
+      recheckIdle();
+    });
+    return L1.busy;
+  }
+
+  function fmtParis(t, opts){
+    const d = new Date(t);
+    try{ return d.toLocaleString('fr-FR', Object.assign({ timeZone:'Europe/Paris' }, opts)); }
+    catch(e){ return d.toLocaleString('fr-FR', opts); }
+  }
+  // [texte, en direct ?]
+  function l1When(m){
+    const n = m.name.toUpperCase();
+    if (n.indexOf('POSTPONED') !== -1) return ['Reporté', false];
+    if (n.indexOf('CANCEL') !== -1) return ['Annulé', false];
+    if (n.indexOf('SUSPENDED') !== -1 || n.indexOf('ABANDONED') !== -1) return ['Interrompu', false];
+    if (m.state === 'in'){
+      if (n.indexOf('HALFTIME') !== -1 || n === 'STATUS_HALF_TIME') return ['Mi-temps', true];
+      return ['● ' + (m.clock || 'En direct'), true];
+    }
+    if (m.state === 'post') return [fmtParis(m.t, { weekday:'short', day:'numeric' }), false];
+    return [fmtParis(m.t, { weekday:'short' }) + ' ' + fmtParis(m.t, { hour:'2-digit', minute:'2-digit' }), false];
+  }
+  function teamCell(cls, name, logo, logoFirst){
+    const s = el('span', cls);
+    const img = logo ? el('img') : null;
+    if (img){ img.alt = ''; img.loading = 'lazy'; img.src = logo; img.onerror = () => img.remove(); }
+    if (img && logoFirst) s.appendChild(img);
+    s.appendChild(el('span', null, name));
+    if (img && !logoFirst) s.appendChild(img);
+    return s;
   }
 
   function renderLigue1Slide(container){
     container.innerHTML = '';
     const wrap = el('div', 'slide-html l1-slide');
     container.appendChild(wrap);
+    const live = L1.rounds.some((r) => r.matches.some((m) => m.state === 'in'));
     const head = el('div', 'l1-head');
-    head.appendChild(el('div', 'l1-title', '⚽ Ligue 1 — Classement'));
-    head.appendChild(el('div', 'l1-updated', L1.updated ? 'Mis à jour à ' + L1.updated.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : ''));
+    head.appendChild(el('div', 'l1-title', '⚽ Ligue 1' + (L1.season ? ' ' + L1.season : '')));
+    head.appendChild(el('div', 'l1-updated', L1.updated ? (live ? '🔴 Matchs en cours · ' : '') + 'Mis à jour à ' + L1.updated.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : ''));
     wrap.appendChild(head);
 
-    if (L1.matches.length){
-      const ms = el('div', 'l1-matches');
-      L1.matches.forEach((m) => {
-        const st = l1Status(m);
-        const c = el('div', 'l1-match');
-        c.appendChild(el('span', null, m.home));
-        c.appendChild(el('span', 'l1-score', m.hs !== null ? m.hs + ' - ' + m.as : 'vs'));
-        c.appendChild(el('span', null, m.away));
-        c.appendChild(el('span', 'l1-status' + (st[1] ? ' live' : ''), (st[1] ? '● ' : '') + st[0]));
-        ms.appendChild(c);
-      });
-      wrap.appendChild(ms);
-    }
-
     if (!L1.standings.length){
-      let msg = 'Classement indisponible pour le moment.';
-      if (!L1.token) msg = 'Ajoutez la clé API football-data.org dans Réglages › Diaporama.';
-      else if (L1.error && location.protocol === 'file:' && /fetch/i.test(L1.error)) msg = 'Page ouverte en « file:// » : utilisez le serveur local (http://localhost:8000/vitrine.html).';
-      else if (L1.error) msg = 'Classement indisponible : ' + L1.error;
-      wrap.appendChild(el('div', 'l1-empty', msg));
+      wrap.appendChild(el('div', 'l1-empty', L1.error ? 'Ligue 1 indisponible : ' + L1.error : 'Chargement du classement…'));
       return;
     }
-    const table = el('div', 'l1-table');
-    const n = L1.standings.length;
-    const half = Math.ceil(n / 2);
-    [L1.standings.slice(0, half), L1.standings.slice(half)].forEach((rows) => {
-      const col = el('div', 'l1-col');
-      col.style.gridTemplateRows = 'auto repeat(' + half + ', minmax(0,1fr))';
-      const hdr = el('div', 'l1-row hdr');
-      ['#', 'Équipe', 'J', 'Diff', 'Pts'].forEach((h, i) => hdr.appendChild(el('span', i === 1 ? '' : 'num', h)));
-      col.appendChild(hdr);
-      rows.forEach((r) => {
-        const zone = r.rank <= 3 ? ' top' : (r.rank === n - 2 ? ' playoff' : (r.rank > n - 2 ? ' down' : ''));
-        const row = el('div', 'l1-row' + zone);
-        row.appendChild(el('span', 'l1-rank', r.rank));
-        const team = el('span', 'l1-team');
-        if (r.crest){
-          const img = el('img');
-          img.alt = '';
-          img.loading = 'lazy';
-          img.src = r.crest;
-          img.onerror = () => img.remove();
-          team.appendChild(img);
-        }
-        team.appendChild(el('span', null, r.team));
-        row.appendChild(team);
-        row.appendChild(el('span', 'num', r.played));
-        row.appendChild(el('span', 'num', (r.diff > 0 ? '+' : '') + r.diff));
-        row.appendChild(el('span', 'l1-pts', r.points));
-        col.appendChild(row);
-      });
-      table.appendChild(col);
+    const bodyEl = el('div', 'l1-body');
+    wrap.appendChild(bodyEl);
+
+    // Classement
+    const left = el('div', 'l1-col');
+    const sec = el('div', 'l1-sec');
+    sec.style.flex = '1';
+    sec.appendChild(el('div', 'l1-sec-title', 'Classement'));
+    const rows = el('div', 'l1-rows');
+    rows.style.gridTemplateRows = 'auto repeat(' + L1.standings.length + ', minmax(0,1fr))';
+    const hdr = el('div', 'l1-row hdr');
+    ['#', 'Équipe', 'J', 'Diff', 'Pts'].forEach((h, i) => hdr.appendChild(el('span', i === 1 ? '' : 'num', h)));
+    rows.appendChild(hdr);
+    const legend = [];
+    L1.standings.forEach((r) => {
+      const row = el('div', 'l1-row');
+      const rank = el('span', 'l1-rank' + (r.zone ? ' zone' : ''), r.rank);
+      if (r.zone){
+        rank.style.background = r.zone.color;
+        if (!legend.some((z) => z.label === r.zone.label)) legend.push(r.zone);
+      }
+      row.appendChild(rank);
+      row.appendChild(teamCell('l1-team', r.team, r.crest, true));
+      row.appendChild(el('span', 'num', r.played));
+      row.appendChild(el('span', 'num', (r.diff > 0 ? '+' : '') + r.diff));
+      row.appendChild(el('span', 'l1-pts', r.points));
+      rows.appendChild(row);
     });
-    wrap.appendChild(table);
+    sec.appendChild(rows);
+    left.appendChild(sec);
+    if (legend.length){
+      const lg = el('div', 'l1-legend');
+      legend.forEach((z) => { const s = el('span'); const i = el('i'); i.style.background = z.color; s.appendChild(i); s.appendChild(document.createTextNode(z.label)); lg.appendChild(s); });
+      left.appendChild(lg);
+    }
+    bodyEl.appendChild(left);
+
+    // Matchs
+    const right = el('div', 'l1-col');
+    L1.rounds.forEach((r) => {
+      const s = el('div', 'l1-sec');
+      s.style.flex = r.matches.length + ' 1 0';
+      s.appendChild(el('div', 'l1-sec-title', r.title));
+      const list = el('div', 'l1-rows');
+      list.style.gridTemplateRows = 'repeat(' + r.matches.length + ', minmax(0,1fr))';
+      r.matches.forEach((m) => {
+        const w = l1When(m);
+        const row = el('div', 'l1-match');
+        row.appendChild(el('span', 'l1-when' + (w[1] ? ' live' : ''), w[0]));
+        row.appendChild(teamCell('l1-side home', m.home, m.homeLogo, false));
+        const played = (m.state === 'in' || m.state === 'post') && m.hs !== null && m.as !== null;
+        row.appendChild(el('span', 'l1-score ' + (played ? 'played' : 'pending'), played ? m.hs + ' - ' + m.as : '–'));
+        row.appendChild(teamCell('l1-side', m.away, m.awayLogo, true));
+        list.appendChild(row);
+      });
+      s.appendChild(list);
+      right.appendChild(s);
+    });
+    if (!L1.rounds.length) right.appendChild(el('div', 'l1-empty', 'Pas de match programmé pour le moment.'));
+    bodyEl.appendChild(right);
   }
 
-  $('l1Token').value = L1.token;
-  $('l1FileWarn').hidden = location.protocol !== 'file:';
-  $('l1SaveBtn').addEventListener('click', async () => {
-    L1.token = $('l1Token').value.trim();
-    store.set('rosaTvLigue1Token', L1.token);
-    const st = $('l1Status');
-    st.classList.remove('ok');
-    if (!L1.token){ st.textContent = 'Clé effacée.'; L1.standings = []; renderPlaylist(); return; }
-    st.textContent = 'Test de la connexion…';
-    $('l1SaveBtn').disabled = true;
-    await refreshLigue1(true);
-    $('l1SaveBtn').disabled = false;
-    if (L1.error){ st.textContent = '✕ Échec : ' + L1.error; }
-    else { st.textContent = '✓ Connexion réussie (' + L1.standings.length + ' équipes).'; st.classList.add('ok'); }
+  /* =====================================================================
+     ANNIVERSAIRES
+     ===================================================================== */
+  const BD_KEY = 'rosaTvBirthdays';
+  const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const validDay = (d, m) => m >= 1 && m <= 12 && d >= 1 && d <= DAYS_IN_MONTH[m - 1];
+  let birthdays = store.json(BD_KEY, []);
+  if (!Array.isArray(birthdays)) birthdays = [];
+  birthdays = birthdays.filter((b) => b && typeof b.name === 'string' && b.name.trim() && validDay(b.d, b.m))
+    .map((b) => ({ id: b.id || uid(), name: b.name.trim(), cls: typeof b.cls === 'string' ? b.cls : '', d: b.d, m: b.m }));
+
+  const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const bdKey = (b) => fold(b.name).replace(/\s+/g, ' ') + '|' + b.d + '|' + b.m;
+
+  function birthdaysOn(date){
+    const d = date.getDate(), m = date.getMonth() + 1;
+    // 29 février fêté le 28 les années non bissextiles
+    const leapFix = m === 2 && d === 28 && !isLeap(date.getFullYear());
+    return birthdays.filter((b) => (b.d === d && b.m === m) || (leapFix && b.m === 2 && b.d === 29));
+  }
+  // Anniversaires à afficher aujourd'hui (+ ceux du week-end le vendredi ou le lundi)
+  function birthdaysToday(){
+    const now = new Date();
+    const out = birthdaysOn(now).map((b) => ({ b, when:'' }));
+    const wd = now.getDay(), mode = S.w.birthday.weekend;
+    const label = (dt) => dt.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric' });
+    const extra = mode === 'friday' && wd === 5 ? [1, 2] : (mode === 'monday' && wd === 1 ? [-2, -1] : []);
+    extra.forEach((k) => { const dt = addDays(now, k); birthdaysOn(dt).forEach((b) => out.push({ b, when: label(dt) })); });
+    return out;
+  }
+
+  function stepBirthdayCard(){
+    const card = $('birthdayCard');
+    const list = birthdaysToday();
+    card.classList.toggle('empty', list.length === 0);
+    if (!list.length) return;
+    const sig = list.map((x) => x.b.id + x.when).join(',');
+    if (sig !== rot.birthday.sig){ rot.birthday.sig = sig; rot.birthday.i = 0; }
+    const k = rot.birthday.i++ % list.length;
+    const x = list[k];
+    $('birthdayName').textContent = x.b.name;
+    $('birthdaySub').textContent = [x.b.cls, x.when ? 'le ' + x.when : '', list.length > 1 ? (k + 1) + '/' + list.length : ''].filter(Boolean).join(' · ');
+    if (list.length > 1) swapAnim($('birthdayBody'));
+  }
+
+  function renderBirthdaySlide(container){
+    container.innerHTML = '';
+    const list = birthdaysToday();
+    const wrap = el('div', 'slide-html bd-slide');
+    container.appendChild(wrap);
+    wrap.appendChild(el('div', 'bd-date', capFirst(new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }))));
+    wrap.appendChild(el('div', 'bd-title', '🎂 Joyeux anniversaire !'));
+    if (!list.length){ wrap.appendChild(el('div', 'l1-empty', "Pas d'anniversaire aujourd'hui.")); return; }
+    const grid = el('div', 'bd-grid');
+    const n = list.length;
+    grid.style.setProperty('--bd-fs', n <= 3 ? 1.3 : n <= 6 ? 1 : n <= 12 ? 0.75 : 0.55);
+    list.forEach((x) => {
+      const c = el('div', 'bd-name');
+      c.appendChild(el('b', null, x.b.name));
+      const sub = [x.b.cls, x.when ? 'le ' + x.when : ''].filter(Boolean).join(' · ');
+      if (sub) c.appendChild(el('span', null, sub));
+      grid.appendChild(c);
+    });
+    wrap.appendChild(grid);
+  }
+
+  /* ---------- Éditeur ---------- */
+  const bdDay = $('bdDay'), bdMonth = $('bdMonth');
+  for (let d = 1; d <= 31; d++){ const o = el('option', null, d); o.value = d; bdDay.appendChild(o); }
+  MONTHS.forEach((m, i) => { const o = el('option', null, capFirst(m)); o.value = i + 1; bdMonth.appendChild(o); });
+  bdDay.value = new Date().getDate();
+  bdMonth.value = new Date().getMonth() + 1;
+  function bdFixDays(){
+    const max = DAYS_IN_MONTH[bdMonth.value - 1];
+    Array.prototype.forEach.call(bdDay.options, (o) => { o.disabled = +o.value > max; });
+    if (+bdDay.value > max) bdDay.value = max;
+  }
+  bdMonth.addEventListener('change', bdFixDays);
+
+  function saveBirthdays(){
+    if (!store.setJson(BD_KEY, birthdays)) toast('Enregistrement impossible : stockage du navigateur plein ou bloqué.', { type:'error' });
+    rot.birthday.sig = '';
+    rot.birthday.next = 0;
+    renderBirthdayEditor();
+    renderPlaylist();
+    recheckIdle();
+    refreshVisibleSlide('birthday');
+  }
+  function addBirthday(){
+    const name = $('bdName').value.trim().replace(/\s+/g, ' ').slice(0, 60);
+    const cls = $('bdClass').value.trim().slice(0, 20);
+    const d = +bdDay.value, m = +bdMonth.value;
+    if (!name){ toast('Indiquez au moins un prénom.', { type:'error' }); $('bdName').focus(); return; }
+    if (!validDay(d, m)){ toast('Date invalide.', { type:'error' }); return; }
+    const b = { id:uid(), name, cls, d, m };
+    if (birthdays.some((x) => bdKey(x) === bdKey(b))){ toast(name + ' est déjà dans la liste à cette date.'); return; }
+    birthdays.push(b);
+    saveBirthdays();
+    $('bdName').value = '';
+    $('bdName').focus();
+    toast('Ajouté : ' + name + ' — ' + d + ' ' + MONTHS[m - 1] + '.');
+  }
+  $('bdAdd').addEventListener('click', addBirthday);
+  ['bdName', 'bdClass'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); addBirthday(); } }));
+
+  // Lecture d'une liste collée ou d'un fichier CSV : « nom ; classe ; date »
+  function parseBirthdayLines(text){
+    const out = [], bad = [];
+    let first = true;
+    String(text || '').split(/\r?\n/).forEach((raw, idx) => {
+      const line = raw.trim();
+      if (!line) return;
+      const isFirst = first;
+      first = false;
+      let d = 0, m = 0, found = null, mt;
+      const iso = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(line);
+      if (iso){ found = iso[0]; m = +iso[2]; d = +iso[3]; }
+      else {
+        // date complète (jj/mm/aaaa) en priorité, sinon la dernière date courte (jj/mm) de la ligne
+        const full = /(^|[^\d])(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})(?!\d)/.exec(line);
+        if (full){ found = full[0]; d = +full[2]; m = +full[3]; }
+        else {
+          const re = /(^|[^\d])(\d{1,2})[\/.](\d{1,2})(?![\d\/.])/g;
+          while ((mt = re.exec(line))){ found = mt[0]; d = +mt[2]; m = +mt[3]; }
+        }
+      }
+      if (!found){ if (!(isFirst && !/\d/.test(line))) bad.push(idx + 1); return; } // 1re ligne sans chiffre = en-têtes
+      if (!validDay(d, m)){ bad.push(idx + 1); return; }
+      const sep = /[;\t]/.test(line) ? /[;\t]/ : /[,|]/;
+      const rest = line.replace(found, ' ');
+      const parts = rest.split(sep).map((s) => s.trim().replace(/^["']+|["']+$/g, '').trim()).filter(Boolean);
+      if (!parts.length){ bad.push(idx + 1); return; }
+      out.push({ name: parts[0].replace(/\s+/g, ' ').slice(0, 60), cls: (parts[1] || '').slice(0, 20), d, m });
+    });
+    return { out, bad };
+  }
+  function importBirthdays(text){
+    const res = parseBirthdayLines(text);
+    const keys = {};
+    birthdays.forEach((b) => { keys[bdKey(b)] = true; });
+    let added = 0, dup = 0;
+    res.out.forEach((b) => {
+      const k = bdKey(b);
+      if (keys[k]){ dup++; return; }
+      keys[k] = true;
+      birthdays.push({ id:uid(), name:b.name, cls:b.cls, d:b.d, m:b.m });
+      added++;
+    });
+    if (added) saveBirthdays();
+    let msg = added + ' anniversaire(s) ajouté(s)';
+    if (dup) msg += ', ' + dup + ' déjà présent(s)';
+    if (res.bad.length) msg += ', ' + res.bad.length + ' ligne(s) non comprise(s) (n° ' + res.bad.slice(0, 6).join(', ') + (res.bad.length > 6 ? '…' : '') + ')';
+    toast(msg + '.', { type: !added && res.bad.length ? 'error' : '', timeout: res.bad.length ? 9000 : 4500 });
+    return { added, bad: res.bad.length };
+  }
+  $('bdImport').addEventListener('click', () => {
+    const t = $('bdPaste').value;
+    if (!t.trim()){ toast('Collez d\'abord des lignes dans la zone de texte.'); $('bdPaste').focus(); return; }
+    const r = importBirthdays(t);
+    if (r.added && !r.bad) $('bdPaste').value = '';
+  });
+  $('bdFileBtn').addEventListener('click', () => $('bdFile').click());
+  $('bdFile').addEventListener('change', async () => {
+    const f = $('bdFile').files[0];
+    $('bdFile').value = '';
+    if (!f) return;
+    try{
+      const buf = await f.arrayBuffer();
+      let text;
+      try{ text = new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+      catch(e){ text = new TextDecoder('windows-1252').decode(buf); } // fichiers enregistrés par Excel
+      importBirthdays(text.replace(/^﻿/, ''));
+    }catch(err){ toast('Lecture du fichier impossible : ' + err.message, { type:'error' }); }
+  });
+  $('bdClear').addEventListener('click', () => {
+    if (!birthdays.length) return;
+    if (!confirm('Effacer les ' + birthdays.length + ' anniversaires de la liste ?')) return;
+    const backup = birthdays;
+    birthdays = [];
+    saveBirthdays();
+    toast('Liste effacée.', { action:{ label:'Annuler', run(){ birthdays = backup; saveBirthdays(); } }, timeout:8000 });
+  });
+  $('bdSearch').addEventListener('input', () => renderBirthdayEditor());
+
+  function daysUntil(b, today){
+    for (let k = 0; k < 2; k++){
+      const y = today.getFullYear() + k;
+      const d = b.m === 2 && b.d === 29 && !isLeap(y) ? 28 : b.d;
+      const diff = Math.round((new Date(y, b.m - 1, d) - today) / 864e5);
+      if (diff >= 0) return diff;
+    }
+    return 366;
+  }
+  function renderBirthdayEditor(){
+    $('bdCount').textContent = birthdays.length;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const list = birthdays.map((b) => ({ b, n: daysUntil(b, today) }))
+      .sort((x, y) => x.n - y.n || x.b.name.localeCompare(y.b.name, 'fr'));
+    const todays = birthdaysToday();
+    let next = '';
+    if (todays.length) next = "🎂 Aujourd'hui à l'écran : " + todays.map((x) => x.b.name).join(', ') + '.';
+    else if (list.length){
+      const nx = list[0];
+      next = 'Prochain anniversaire : ' + nx.b.name + ', le ' + nx.b.d + ' ' + MONTHS[nx.b.m - 1] + (nx.n === 1 ? ' (demain).' : ' (dans ' + nx.n + ' jours).');
+    }
+    $('bdNext').textContent = next;
+    const q = fold($('bdSearch').value.trim());
+    const shown = q ? list.filter((x) => fold(x.b.name + ' ' + x.b.cls).indexOf(q) !== -1) : list;
+    const box = $('bdList');
+    box.innerHTML = '';
+    if (!shown.length){
+      box.appendChild(el('div', 'bd-empty', birthdays.length ? 'Aucun résultat.' : 'La liste est vide : ajoutez un élève ci-dessus ou importez une liste.'));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    shown.forEach((x) => {
+      const row = el('div', 'bd-item' + (x.n === 0 ? ' today' : ''));
+      row.appendChild(el('span', 'dt', pad2(x.b.d) + '/' + pad2(x.b.m)));
+      row.appendChild(el('span', 'nm', x.b.name));
+      if (x.b.cls) row.appendChild(el('span', 'cl', x.b.cls));
+      const del = el('button', 'btn btn-sm btn-ghost', '✕');
+      del.type = 'button';
+      del.title = 'Supprimer';
+      del.addEventListener('click', () => {
+        const i = birthdays.indexOf(x.b);
+        if (i === -1) return;
+        birthdays.splice(i, 1);
+        saveBirthdays();
+        toast(x.b.name + ' retiré(e) de la liste.', { action:{ label:'Annuler', run(){ birthdays.push(x.b); saveBirthdays(); } } });
+      });
+      row.appendChild(del);
+      frag.appendChild(row);
+    });
+    box.appendChild(frag);
+  }
+
+  /* =====================================================================
+     ÉTAT DES SERVICES EN LIGNE
+     ===================================================================== */
+  const SVC = {
+    weather: { name:'Météo — Open-Meteo', ok:null, msg:'En attente…', at:null },
+    ligue1:  { name:'Ligue 1 — ESPN', ok:null, msg:'Interrogé seulement si la diapo Ligue 1 est dans la playlist.', at:null },
+    alerts:  { name:'Vigilance Météo-France — data.iledefrance.fr', ok:null, msg:'En attente…', at:null }
+  };
+  function svcSet(key, ok, msg){
+    SVC[key].ok = ok;
+    SVC[key].msg = msg;
+    SVC[key].at = new Date();
+    renderServices();
+  }
+  function renderServices(){
+    const box = $('svcList');
+    box.innerHTML = '';
+    Object.keys(SVC).forEach((k) => {
+      const s = SVC[k];
+      box.appendChild(el('span', 'svc-dot' + (s.ok === true ? ' ok' : s.ok === false ? ' ko' : '')));
+      const d = el('div');
+      d.appendChild(el('b', null, s.name));
+      d.appendChild(el('small', null, s.msg + (s.at ? ' (' + s.at.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ')' : '')));
+      box.appendChild(d);
+    });
+  }
+  function errMsg(err){
+    if (err && err.name === 'AbortError') return 'délai dépassé (connexion lente ?)';
+    const m = (err && err.message) || '';
+    if (/^HTTP|réponse|vide/.test(m)) return m;
+    if (!navigator.onLine) return 'pas de connexion internet';
+    return 'connexion impossible (internet coupé ou site bloqué par le filtrage du réseau)';
+  }
+  $('svcTestBtn').addEventListener('click', async () => {
+    const btn = $('svcTestBtn');
+    btn.disabled = true;
+    Object.keys(SVC).forEach((k) => { SVC[k].ok = null; SVC[k].msg = 'Test en cours…'; SVC[k].at = null; });
+    renderServices();
+    await Promise.all([updateWeather(), refreshLigue1(true), updateAlerts()]);
+    btn.disabled = false;
   });
 
   /* ---------- Boutons « Ajouter / Retirer » des diapos automatiques ---------- */
   function updateSpecialButtons(){
-    [['canteen', 'canteenSlideBtn'], ['ligue1', 'ligue1SlideBtn']].forEach((p) => {
-      const present = playlist.some((i) => i.type === p[0]);
-      const b = $(p[1]);
+    document.querySelectorAll('[data-special]').forEach((b) => {
+      const present = playlist.some((i) => i.type === b.dataset.special);
       b.textContent = present ? 'Retirer' : 'Ajouter';
       b.classList.toggle('btn-danger', present);
       b.classList.toggle('btn-accent', !present);
     });
   }
-  $('canteenSlideBtn').addEventListener('click', () => addSpecial('canteen'));
-  $('ligue1SlideBtn').addEventListener('click', () => addSpecial('ligue1'));
+  document.querySelectorAll('[data-special]').forEach((b) => b.addEventListener('click', () => addSpecial(b.dataset.special)));
 
   /* =====================================================================
      SAUVEGARDE / RESTAURATION DES RÉGLAGES
@@ -3174,7 +3977,7 @@
   $('exportBtn').addEventListener('click', () => {
     const data = {
       app: 'rosa-tv', version: 2, exportedAt: new Date().toISOString(),
-      settings: S, canteenWeeks, flashMessages: messages, ligue1Token: L1.token
+      settings: S, canteenWeeks, flashMessages: messages, birthdays
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
     const a = document.createElement('a');
@@ -3192,11 +3995,11 @@
     try{
       const data = JSON.parse(await f.text());
       if (!data || data.app !== 'rosa-tv') throw new Error('fichier non reconnu');
-      if (!confirm('Remplacer les réglages, menus et flash infos actuels par ceux du fichier ?')) return;
+      if (!confirm('Remplacer les réglages, menus, flash infos et anniversaires actuels par ceux du fichier ?')) return;
       if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
       if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
       if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
-      if (typeof data.ligue1Token === 'string') store.set('rosaTvLigue1Token', data.ligue1Token);
+      if (Array.isArray(data.birthdays)) store.setJson(BD_KEY, data.birthdays);
       location.reload();
     }catch(err){
       toast('Import impossible : ' + err.message, { type:'error' });
@@ -3253,7 +4056,7 @@
         if (m.deleted){ trash.push(m.id); return; }
         const needsFile = m.type === 'image' || m.type === 'video';
         if (needsFile && !byId[m.id]){ trash.push(m.id); return; }
-        if (!needsFile && m.type !== 'canteen' && m.type !== 'ligue1'){ trash.push(m.id); return; }
+        if (!needsFile && !SPECIALS[m.type]){ trash.push(m.id); return; }
         playlist.push({
           id:m.id, type:m.type, name:m.name || 'Sans nom',
           duration: m.type === 'video' ? null : num(m.duration, S.defaultDuration, 1, 600),
@@ -3272,7 +4075,9 @@
     updateSpecialButtons();
     startClock();
     buildTicker();
-    updateWeather();
+    renderServices();
+    if (wx){ onWeatherData(false); svcSet('weather', true, 'données en mémoire de ' + new Date(wx.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })); }
+    if (!wx || Date.now() - wx.at > 10 * 60e3) updateWeather();
     updateAlerts();
     refreshLigue1(false);
 
