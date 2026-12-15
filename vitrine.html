@@ -414,7 +414,8 @@
   .slot-row{ display:grid; grid-template-columns:minmax(0,1fr) 80px 80px auto auto; gap:6px; align-items:center; }
   .slot-row .field{ width:100%; }
   .slot-ex{ font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
-  .bus-results{ display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; }
+  .bus-live{margin-top:10px}.bus-live summary{cursor:pointer;font-weight:600}.bd-item .warn{color:#b45309;font-size:.85em}
+    .bus-results{ display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; }
   /* Diapo compte à rebours */
   .cd-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3em; padding:4em; text-align:center; background:radial-gradient(ellipse at 50% 15%, #17405e 0%, #0c1a2b 55%, #07090f 100%); }
   .cd-main{ display:flex; flex-direction:column; align-items:center; gap:.5em; }
@@ -649,19 +650,23 @@
               </div>
               <div class="special">
                 <span class="sp-icon">🚌</span>
-                <span class="sp-text">Prochains bus<small>Horaires en temps réel (réglage ci-dessous).</small></span>
+                <span class="sp-text">Prochains bus<small>Horaires des arrêts choisis ci-dessous, sans clé.</small></span>
                 <button class="btn btn-sm" type="button" data-special="bus">Ajouter</button>
               </div>
             </div>
 
             <div class="section">
               <h3>Prochains bus</h3>
-              <p class="hint">Horaires en temps réel d'Île-de-France Mobilités. Il faut une clé gratuite : créez un compte sur <b>prim.iledefrance-mobilites.fr</b>, puis dans « Mon compte », générez votre jeton d'authentification et collez-le ici.</p>
-              <div class="row"><input class="field" id="busKey" type="password" placeholder="Clé API PRIM" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="busKeyShow" title="Afficher / masquer la clé">👁</button></div>
+              <p class="hint">Choisissez un ou deux arrêts : la diapo affiche leurs prochains départs. Sans rien d'autre, ce sont les <b>horaires prévus</b> d'Île-de-France Mobilités (arrêts à moins de 3 km du collège, mis à jour chaque jour).</p>
               <div class="row"><input class="field" id="busQuery" type="search" placeholder="Arrêt ou commune (ex. : Lisses)" style="flex:1" autocomplete="off"><button class="btn btn-sm" type="button" id="busSearch">Rechercher</button></div>
               <div class="bus-results" id="busResults"></div>
               <div class="bd-list" id="busStops"></div>
               <p class="hint">Deux arrêts au maximum. Les deux sens de circulation sont affichés.</p>
+              <details class="bus-live">
+                <summary>Facultatif : temps réel (retards, bus supprimés)</summary>
+                <p class="hint">Avec une clé gratuite, la diapo passe en temps réel : créez un compte sur <b>prim.iledefrance-mobilites.fr</b>, générez votre jeton dans « Mon compte » et collez-le ici. Si le temps réel ne répond pas, les horaires prévus prennent le relais.</p>
+                <div class="row"><input class="field" id="busKey" type="password" placeholder="Clé API PRIM (facultative)" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="busKeyShow" title="Afficher / masquer la clé">👁</button></div>
+              </details>
             </div>
 
             <div class="section">
@@ -892,6 +897,7 @@
     academie: 'Versailles',
     idfmData: 'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets',
     primUrl: 'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring',
+    busUrl: 'https://raw.githubusercontent.com/clem43774/station-meteo-rosa/donnees-bus/data/bus.json',
     espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
     espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
     pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -1856,9 +1862,8 @@
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
     if (item.type === 'countdown' && !holidayCountdown() && !eventCountdowns().length) return { ok:false, why: calendar ? 'Rien à décompter' : 'Calendrier indisponible' };
     if (item.type === 'bus'){
-      if (!S.bus.key) return { ok:false, why:'Clé PRIM à saisir' };
       if (!S.bus.stops.length) return { ok:false, why:'Aucun arrêt choisi' };
-      if (!busUpcoming().length) return { ok:false, why: BUS.error ? 'Bus indisponibles' : BUS.at ? 'Aucun bus annoncé' : 'Chargement…' };
+      if (!busUpcoming().length) return { ok:false, why: busLive() || plan ? 'Aucun bus dans les 3 h' : PLAN.error ? 'Horaires indisponibles' : 'Chargement…' };
     }
     if (item.type === 'weather' && !wx) return { ok:false, why:'Météo indisponible' };
     if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.error ? 'Ligue 1 indisponible' : 'Chargement…' };
@@ -2854,8 +2859,8 @@
     // Bus : rafraîchis juste avant/pendant leur diapo, sinon toutes les 3 min
     if (ms >= rot.bus.next){
       rot.bus.next = ms + 10000;
-      const cur = playlist[currentIndex()], age = Date.now() - BUS.at;
-      if ((cur && cur.type === 'bus' && !player.idle && age > 45e3) || age > 180e3) updateBus(false);
+      const cur = playlist[currentIndex()];
+      updateBus(false, !!(cur && cur.type === 'bus' && !player.idle));
     }
 
     watchVideo();
@@ -4018,7 +4023,7 @@
     ligue1:  { name:'Ligue 1 — ESPN', ok:null, msg:'Interrogé seulement si la diapo Ligue 1 est dans la playlist.', at:null },
     alerts:  { name:'Vigilance Météo-France — fichier du dépôt GitHub', ok:null, msg:'En attente…', at:null },
     calendar:{ name:'Vacances scolaires — data.education.gouv.fr', ok:null, msg:'En attente…', at:null },
-    bus:     { name:'Bus — Île-de-France Mobilités (PRIM)', ok:null, msg:'Interrogé seulement si la diapo Bus est dans la playlist et la clé saisie.', at:null }
+    bus:     { name:'Bus — Île-de-France Mobilités', ok:null, msg:'Interrogé seulement si la diapo Bus est dans la playlist et un arrêt choisi.', at:null }
   };
   function svcSet(key, ok, msg){
     SVC[key].ok = ok;
@@ -4443,60 +4448,143 @@
   /* =====================================================================
      PROCHAINS BUS (Île-de-France Mobilités)
      - arrêts et lignes : open data IDFM (sans clé)
-     - horaires en temps réel : API PRIM « Prochains passages » (clé gratuite)
+     - horaires prévus : data/bus.json, publié chaque jour sur la branche
+       « donnees-bus » du dépôt par .github/workflows/vitrine-bus.yml à partir
+       de l'offre horaires GTFS d'IDFM (open data, sans clé)
+     - temps réel, facultatif : API PRIM « Prochains passages » (clé gratuite)
      ===================================================================== */
-  const BUS = { data:{}, at:0, error:'', busy:null };
+  const BUS = { data:{}, at:0, tried:0, error:'', busy:null };
+  const PLAN_KEY = 'rosaTvBusPlan';
+  let plan = store.json(PLAN_KEY, null);   // { at, generated, stops, deps:{ arrid:[[t, ligne, destination], …] } }
+  const PLAN = { error:'', next:0 };
+  const BUS_HORIZON = 3 * 3600e3;          // horaires prévus : les 3 prochaines heures
   const lineIdOf = (ref) => { const parts = String(ref || '').split(':').filter(Boolean); return parts[parts.length - 1] || ''; };
   const sv = (x) => (Array.isArray(x) ? (x[0] && x[0].value) || '' : (x && x.value) || (typeof x === 'string' ? x : ''));
 
-  async function updateBus(force){
+  // temps réel utilisable : clé saisie et dernière réponse réussie de moins de 5 min
+  const busLive = () => !!(S.bus.key && BUS.at && !BUS.error && Date.now() - BUS.at < 5 * 60e3);
+  const planStops = () => S.bus.stops.map((st) => (st.arrids || []).join('+')).join(',');
+
+  function busSvc(){
+    if (!S.bus.stops.length){ svcSet('bus', null, 'Aucun arrêt choisi.'); return; }
+    if (busLive()){ svcSet('bus', true, 'temps réel · ' + busUpcoming().length + ' passage(s) annoncé(s)'); return; }
+    const keyNote = S.bus.key && BUS.error ? ' — temps réel indisponible : ' + BUS.error : '';
+    if (plan){
+      const old = Date.now() - Date.parse(plan.generated) > 36 * 3600e3;
+      svcSet('bus', !old && !keyNote, 'horaires prévus du ' + new Date(plan.generated).toLocaleDateString('fr-FR', { day:'numeric', month:'long' }) +
+        (old ? ' (fichier ancien : vérifiez la tâche GitHub « Horaires des bus »)' : '') + keyNote);
+      return;
+    }
+    svcSet('bus', PLAN.error ? false : null, PLAN.error ? 'horaires prévus indisponibles : ' + PLAN.error + keyNote : 'Chargement…');
+  }
+
+  // identifiants des quais (arrid) d'un arrêt, pour les horaires prévus
+  async function ensureArrids(){
+    const todo = S.bus.stops.filter((st) => !st.arrids || !st.arrids.length);
+    if (!todo.length) return;
+    const where = 'zdaid in (' + todo.map((st) => '"' + String(st.zdaid).replace(/"/g, '') + '"').join(',') + ')';
+    const d = await fetchJson(CONFIG.idfmData + '/arrets/records?select=arrid,zdaid&limit=100&where=' + encodeURIComponent(where));
+    const res = (d && d.results) || [];
+    todo.forEach((st) => { st.arrids = res.filter((r) => String(r.zdaid) === String(st.zdaid)).map((r) => String(r.arrid)); });
+    saveSettings();
+  }
+
+  // horaires prévus : relus toutes les 3 h (le fichier change une à deux fois par jour)
+  async function updatePlan(force){
+    if (!S.bus.stops.length) return false;
+    const age = plan && plan.stops === planStops() ? Date.now() - plan.at : Infinity;
+    if (force ? age < 5 * 60e3 : (age < 3 * 3600e3 || Date.now() < PLAN.next)) return false;
+    try{
+      await ensureArrids();
+      const d = await fetchJson(CONFIG.busUrl, null, 30000);
+      if (!d || !d.arrets || !Array.isArray(d.lignes) || !Array.isArray(d.dest) || !isFinite(d.base)) throw new Error('réponse inattendue');
+      const deps = {}, from = Date.now() - 3600e3;
+      let newLines = false;
+      S.bus.stops.forEach((st) => (st.arrids || []).forEach((a) => {
+        const v = d.arrets[a];
+        if (!Array.isArray(v)) return;
+        const list = deps[a] = [];
+        for (let i = 0; i + 2 < v.length; i += 3){
+          const t = (d.base + v[i]) * 60e3;
+          if (t < from) continue;
+          const L = d.lignes[v[i + 1]] || {};
+          list.push([t, L.id || '', d.dest[v[i + 2]] || '']);
+          if (L.id && !S.bus.lines[L.id]){ S.bus.lines[L.id] = { n: L.n || L.id, c: L.c || '#6b7280', t: L.t || '#ffffff' }; newLines = true; }
+        }
+      }));
+      if (newLines) saveSettings();
+      plan = { at: Date.now(), generated: d.genere || new Date().toISOString(), stops: planStops(), deps };
+      store.setJson(PLAN_KEY, plan);
+      PLAN.error = '';
+    }catch(err){
+      const m = (err && err.message) || '';
+      PLAN.error = /HTTP 404/.test(m) ? 'fichier pas encore publié par la tâche GitHub « Horaires des bus »' : errMsg(err);
+      PLAN.next = Date.now() + 10 * 60e3;
+    }
+    renderBusStops();
+    return true;
+  }
+
+  // temps réel (clé PRIM) : toutes les 45 s quand la diapo est à l'écran, sinon toutes les 3 min
+  async function fetchLive(){
+    BUS.tried = Date.now();
+    try{
+      const res = await Promise.all(S.bus.stops.map((st) => fetchJson(CONFIG.primUrl + '?MonitoringRef=' + encodeURIComponent('STIF:StopArea:SP:' + st.zdaid + ':'), { headers:{ apikey: S.bus.key } })));
+      const missing = {};
+      res.forEach((d, i) => {
+        const sd = (d && d.Siri && d.Siri.ServiceDelivery) || {};
+        const del = (sd.StopMonitoringDelivery || [])[0] || {};
+        const visits = del.MonitoredStopVisit || [];
+        BUS.data[S.bus.stops[i].zdaid] = visits.map((v) => {
+          const j = v.MonitoredVehicleJourney || {};
+          const call = j.MonitoredCall || {};
+          const lid = lineIdOf(sv(j.LineRef));
+          if (lid && !S.bus.lines[lid]) missing[lid] = true;
+          const t = Date.parse(call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime || call.AimedArrivalTime || '');
+          return {
+            line: lid, name: sv(j.PublishedLineName),
+            dest: sv(j.DestinationName) || sv(call.DestinationDisplay) || sv(j.DirectionName) || '',
+            t: isFinite(t) ? t : 0,
+            cancelled: /cancel/i.test(call.DepartureStatus || call.ArrivalStatus || '')
+          };
+        }).filter((x) => x.t);
+      });
+      BUS.at = Date.now();
+      BUS.error = '';
+      const ids = Object.keys(missing);
+      if (ids.length) loadLines(ids).then(() => refreshVisibleSlide('bus'));
+    }catch(err){
+      const m = (err && err.message) || '';
+      BUS.error = /HTTP 40[13]/.test(m) ? 'clé PRIM refusée (vérifiez-la)' : /HTTP 429/.test(m) ? 'quota de requêtes atteint' : errMsg(err);
+    }
+  }
+
+  async function updateBus(force, visible){
     if (BUS.busy) return BUS.busy;
-    if (!S.bus.key || !S.bus.stops.length) return;
+    if (!S.bus.stops.length) return;
     if (!force && (sleeping || !playlist.some((p) => p.type === 'bus'))) return;
     BUS.busy = (async () => {
       const had = busUpcoming().length > 0;
-      try{
-        const res = await Promise.all(S.bus.stops.map((st) => fetchJson(CONFIG.primUrl + '?MonitoringRef=' + encodeURIComponent('STIF:StopArea:SP:' + st.zdaid + ':'), { headers:{ apikey: S.bus.key } })));
-        const missing = {};
-        res.forEach((d, i) => {
-          const sd = (d && d.Siri && d.Siri.ServiceDelivery) || {};
-          const del = (sd.StopMonitoringDelivery || [])[0] || {};
-          const visits = del.MonitoredStopVisit || [];
-          BUS.data[S.bus.stops[i].zdaid] = visits.map((v) => {
-            const j = v.MonitoredVehicleJourney || {};
-            const call = j.MonitoredCall || {};
-            const lid = lineIdOf(sv(j.LineRef));
-            if (lid && !S.bus.lines[lid]) missing[lid] = true;
-            const t = Date.parse(call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime || call.AimedArrivalTime || '');
-            return {
-              line: lid, name: sv(j.PublishedLineName),
-              dest: sv(j.DestinationName) || sv(call.DestinationDisplay) || sv(j.DirectionName) || '',
-              t: isFinite(t) ? t : 0,
-              cancelled: /cancel/i.test(call.DepartureStatus || call.ArrivalStatus || '')
-            };
-          }).filter((x) => x.t);
-        });
-        BUS.at = Date.now();
-        BUS.error = '';
-        const n = busUpcoming().length;
-        svcSet('bus', true, n + ' passage(s) annoncé(s)');
-        const ids = Object.keys(missing);
-        if (ids.length) loadLines(ids).then(() => refreshVisibleSlide('bus'));
-      }catch(err){
-        const m = (err && err.message) || '';
-        BUS.error = /HTTP 40[13]/.test(m) ? 'clé PRIM refusée (vérifiez-la)' : /HTTP 429/.test(m) ? 'quota de requêtes atteint' : errMsg(err);
-        svcSet('bus', false, BUS.error);
-      }
+      let changed = await updatePlan(force);
+      const since = Date.now() - Math.max(BUS.at, BUS.tried);
+      if (S.bus.key && (force || since > (BUS.error ? 5 * 60e3 : visible ? 45e3 : 180e3))){ await fetchLive(); changed = true; }
       BUS.busy = null;
-      refreshVisibleSlide('bus');
+      if (changed) busSvc();
+      if (changed || visible) refreshVisibleSlide('bus');
       if ((busUpcoming().length > 0) !== had){ renderPlaylist(); recheckIdle(); }
     })();
     return BUS.busy;
   }
   function busUpcoming(zdaid){
-    const now = Date.now() - 30e3;
+    const live = busLive(), from = Date.now() - 30e3, until = Date.now() + BUS_HORIZON;
     const all = [];
-    S.bus.stops.forEach((st) => { if (!zdaid || st.zdaid === zdaid) (BUS.data[st.zdaid] || []).forEach((x) => { if (x.t > now) all.push(x); }); });
+    S.bus.stops.forEach((st) => {
+      if (zdaid && st.zdaid !== zdaid) return;
+      if (live) (BUS.data[st.zdaid] || []).forEach((x) => { if (x.t > from) all.push(x); });
+      else if (plan) (st.arrids || []).forEach((a) => (plan.deps[a] || []).forEach((x) => {
+        if (x[0] > from && x[0] < until) all.push({ line:x[1], name:'', dest:x[2], t:x[0], planned:true });
+      }));
+    });
     return all;
   }
   // numéros et couleurs des lignes (référentiel IDFM)
@@ -4515,7 +4603,7 @@
   function busTimeLabel(x){
     if (x.cancelled) return ['Supprimé', 'cancel'];
     const min = Math.floor((x.t - Date.now()) / 60e3);
-    if (min < 1) return ["À l'approche", 'soon'];
+    if (min < 1) return [x.planned ? 'Départ' : "À l'approche", 'soon'];
     if (min >= 60) return [new Date(x.t).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }).replace(':', 'h'), ''];
     return [min + ' min', min <= 3 ? 'soon' : ''];
   }
@@ -4525,10 +4613,13 @@
     container.appendChild(wrap);
     const head = el('div', 'l1-head');
     head.appendChild(el('div', 'l1-title', '🚌 Prochains bus'));
-    head.appendChild(el('div', 'l1-updated', BUS.at ? 'Temps réel Île-de-France Mobilités · mis à jour à ' + new Date(BUS.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : ''));
+    const live = busLive();
+    head.appendChild(el('div', 'l1-updated', live ? 'Temps réel Île-de-France Mobilités · mis à jour à ' + new Date(BUS.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })
+      : plan ? 'Horaires prévus Île-de-France Mobilités · hors retards et perturbations' : ''));
     wrap.appendChild(head);
     if (!busUpcoming().length){
-      wrap.appendChild(el('div', 'l1-empty', !S.bus.key ? 'Clé PRIM à saisir dans les réglages.' : BUS.error ? 'Horaires indisponibles : ' + BUS.error : 'Aucun bus annoncé pour le moment.'));
+      wrap.appendChild(el('div', 'l1-empty', !S.bus.stops.length ? 'Choisissez un arrêt dans les réglages.'
+        : live || plan ? 'Aucun bus prévu dans les 3 prochaines heures.' : 'Horaires indisponibles' + (PLAN.error ? ' : ' + PLAN.error : '') + '.'));
       return;
     }
     const cols = el('div', 'bus-cols');
@@ -4575,9 +4666,10 @@
       const row = el('div', 'bd-item');
       row.appendChild(el('span', 'nm', st.name + (st.town ? ' — ' + st.town : '')));
       if (st.lines && st.lines.length) row.appendChild(el('span', 'cl', 'lignes ' + st.lines.join(', ')));
+      if (plan && st.arrids && !st.arrids.some((a) => plan.deps[a])) row.appendChild(el('span', 'warn', '⚠ pas d\'horaires prévus pour cet arrêt (plus de 3 km du collège ?) : clé PRIM nécessaire'));
       const del = el('button', 'btn btn-sm btn-ghost', '✕');
       del.type = 'button'; del.title = 'Retirer cet arrêt';
-      del.addEventListener('click', () => { S.bus.stops.splice(i, 1); delete BUS.data[st.zdaid]; saveSettings(); renderBusStops(); renderPlaylist(); recheckIdle(); });
+      del.addEventListener('click', () => { S.bus.stops.splice(i, 1); delete BUS.data[st.zdaid]; saveSettings(); renderBusStops(); renderPlaylist(); recheckIdle(); busSvc(); });
       row.appendChild(del);
       box.appendChild(row);
     });
@@ -4616,7 +4708,7 @@
   async function addStop(z){
     if (S.bus.stops.some((s) => s.zdaid === z.zdaid)){ toast('Cet arrêt est déjà choisi.'); return; }
     if (S.bus.stops.length >= 2){ toast('Deux arrêts au maximum : retirez-en un d\'abord.', { type:'error' }); return; }
-    const st = { zdaid:z.zdaid, name:z.name, town:z.town, lines:[] };
+    const st = { zdaid:z.zdaid, name:z.name, town:z.town, arrids:z.arrids.slice(), lines:[] };
     S.bus.stops.push(st);
     saveSettings();
     renderBusStops();
@@ -4639,9 +4731,11 @@
   $('busKey').addEventListener('change', () => {
     S.bus.key = $('busKey').value.trim();
     saveSettings();
-    BUS.at = 0; BUS.error = '';
+    BUS.at = 0; BUS.error = ''; BUS.data = {};
     renderPlaylist();
-    if (S.bus.key && S.bus.stops.length) updateBus(true);
+    refreshVisibleSlide('bus');
+    busSvc();
+    if (S.bus.stops.length) updateBus(true);
   });
   $('busKeyShow').addEventListener('click', () => { const k = $('busKey'); k.type = k.type === 'password' ? 'text' : 'password'; });
 
@@ -4839,6 +4933,7 @@
     updateAlerts();
     $('busKey').value = S.bus.key;
     renderBusStops();
+    if (plan) busSvc();
     checkSlots();
 
     if (!playlist.length){ showNothing(); }

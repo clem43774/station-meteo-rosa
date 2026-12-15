@@ -1,0 +1,39 @@
+name: Horaires des bus (vitrine TV)
+
+# Horaires prévus des arrêts à moins de 3 km du collège, extraits de l'open data
+# d'Île-de-France Mobilités (sans clé). Le fichier data/bus.json est publié seul
+# sur la branche « donnees-bus », remplacée à chaque passage : l'historique du
+# dépôt ne grossit pas.
+
+on:
+  schedule:
+    - cron: '23 3 * * *'    # chaque nuit (4h23 ou 5h23 à Paris)
+    - cron: '41 12 * * *'   # après la mise à jour de 13h d'IDFM
+  workflow_dispatch:         # lancement manuel possible
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vitrine-bus
+  cancel-in-progress: false
+
+jobs:
+  bus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extraire les horaires prévus
+        run: python3 scripts/horaires_bus.py
+
+      - name: Publier sur la branche donnees-bus
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --quiet --orphan donnees-bus
+          git read-tree --empty
+          git add -f data/bus.json
+          git commit --quiet -m "Horaires des bus du $(TZ=Europe/Paris date +%d/%m/%Y)"
+          git push --force --quiet origin donnees-bus

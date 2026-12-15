@@ -14,9 +14,18 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège : ph
   - Ligue 1 : données publiques ESPN (classement, journée en cours, prochaine journée, scores en direct rafraîchis chaque minute pendant les matchs) ;
   - vigilance Météo-France de l'Essonne : publiée toutes les 30 min dans `data/vitrine.json` par la tâche GitHub `vitrine-donnees.yml` (source : flux public MeteoAlarm, illisible directement par une page web), complétée par des alertes calculées d'après les prévisions (rafales ≥ 80 km/h, chaleur ≥ 35 °C, froid ≤ −7 °C, neige, verglas, orages, pluie ≥ 30 mm) ;
   - vacances scolaires zone C (académie de Versailles) : data.education.gouv.fr, avec `data/vitrine.json` en secours ;
-  - bus : arrêts et lignes en open data Île-de-France Mobilités ; horaires en temps réel par l'API PRIM, qui demande une **clé gratuite** (compte sur prim.iledefrance-mobilites.fr), à coller dans Réglages › Diaporama › Prochains bus.
+  - bus : arrêts et lignes en open data Île-de-France Mobilités ; **horaires prévus sans clé**, extraits chaque jour de l'offre horaires GTFS d'IDFM par la tâche GitHub `vitrine-bus.yml` (arrêts à moins de 3 km du collège, fichier `data/bus.json` publié sur la branche `donnees-bus`) ; temps réel en option avec une clé gratuite PRIM (compte sur prim.iledefrance-mobilites.fr), à coller dans Réglages › Diaporama › Prochains bus.
 - **Horaires** :
   - veille automatique en mode diffusion (écran noir hors des heures de cours, le week-end, pendant les vacances et les jours fériés ; une touche ou la souris rallume 10 min) ;
   - créneaux horaires (accueil, récrés, midi…) : chaque diapo peut être réservée à certains créneaux, et un créneau « exclusif » ne montre que ses diapos.
 - **Comptes à rebours** (Réglages › Flash info) : jours de cours avant les vacances et événements saisis (brevet…), dans le bandeau et en diapo.
 - **Réglages › Diaporama › État des services** affiche un voyant par service et un bouton « Tester maintenant » pour vérifier depuis le réseau du collège.
+
+### Tâches GitHub automatiques
+
+Elles tournent depuis la branche `main` (onglet **Actions** du dépôt, bouton « Run workflow » pour un lancement immédiat) :
+
+| Tâche | Fréquence | Produit |
+|---|---|---|
+| `vitrine-donnees.yml` | toutes les 30 min | `data/vitrine.json` : vigilance Météo-France de l'Essonne + vacances zone C |
+| `vitrine-bus.yml` | 2 fois par jour | `data/bus.json` sur la branche `donnees-bus` : horaires prévus des bus autour du collège |
