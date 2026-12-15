@@ -5,8 +5,12 @@
   (la page ne peut pas le lire elle-même : le site n'autorise pas les pages web).
 - Calendrier des vacances scolaires, zone C (académie de Versailles), en secours
   si data.education.gouv.fr n'est pas joignable depuis le collège.
+- Agenda du collège (facultatif) : si le secret AGENDA_ICAL du dépôt contient
+  l'adresse iCal d'un calendrier (Google Agenda, ENT…), ses événements des
+  60 prochains jours (titre, heure, lieu). Attention : ils deviennent publics.
 
-Lancé par .github/workflows/vitrine-donnees.yml. Sans dépendance externe.
+Lancé par .github/workflows/vitrine-donnees.yml. Seul l'agenda utilise des
+bibliothèques externes (icalendar, recurring-ical-events), installées par la tâche.
 Le fichier n'est réécrit que si son contenu change, ou une fois par jour
 (pour que la page sache que les données sont fraîches).
 """
@@ -22,6 +26,8 @@ METEOALARM = 'https://feeds.meteoalarm.org/api/v1/warnings/feeds-france'
 CALENDRIER = 'https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records'
 DEPARTEMENT = {'nom': 'Essonne', 'nuts3': 'FR104'}
 ACADEMIE = 'Versailles'
+AGENDA_JOURS = 60
+PARIS = 'Europe/Paris'
 
 NIVEAUX = {1: 'vert', 2: 'jaune', 3: 'orange', 4: 'rouge'}
 # awareness_type MeteoAlarm → libellé Météo-France
@@ -126,6 +132,56 @@ def calendrier(maintenant):
     return periodes
 
 
+def agenda(maintenant):
+    """Événements des AGENDA_JOURS prochains jours du calendrier iCal (secret AGENDA_ICAL)."""
+    url = os.environ.get('AGENDA_ICAL', '').strip()
+    if not url:
+        return None
+    if url.startswith('webcal://'):
+        url = 'https://' + url[len('webcal://'):]
+    from zoneinfo import ZoneInfo
+    import icalendar
+    import recurring_ical_events
+    paris = ZoneInfo(PARIS)
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'vitrine-college-rosa'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            cal = icalendar.Calendar.from_ical(r.read())
+    except Exception as e:  # le message ne doit jamais contenir l'adresse (secrète)
+        raise RuntimeError(str(e).replace(url, '…')) from None
+    debut = maintenant.astimezone(paris).date()
+    fin = debut + timedelta(days=AGENDA_JOURS)
+    sortie = []
+    for ev in recurring_ical_events.of(cal).between(debut, fin):
+        titre = str(ev.get('SUMMARY', '')).strip()
+        if not titre or str(ev.get('STATUS', '')).upper() == 'CANCELLED':
+            continue
+        lieu = str(ev.get('LOCATION', '')).strip().split('\n')[0][:80]
+        d0 = ev.get('DTSTART').dt
+        d1 = ev.get('DTEND').dt if ev.get('DTEND') else d0
+        if isinstance(d0, datetime):
+            if d0.tzinfo is None:
+                d0 = d0.replace(tzinfo=paris)
+            if isinstance(d1, datetime) and d1.tzinfo is None:
+                d1 = d1.replace(tzinfo=paris)
+            d0 = d0.astimezone(paris)
+            d1 = d1.astimezone(paris) if isinstance(d1, datetime) else d0
+            if d0.date() < debut:
+                continue
+            sortie.append({'date': d0.date().isoformat(), 'heure': d0.strftime('%H:%M'),
+                           'fin': d1.strftime('%H:%M') if d1.date() == d0.date() and d1 > d0 else '',
+                           'titre': titre[:140], 'lieu': lieu})
+        else:
+            # journée(s) entière(s) : une ligne par jour, 14 jours au plus
+            jours = max(1, min(14, (d1 - d0).days if d1 > d0 else 1))
+            for i in range(jours):
+                j = d0 + timedelta(days=i)
+                if debut <= j < fin:
+                    sortie.append({'date': j.isoformat(), 'heure': '', 'fin': '', 'titre': titre[:140], 'lieu': lieu})
+    sortie.sort(key=lambda e: (e['date'], e['heure'], e['titre']))
+    return sortie[:300]
+
+
 def main():
     maintenant = datetime.now(timezone.utc)
     ancien = {}
@@ -151,6 +207,14 @@ def main():
             nouveau['calendrier'] = {'academie': ACADEMIE, 'zone': 'C', 'periodes': periodes}
     except Exception as e:
         erreurs.append('calendrier : %s' % e)
+    try:
+        evenements = agenda(maintenant)
+        if evenements is not None:
+            nouveau['agenda'] = {'source': 'calendrier iCal', 'evenements': evenements}
+    except Exception as e:
+        erreurs.append('agenda : %s' % e)
+        if 'agenda' in ancien:
+            nouveau['agenda'] = ancien['agenda']
     nouveau['erreurs'] = erreurs
 
     meme_contenu = {k: v for k, v in ancien.items() if k != 'genere'} == nouveau
@@ -163,8 +227,9 @@ def main():
     with open(SORTIE, 'w', encoding='utf-8') as f:
         json.dump(nouveau, f, ensure_ascii=False, indent=1)
         f.write('\n')
-    print('Écrit : %d période(s) de vigilance, %d période(s) de vacances%s' % (
+    print('Écrit : %d période(s) de vigilance, %d période(s) de vacances, %s%s' % (
         len(nouveau['vigilance']['periodes']), len(nouveau['calendrier']['periodes']),
+        '%d événement(s) d\'agenda' % len(nouveau['agenda']['evenements']) if 'agenda' in nouveau else 'pas d\'agenda iCal',
         (' — erreurs : ' + ' | '.join(erreurs)) if erreurs else ''))
     return 0
 

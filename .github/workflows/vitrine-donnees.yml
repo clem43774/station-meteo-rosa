@@ -1,4 +1,4 @@
-name: Données de la vitrine TV (vigilance + vacances)
+name: Données de la vitrine TV (vigilance + vacances + agenda)
 
 on:
   schedule:
@@ -15,12 +15,24 @@ concurrency:
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
 
-      - name: Récupérer la vigilance et le calendrier scolaire
-        run: python3 scripts/donnees_vitrine.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Agenda iCal facultatif : secret AGENDA_ICAL (Settings › Secrets and variables › Actions)
+      - name: Bibliothèques de l'agenda iCal (seulement si le secret existe)
+        env:
+          AGENDA_ICAL: ${{ secrets.AGENDA_ICAL }}
+        run: if [ -n "$AGENDA_ICAL" ]; then pip install --quiet icalendar recurring-ical-events; fi
+
+      - name: Récupérer la vigilance, le calendrier scolaire et l'agenda
+        env:
+          AGENDA_ICAL: ${{ secrets.AGENDA_ICAL }}
+        run: python scripts/donnees_vitrine.py
 
       - name: Publier si quelque chose a changé
         run: |
@@ -31,7 +43,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/vitrine.json
-          git commit -m "Vitrine : mise à jour vigilance / vacances"
+          git commit -m "Vitrine : mise à jour vigilance / vacances / agenda"
           for i in 1 2 3; do
             git pull --rebase --quiet && git push && exit 0
             sleep $((i * 5))

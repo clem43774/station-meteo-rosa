@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="vitrine-version" content="20261215-1241-0f0910">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Diffusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +120,69 @@
   .canteen-card{ top:3%; right:2%; max-width:19em; }
   .frame.canteen-on .canteen-card,.frame[data-slide="canteen"] .canteen-card,.frame[data-slide="birthday"] .birthday-card{ display:none; }
   /* diapos météo et Ligue 1 : elles occupent tout l'écran, on libère les coins */
-  .frame[data-slide="bus"] .canteen-card,.frame[data-slide="bus"] .culture-card,.frame[data-slide="bus"] .birthday-card,.frame[data-slide="weather"] .canteen-card,.frame[data-slide="weather"] .culture-card,.frame[data-slide="weather"] .birthday-card,.frame[data-slide="ligue1"] .canteen-card,.frame[data-slide="ligue1"] .culture-card,.frame[data-slide="ligue1"] .birthday-card{ display:none; }
+  .frame[data-slide="bus"] .canteen-card,.frame[data-slide="bus"] .culture-card,.frame[data-slide="bus"] .birthday-card,.frame[data-slide="weather"] .canteen-card,.frame[data-slide="weather"] .culture-card,.frame[data-slide="weather"] .birthday-card,.frame[data-slide="ligue1"] .canteen-card,.frame[data-slide="ligue1"] .culture-card,.frame[data-slide="ligue1"] .birthday-card,.frame[data-slide="poster"] .canteen-card,.frame[data-slide="poster"] .culture-card,.frame[data-slide="poster"] .birthday-card,.frame[data-slide="agenda"] .canteen-card,.frame[data-slide="agenda"] .culture-card,.frame[data-slide="agenda"] .birthday-card{ display:none; }
+
+  /* ---- Affiches ---- */
+  .poster{ background:#0c1a2b; color:#fff; }
+  .poster-img{ position:absolute; background-size:cover; background-position:center; }
+  .poster-box{ position:absolute; top:12%; bottom:7%; left:7%; right:7%; display:flex; align-items:center; overflow:hidden; }
+  .poster-inner{ width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:.55em; font-size:1em; text-align:left; }
+  .poster-emoji{ font-size:7em; line-height:1; }
+  .poster-title{ font-family:var(--font-display, inherit); font-size:6.4em; font-weight:900; line-height:1.04; letter-spacing:-.01em; color:var(--pa); overflow-wrap:normal; }
+  .poster-text{ font-size:3.1em; line-height:1.28; white-space:pre-line; opacity:.95; }
+  .poster-foot{ font-size:2.5em; font-weight:700; padding:.25em .7em; border-radius:.45em; background:var(--pa); color:var(--pb); margin-top:.2em; }
+  .poster.lay-none .poster-inner{ align-items:center; text-align:center; }
+  .poster.lay-side .poster-img{ top:0; bottom:0; right:0; width:44%; }
+  .poster.lay-side .poster-box{ right:49%; }
+  .poster.lay-top .poster-img{ top:0; left:0; right:0; height:46%; }
+  .poster.lay-top .poster-box{ top:50%; bottom:5%; }
+  .poster.lay-top .poster-inner{ align-items:center; text-align:center; }
+  .poster.lay-bg .poster-img{ top:0; bottom:0; left:0; right:0; }
+  .poster.lay-bg::before{ content:""; position:absolute; top:0; bottom:0; left:0; right:0; z-index:1; background:linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 60%, rgba(0,0,0,.15) 100%); }
+  .poster.lay-bg .poster-box{ z-index:2; right:30%; }
+  .poster.lay-bg .poster-title,.poster.lay-bg .poster-text{ color:#fff; text-shadow:0 .08em .3em rgba(0,0,0,.6); }
+  .poster.th-nuit{ --pa:#e8a33d; --pb:#14110b; background:radial-gradient(ellipse at 30% 20%, #1d4a6e 0%, #0c1a2b 55%, #07090f 100%); }
+  .poster.th-rose{ --pa:#ffe1ec; --pb:#7a0f3a; background:linear-gradient(135deg,#c2185b 0%,#7a0f3a 100%); }
+  .poster.th-ocean{ --pa:#ffffff; --pb:#0b5d86; background:linear-gradient(135deg,#0ea5d6 0%,#0b4f75 100%); }
+  .poster.th-foret{ --pa:#c9f27a; --pb:#123a24; background:linear-gradient(135deg,#2c7a4b 0%,#123a24 100%); }
+  .poster.th-soleil{ --pa:#7a1d00; --pb:#ffd75e; color:#2a1600; background:linear-gradient(135deg,#ffe07a 0%,#ffb627 100%); }
+  .poster.th-ardoise{ --pa:#fff6c8; --pb:#1e2a23; color:#eef2e6; background:radial-gradient(ellipse at 50% 40%, #33463b 0%, #1e2a23 100%); }
+  .poster.th-blanc{ --pa:#a3164f; --pb:#ffffff; color:#1f2328; background:linear-gradient(135deg,#ffffff 0%,#ece8de 100%); }
+  .modal.modal-wide{ width:min(1040px,100%); max-height:calc(100vh - 40px); overflow:auto; }
+  .poster-editor{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:16px; align-items:start; }
+  @media (max-width:820px){ .poster-editor{ grid-template-columns:1fr; } }
+  .poster-form{ display:flex; flex-direction:column; gap:10px; }
+  .poster-form .lbl{ font-size:13px; color:var(--muted, #9aa0aa); }
+  textarea.field.plain{ font-family:inherit; font-size:14px; min-height:100px; }
+  .poster-preview{ position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000; box-shadow:0 0 0 1px var(--border); }
+  .swatches{ display:flex; flex-wrap:wrap; gap:8px; }
+  .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.25); cursor:pointer; padding:0; }
+  .swatch.on{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(232,163,61,.35); }
+
+  /* ---- Agenda ---- */
+  .ag-slide{ display:flex; flex-direction:column; padding:3.2em 5em 3em; gap:2em; background:radial-gradient(ellipse at 50% 0%, #2b2152 0%, #0d0b18 70%); }
+  .ag-list{ display:grid; grid-template-columns:1fr 1fr; gap:1.6em 4em; align-content:start; flex:1; min-height:0; }
+  .ag-day{ display:flex; flex-direction:column; gap:.6em; }
+  .ag-day-name{ font-size:2em; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.04em; }
+  .ag-day.today .ag-day-name::after{ content:" •"; color:#6ee7a8; }
+  .ag-ev{ display:grid; grid-template-columns:5.6em 1fr; gap:1.2em; align-items:baseline; font-size:2em; padding:.25em 0; border-bottom:1px solid rgba(255,255,255,.08); }
+  .ag-time{ font-weight:700; color:#c4b5fd; white-space:nowrap; font-size:.9em; }
+  .ag-title{ font-weight:600; }
+  .ag-title small{ display:block; font-size:.7em; font-weight:400; opacity:.7; margin-top:.15em; }
+  .ag-more{ font-size:1.6em; opacity:.7; text-align:right; }
+
+  /* ---- Tableur ---- */
+  .steps{ margin:0 0 6px; padding-left:20px; font-size:13px; line-height:1.5; color:var(--muted, #9aa0aa); }
+  .steps a{ color:var(--accent); }
+  .sheet-status{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+  .sheet-row{ display:grid; grid-template-columns:auto 110px 1fr; gap:10px; align-items:center; font-size:13px; }
+  .sheet-help{ margin-top:10px; font-size:13px; }
+  .sheet-help summary{ cursor:pointer; font-weight:600; }
+  .sheet-help table{ width:100%; border-collapse:collapse; margin:8px 0; }
+  .sheet-help td,.sheet-help th{ text-align:left; padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .hint.ok{ color:#6ee7a8; }
+  .hint.warn{ color:#fbbf24; }
+  .hint a{ color:var(--accent); }
 
   .birthday-card{ bottom:3.5%; left:2%; max-width:22em; background:linear-gradient(135deg, rgba(126,32,96,.92), rgba(44,14,44,.92)); border-color:rgba(255,150,210,.35); }
   .birthday-card .bd-main{ margin-top:.15em; font-size:1.35em; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -295,6 +358,8 @@
   .thumb-icon.weather{ background:linear-gradient(135deg,#2a6db3,#0b1d36); }
   .thumb-icon.birthday{ background:linear-gradient(135deg,#7e2060,#2a1030); }
   .thumb-icon.countdown{ background:linear-gradient(135deg,#17405e,#07090f); }
+  .thumb-icon.agenda{ background:linear-gradient(135deg,#3b2a6b,#0d0b18); }
+  .thumb-poster{ position:relative; overflow:hidden; --u:1.5px; }
   .thumb-icon.bus{ background:linear-gradient(135deg,#12304a,#08090d); }
   .thumb-type{ position:absolute; top:5px; left:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.7); font-size:11px; }
   .thumb-flag{ position:absolute; top:62px; left:5px; right:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.78); color:var(--accent-2); font-size:10px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -481,6 +546,7 @@
     </div>
     <div class="topbar-actions">
       <button class="btn" id="addBtn" type="button" title="Photos, vidéos MP4 ou PDF (chaque page devient une diapo)">＋ Ajouter des médias</button>
+      <button class="btn" id="posterBtn" type="button" title="Une annonce en quelques secondes : titre, texte, image, couleurs">🎨 Créer une affiche</button>
       <button class="btn" id="settingsBtn" type="button" aria-expanded="false">⚙ Réglages</button>
       <button class="btn btn-accent" id="tvBtn" type="button" title="Affichage plein écran pour la TV (touche T)">📺 Lancer la diffusion</button>
       <input type="file" id="fileInput" multiple accept="image/*,video/*,application/pdf,.pdf,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.mov,.m4v">
@@ -601,6 +667,7 @@
           <button class="tab" type="button" data-tab="canteen">Cantine</button>
           <button class="tab" type="button" data-tab="flash">Flash info</button>
           <button class="tab" type="button" data-tab="birthday">Anniversaires</button>
+          <button class="tab" type="button" data-tab="sheet">Tableur</button>
         </div>
         <div class="panes">
 
@@ -616,6 +683,13 @@
               <div class="row"><label for="sStartTv">Ouvrir directement en mode diffusion</label><label class="switch"><input type="checkbox" id="sStartTv" data-bind="startInTv"><span></span></label></div>
               <div class="row"><label for="sSound">Son des vidéos</label><label class="switch"><input type="checkbox" id="sSound" data-bind="videoSound"><span></span></label></div>
               <p class="hint">Pour une TV : activez les deux options ci-dessus, puis ouvrez la page dans le navigateur en plein écran (touche F11, ou mode « kiosque »). Le diaporama redémarre tout seul après une coupure.</p>
+            </div>
+
+            <div class="section">
+              <h3>Mises à jour et relance automatique</h3>
+              <div class="row"><label for="sAutoReload">Relancer la page chaque nuit (ou pendant la veille)</label><label class="switch"><input type="checkbox" id="sAutoReload" data-bind="autoReload"><span></span></label></div>
+              <div id="updateInfo"></div>
+              <p class="hint">La page surveille sa propre lecture : une diapo bloquée est passée, et la page se relance seule si le diaporama reste figé ou si la mémoire sature. Les nouvelles versions s'installent toutes seules, à un moment où personne ne s'en sert. Avec le plein écran du bouton « Lancer la diffusion », le navigateur interdit de recharger sans perdre le plein écran : ces relances attendent alors la veille ou le prochain lancement. Le mode kiosque du navigateur (voir le README) n'a pas cette limite.</p>
             </div>
 
             <div class="section">
@@ -652,6 +726,11 @@
                 <span class="sp-icon">🚌</span>
                 <span class="sp-text">Prochains bus<small>Horaires des arrêts choisis ci-dessous, sans clé.</small></span>
                 <button class="btn btn-sm" type="button" data-special="bus">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">📅</span>
+                <span class="sp-text">Agenda du collège<small>Événements des prochains jours (onglet « Tableur »).</small></span>
+                <button class="btn btn-sm" type="button" data-special="agenda">Ajouter</button>
               </div>
             </div>
 
@@ -780,6 +859,7 @@
               <div class="btn-row" style="justify-content:center"><button class="btn btn-sm btn-ghost" type="button" id="weekToday">Revenir à cette semaine</button></div>
               <div class="days" id="days"></div>
               <div class="row"><span class="save-status" id="canteenStatus">Enregistrement automatique.</span><button class="btn btn-sm btn-ghost btn-danger" type="button" id="weekClear">Vider la semaine</button></div>
+              <p class="hint ok" id="sheetNoteMenus" hidden></p>
             </div>
             <div class="section">
               <h3>Semaines déjà remplies</h3>
@@ -808,8 +888,42 @@
             <div class="section">
               <h3><span>Liste (<span id="bdCount">0</span>)</span><button class="btn btn-sm btn-ghost btn-danger" type="button" id="bdClear">Tout effacer</button></h3>
               <p class="hint" id="bdNext"></p>
+              <p class="hint ok" id="sheetNoteBd" hidden></p>
               <input class="field" id="bdSearch" type="search" placeholder="Rechercher un nom ou une classe…">
               <div class="bd-list" id="bdList"></div>
+            </div>
+          </div>
+
+          <!-- ========== TABLEUR PARTAGÉ + AGENDA ========== -->
+          <div class="pane" data-pane="sheet">
+            <div class="section">
+              <h3>Tableur partagé (Google Sheets)</h3>
+              <p class="hint">Plusieurs personnes peuvent remplir les flash info, les menus, les anniversaires et l'agenda dans un même tableur Google : la TV le relit toute seule toutes les 10 minutes, sans toucher à cet ordinateur. Ce qui est saisi dans cette page reste affiché en plus.</p>
+              <ol class="steps">
+                <li>Téléchargez le <a id="sheetModel" target="_blank" rel="noopener">modèle de tableur</a>, ouvrez-le dans Google Drive puis « Fichier › Enregistrer au format Google Sheets » (ou créez vous-même les onglets décrits plus bas).</li>
+                <li>Bouton « Partager » › Accès général : <b>Tous les utilisateurs disposant du lien</b>, rôle <b>Lecteur</b>. Pour modifier, ajoutez vos collègues comme éditeurs.</li>
+                <li>« Copier le lien » et collez-le ici :</li>
+              </ol>
+              <div class="row"><input class="field" id="sheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="sheetLoad">Lire</button></div>
+              <div class="sheet-status" id="sheetStatus"></div>
+              <details class="sheet-help">
+                <summary>Onglets et colonnes reconnus</summary>
+                <table>
+                  <tr><th>Onglet</th><th>Colonnes (première ligne)</th></tr>
+                  <tr><td>Flash info</td><td><b>Message</b> · Du · Au <small>(dates facultatives : le message ne passe qu'entre ces dates)</small></td></tr>
+                  <tr><td>Menus</td><td><b>Date</b> · Entrée · <b>Plat</b> · Accompagnement · Fromage · Dessert</td></tr>
+                  <tr><td>Anniversaires</td><td>Prénom · <b>Nom</b> · Classe · <b>Date de naissance</b> <small>(jj/mm/aaaa ou jj/mm)</small></td></tr>
+                  <tr><td>Agenda</td><td><b>Date</b> · Heure · Fin · <b>Événement</b> · Lieu</td></tr>
+                </table>
+                <p class="hint">Les colonnes en gras sont obligatoires ; l'ordre des colonnes et les majuscules ne comptent pas. Un onglet absent est simplement ignoré.</p>
+              </details>
+            </div>
+            <div class="section">
+              <h3>Agenda <label class="switch" title="Événements du jour dans le bandeau"><input type="checkbox" data-bind="agenda.ticker"><span></span></label></h3>
+              <p class="hint">Interrupteur : événements du jour (et de demain l'après-midi) dans le flash info. Ajoutez la diapo « Agenda du collège » dans l'onglet Diaporama.</p>
+              <div class="row"><label for="agDays">La diapo montre</label><select class="field" id="agDays" data-bind="agenda.days"><option value="7">les 7 prochains jours</option><option value="14">les 14 prochains jours</option><option value="31">le mois à venir</option></select></div>
+              <div id="agPreview"></div>
+              <p class="hint">Un calendrier Google Agenda ou de l'ENT peut aussi être repris : voir « Agenda iCal » dans le README du dépôt (les événements deviennent alors publics).</p>
             </div>
           </div>
 
@@ -840,6 +954,7 @@
               <p class="hint">Enregistrement automatique. Touche Entrée pour ajouter un nouveau message. Laissez la liste vide pour masquer le flash info.</p>
               <div class="msg-list" id="msgList"></div>
               <div class="btn-row"><button class="btn btn-sm" type="button" id="msgAdd">＋ Ajouter un message</button></div>
+              <p class="hint ok" id="sheetNoteFlash" hidden></p>
             </div>
             <div class="section">
               <h3>Comptes à rebours dans le bandeau <label class="switch"><input type="checkbox" data-bind="countdown.ticker"><span></span></label></h3>
@@ -869,9 +984,36 @@
     <div class="row"><label>Créneaux horaires</label></div>
     <div class="checks" id="itemSlots"></div>
     <p class="hint">Rien de coché : la diapo passe à tout moment. Les créneaux se règlent dans Réglages › Horaires.</p>
+    <div class="row" id="itemPosterRow" hidden><span></span><button class="btn btn-sm" type="button" id="itemPoster">🎨 Modifier le texte et l'image de l'affiche</button></div>
     <div class="modal-foot">
       <button class="btn btn-danger btn-sm" type="button" id="itemDelete">Supprimer</button>
       <button class="btn btn-accent btn-sm" type="button" id="itemOk">Terminé</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="posterModal">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="posterTitleH">
+    <div class="modal-head"><h2 id="posterTitleH">Créer une affiche</h2><button class="icon-btn" type="button" id="posterClose" title="Fermer">✕</button></div>
+    <div class="poster-editor">
+      <div class="poster-form">
+        <div class="row"><label for="pTitle">Titre</label><input class="field" id="pTitle" type="text" maxlength="120" placeholder="Ex. : Portes ouvertes" autocomplete="off"></div>
+        <label class="lbl" for="pText">Texte</label>
+        <textarea class="field plain" id="pText" rows="4" maxlength="700" placeholder="Ex. : Venez découvrir le collège, ses classes et ses projets."></textarea>
+        <div class="row"><label for="pFoot">Ligne du bas</label><input class="field" id="pFoot" type="text" maxlength="120" placeholder="Ex. : Samedi 16 janvier · 9 h – 12 h" autocomplete="off"></div>
+        <div class="row"><label for="pEmoji">Pictogramme</label><input class="field" id="pEmoji" type="text" maxlength="8" placeholder="🎭" style="width:72px" autocomplete="off"><span class="unit">facultatif (un émoji)</span></div>
+        <div class="row"><label>Couleurs</label><div class="swatches" id="pThemes"></div></div>
+        <div class="row"><label>Image</label><button class="btn btn-sm" type="button" id="pImgBtn">Choisir une image…</button><button class="btn btn-sm btn-ghost btn-danger" type="button" id="pImgDel" hidden>Retirer</button><input type="file" id="pImgInput" accept="image/*" hidden></div>
+        <div class="row" id="pLayoutRow" hidden><label for="pLayout">Disposition</label><select class="field" id="pLayout"><option value="side">Image à droite</option><option value="top">Image en haut</option><option value="bg">Image en fond</option></select></div>
+      </div>
+      <div class="poster-side">
+        <div class="poster-preview" id="pPreview"></div>
+        <p class="hint">Aperçu : le texte s'agrandit ou se réduit tout seul pour remplir l'affiche.</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" type="button" id="posterCancel">Annuler</button>
+      <button class="btn btn-accent btn-sm" type="button" id="posterSave">Ajouter au diaporama</button>
     </div>
   </div>
 </div>
@@ -898,6 +1040,10 @@
     idfmData: 'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets',
     primUrl: 'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring',
     busUrl: 'https://raw.githubusercontent.com/clem43774/station-meteo-rosa/donnees-bus/data/bus.json',
+    // dernière version publiée de la page (mises à jour) et modèle de tableur
+    pageUrl: 'https://raw.githubusercontent.com/clem43774/station-meteo-rosa/main/vitrine.html',
+    pageDownload: 'https://github.com/clem43774/station-meteo-rosa/raw/main/vitrine.html',
+    sheetModel: 'https://github.com/clem43774/station-meteo-rosa/raw/main/modele-tableur-vitrine.xlsx',
     espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
     espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
     pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -911,7 +1057,8 @@
     ligue1:   ['Ligue 1 — Classement et matchs', 20],
     birthday: ['Anniversaires du jour', 10],
     countdown:['Compte à rebours', 10],
-    bus:      ['Prochains bus', 15]
+    bus:      ['Prochains bus', 15],
+    agenda:   ['Agenda du collège', 12]
   };
 
   // [français, anglais, espagnol, allemand]
@@ -1670,7 +1817,10 @@
       { id:'recre2', name:"Récré de l'après-midi", from:'15:15', to:'15:30', exclusive:false }
     ],
     countdown: { ticker:true, events:[] },
-    bus: { key:'', stops:[], lines:{} }
+    bus: { key:'', stops:[], lines:{} },
+    sheet: { url:'' },
+    agenda: { ticker:true, days:7 },
+    autoReload: true
   };
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -1801,7 +1951,7 @@
   }
   function reqResult(r){ return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
   function metaOf(it){
-    return { id:it.id, type:it.type, name:it.name, duration:it.duration, order:it.order, enabled:it.enabled !== false, from:it.from || '', to:it.to || '', slots:Array.isArray(it.slots) ? it.slots : [], deleted:!!it.deleted };
+    return { id:it.id, type:it.type, name:it.name, duration:it.duration, order:it.order, enabled:it.enabled !== false, from:it.from || '', to:it.to || '', slots:Array.isArray(it.slots) ? it.slots : [], deleted:!!it.deleted, poster: it.poster || null };
   }
   const dbSaveMeta = (items) => dbTx(['media'], 'readwrite', (t) => { const st = t.objectStore('media'); items.forEach((it) => st.put(metaOf(it))); });
   const dbAdd = (item, blob) => dbTx(['media', 'blobs'], 'readwrite', (t) => {
@@ -1865,6 +2015,7 @@
       if (!S.bus.stops.length) return { ok:false, why:'Aucun arrêt choisi' };
       if (!busUpcoming().length) return { ok:false, why: busLive() || plan ? 'Aucun bus dans les 3 h' : PLAN.error ? 'Horaires indisponibles' : 'Chargement…' };
     }
+    if (item.type === 'agenda' && !agendaUpcoming(S.agenda.days).length) return { ok:false, why:'Aucun événement à venir' };
     if (item.type === 'weather' && !wx) return { ok:false, why:'Météo indisponible' };
     if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.error ? 'Ligue 1 indisponible' : 'Chargement…' };
     if (item.type === 'birthday' && !birthdaysToday().length) return { ok:false, why:"Pas d'anniversaire aujourd'hui" };
@@ -1951,7 +2102,7 @@
     updateSpecialButtons();
     if (type === 'ligue1') refreshLigue1(true);
     if (type === 'weather' && !wx) updateWeather();
-    if (type === 'birthday' && !birthdays.length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
+    if (type === 'birthday' && !allBirthdays().length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
     if (wasEmpty && S.autoPlay) play();
     else if (wasEmpty) showSlide(firstEligible(), false);
   }
@@ -2068,7 +2219,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2095,6 +2246,9 @@
         media.muted = true;
         media.preload = 'metadata';
         media.src = item.url + '#t=1';
+      } else if (item.type === 'poster'){
+        media = el('div', 'thumb-media thumb-poster');
+        media.appendChild(posterNode(item.poster, item.url));
       } else {
         media = el('div', 'thumb-media thumb-icon ' + item.type, TYPE_ICON[item.type]);
       }
@@ -2125,6 +2279,7 @@
     $('playlistInfo').textContent = '(' + playlist.length + ')' + (shown ? ' · un tour ≈ ' + (mins ? mins + ' min ' : '') + secs + ' s' + (hasVideo ? ' + vidéos' : '') : '');
     emptyState.classList.toggle('show', playlist.length === 0);
     updateNowPlaying();
+    if (playlist.some((p) => p.type === 'poster')) fitPosters(stripEl);
   }
 
   function highlightThumb(){
@@ -2232,6 +2387,7 @@
     editing = item;
     $('itemName').value = item.name;
     $('itemDurRow').hidden = item.type === 'video';
+    $('itemPosterRow').hidden = item.type !== 'poster';
     $('itemDur').value = durationOf(item);
     $('itemOn').checked = item.enabled !== false;
     $('itemFrom').value = item.from || '';
@@ -2318,6 +2474,8 @@
   function firstEligible(){ const i = nextEligibleFrom(-1, 1); return i === -1 ? 0 : i; }
 
   function advance(dir){
+    // relance demandée (mise à jour…) : au passage à la diapo suivante
+    if (dir > 0 && player.playing && RELOAD.why && tryReload(true)) return;
     if (!playlist.length){ showNothing(); return; }
     let from = currentIndex();
     if (from === -1) from = dir > 0 ? -1 : 0;
@@ -2397,6 +2555,9 @@
     } else if (item.type === 'canteen'){
       layer._cleanup = renderCanteenSlide(layer, false, durationOf(item));
       ready = Promise.resolve();
+    } else if (item.type === 'poster'){
+      renderPosterSlide(layer, item);
+      ready = Promise.resolve();
     } else {
       renderHtmlSlide(item.type, layer);
       ready = Promise.resolve();
@@ -2428,6 +2589,7 @@
     else if (type === 'birthday') renderBirthdaySlide(layer);
     else if (type === 'countdown') renderCountdownSlide(layer);
     else if (type === 'bus') renderBusSlide(layer);
+    else if (type === 'agenda') renderAgendaSlide(layer);
     else renderLigue1Slide(layer);
   }
   // Met à jour la diapo affichée quand ses données changent
@@ -2766,6 +2928,7 @@
     if (path === 'w.alert.yellow') computeAlerts();
     if (path.indexOf('sleep.') === 0) updateSleep();
     if (path === 'countdown.ticker') refreshCountdown(true);
+    if (path.indexOf('agenda.') === 0){ agendaSig = ''; refreshAgenda(true); }
     if (path.indexOf('w.alert') === 0){ rot.alert.next = 0; tick(); }
     if (path.indexOf('w.birthday') === 0){ rot.birthday.next = 0; rot.birthday.sig = ''; tick(); }
     if (path === 'w.birthday.weekend'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('birthday'); renderBirthdayEditor(); }
@@ -2808,7 +2971,9 @@
     if (name === 'birthday') renderBirthdayEditor();
     if (name === 'flash') renderCountdownEditor();
     if (name === 'hours'){ renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
-    if (name === 'show') renderBusStops();
+    if (name === 'show'){ renderBusStops(); renderUpdateInfo(); }
+    if (name === 'sheet'){ renderSheetStatus(); renderAgendaPreview(); }
+    if (name === 'flash' || name === 'canteen' || name === 'birthday') renderSheetNotes();
   }
   $('settingsBtn').addEventListener('click', () => { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
   $('drawerClose').addEventListener('click', closeDrawer);
@@ -2872,11 +3037,17 @@
   }
   function startClock(){
     tick();
-    setTimeout(function loop(){ tick(); setTimeout(loop, 1000 - (Date.now() % 1000) + 15); }, 1000 - (Date.now() % 1000) + 15);
+    // une erreur dans tick() ne doit jamais arrêter l'horloge (ni la surveillance)
+    setTimeout(function loop(){
+      try{ tick(); }catch(e){ console.error(e); WD.errors.push(Date.now()); }
+      try{ watchdog(); if (RELOAD.why) tryReload(false); }catch(e){ console.error(e); }
+      setTimeout(loop, 1000 - (Date.now() % 1000) + 15);
+    }, 1000 - (Date.now() % 1000) + 15);
   }
 
   let lastDay = isoDate(new Date());
   function everyMinute(now){
+    try{ if (!sleeping) updateSheet(false); refreshAgenda(false); }catch(e){ console.error(e); }
     // changement de jour : menu, diapos programmées…
     const day = isoDate(now);
     if (day !== lastDay){
@@ -3174,7 +3345,8 @@
   function todayMenu(){
     const now = new Date();
     const week = canteenWeeks[isoDate(mondayOf(now))];
-    const day = week && week[WEEKDAY_KEY[now.getDay()]];
+    const sm = sheetMenu(isoDate(now));
+    const day = dayHasContent(sm) ? sm : week && week[WEEKDAY_KEY[now.getDay()]];
     if (!dayHasContent(day)) return null;
     return {
       date: capFirst(now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' })),
@@ -3354,7 +3526,7 @@
   let messages = store.json(FLASH_KEY, []);
   if (!Array.isArray(messages)) messages = [];
   messages = messages.map((m) => (typeof m === 'string' ? m : ''));
-  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean).concat(countdownMessages());
+  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean).concat(sheetFlash(), agendaTicker(), countdownMessages());
   const saveMessages = debounce(() => { store.setJson(FLASH_KEY, messages); applySettings(); buildTicker(); }, 400);
 
   function renderMessages(focusIndex){
@@ -3796,7 +3968,15 @@
     const d = date.getDate(), m = date.getMonth() + 1;
     // 29 février fêté le 28 les années non bissextiles
     const leapFix = m === 2 && d === 28 && !isLeap(date.getFullYear());
-    return birthdays.filter((b) => (b.d === d && b.m === m) || (leapFix && b.m === 2 && b.d === 29));
+    return allBirthdays().filter((b) => (b.d === d && b.m === m) || (leapFix && b.m === 2 && b.d === 29));
+  }
+  // liste saisie dans la page + onglet « Anniversaires » du tableur partagé (sans doublons)
+  function allBirthdays(){
+    const extra = sheetRows('birthdays');
+    if (!extra.length) return birthdays;
+    const seen = {};
+    birthdays.forEach((b) => { seen[bdKey(b)] = true; });
+    return birthdays.concat(extra.filter((b) => !seen[bdKey(b)]));
   }
   // Anniversaires à afficher aujourd'hui (+ ceux du week-end le vendredi ou le lundi)
   function birthdaysToday(){
@@ -4023,7 +4203,8 @@
     ligue1:  { name:'Ligue 1 — ESPN', ok:null, msg:'Interrogé seulement si la diapo Ligue 1 est dans la playlist.', at:null },
     alerts:  { name:'Vigilance Météo-France — fichier du dépôt GitHub', ok:null, msg:'En attente…', at:null },
     calendar:{ name:'Vacances scolaires — data.education.gouv.fr', ok:null, msg:'En attente…', at:null },
-    bus:     { name:'Bus — Île-de-France Mobilités', ok:null, msg:'Interrogé seulement si la diapo Bus est dans la playlist et un arrêt choisi.', at:null }
+    bus:     { name:'Bus — Île-de-France Mobilités', ok:null, msg:'Interrogé seulement si la diapo Bus est dans la playlist et un arrêt choisi.', at:null },
+    sheet:   { name:'Tableur partagé — Google Sheets', ok:null, msg:'Aucun tableur relié (onglet « Tableur »).', at:null }
   };
   function svcSet(key, ok, msg){
     SVC[key].ok = ok;
@@ -4055,7 +4236,7 @@
     btn.disabled = true;
     Object.keys(SVC).forEach((k) => { SVC[k].ok = null; SVC[k].msg = 'Test en cours…'; SVC[k].at = null; });
     renderServices();
-    await Promise.all([updateWeather(), refreshLigue1(true), updateAlerts(), updateCalendar(true), updateBus(true)]);
+    await Promise.all([updateWeather(), refreshLigue1(true), updateAlerts(), updateCalendar(true), updateBus(true), updateSheet(true), checkUpdate()]);
     btn.disabled = false;
   });
 
@@ -4764,6 +4945,7 @@
         if (c){ calendar = c; store.setJson(CAL_KEY, calendar); onCalendarChanged(); }
       }
       computeAlerts();
+      onIcalData(d);
       const age = (Date.now() - generated) / 3600e3;
       if (age > 36) svcSet('alerts', false, 'fichier daté du ' + new Date(generated).toLocaleDateString('fr-FR') + ' : la tâche GitHub semble arrêtée');
       else svcSet('alerts', true, alerts.length ? alerts.length + ' vigilance(s) en cours ou à venir' : "Pas de vigilance orange ou rouge sur l'Essonne");
@@ -4818,6 +5000,664 @@
   });
 
   /* =====================================================================
+     AFFICHES (créées dans la page, sans logiciel)
+     ===================================================================== */
+  // [nom, fond, couleur d'accent] (le reste est dans le CSS .poster.th-…)
+  const POSTER_THEMES = {
+    nuit:['Nuit', '#0c1a2b', '#e8a33d'], rose:['Rose', '#a3164f', '#ffe1ec'], ocean:['Océan', '#0b5d86', '#ffffff'],
+    foret:['Forêt', '#1d5a3a', '#c9f27a'], soleil:['Soleil', '#ffc93c', '#7a1d00'], ardoise:['Ardoise', '#26332c', '#fff6c8'], blanc:['Blanc', '#f6f4ee', '#a3164f']
+  };
+  const POSTER_LAYOUTS = { side:'Image à droite', top:'Image en haut', bg:'Image en fond' };
+
+  function posterNode(p, url){
+    p = p || {};
+    const th = POSTER_THEMES[p.theme] ? p.theme : 'nuit';
+    const lay = url ? (POSTER_LAYOUTS[p.layout] ? p.layout : 'side') : 'none';
+    const w = el('div', 'slide-html poster th-' + th + ' lay-' + lay);
+    if (url){ const im = el('div', 'poster-img'); im.style.backgroundImage = 'url("' + url + '")'; w.appendChild(im); }
+    const box = el('div', 'poster-box');
+    const inner = el('div', 'poster-inner');
+    if (p.emoji) inner.appendChild(el('div', 'poster-emoji', p.emoji));
+    if (p.title) inner.appendChild(el('div', 'poster-title', p.title));
+    if (p.text) inner.appendChild(el('div', 'poster-text', p.text));
+    if (p.foot) inner.appendChild(el('div', 'poster-foot', p.foot));
+    box.appendChild(inner);
+    w.appendChild(box);
+    return w;
+  }
+  // texte aussi grand que possible sans déborder de son cadre
+  function fitPoster(w){
+    const box = w && w.querySelector('.poster-box'), inner = box && box.firstChild;
+    if (!inner || !box.clientHeight) return;
+    let lo = 0.2, hi = 2.2;
+    for (let i = 0; i < 10; i++){
+      const mid = (lo + hi) / 2;
+      inner.style.fontSize = mid + 'em';
+      if (inner.offsetHeight <= box.clientHeight && inner.scrollWidth <= box.clientWidth + 1) lo = mid; else hi = mid;
+    }
+    inner.style.fontSize = lo + 'em';
+  }
+  function fitPosters(root){
+    requestAnimationFrame(() => (root || document).querySelectorAll('.poster').forEach(fitPoster));
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitPosters());
+
+  function renderPosterSlide(layer, item){
+    layer.innerHTML = '';
+    layer.appendChild(posterNode(item.poster, item.url));
+    fitPosters(layer);
+  }
+
+  /* ---------- Éditeur d'affiche ---------- */
+  const posterModal = $('posterModal');
+  const PE = { item:null, blob:null, url:null, removed:false, theme:'nuit' };
+  const posterAutoName = (p) => (p && (p.title || (p.text || '').split('\n')[0]) || 'Affiche').slice(0, 60);
+
+  function posterData(){
+    return {
+      title: $('pTitle').value.trim(),
+      text: $('pText').value.replace(/\s+$/, ''),
+      foot: $('pFoot').value.trim(),
+      emoji: $('pEmoji').value.trim(),
+      theme: PE.theme,
+      layout: $('pLayout').value
+    };
+  }
+  function renderPosterThemes(){
+    const box = $('pThemes');
+    box.innerHTML = '';
+    Object.keys(POSTER_THEMES).forEach((k) => {
+      const t = POSTER_THEMES[k];
+      const b = el('button', 'swatch' + (k === PE.theme ? ' on' : ''));
+      b.type = 'button';
+      b.title = t[0];
+      b.style.background = 'linear-gradient(135deg,' + t[1] + ' 55%,' + t[2] + ' 55%)';
+      b.setAttribute('aria-label', 'Couleurs ' + t[0]);
+      b.addEventListener('click', () => { PE.theme = k; renderPosterThemes(); posterPreview(); });
+      box.appendChild(b);
+    });
+  }
+  function posterPreview(){
+    const box = $('pPreview');
+    box.innerHTML = '';
+    box.style.setProperty('--u', (box.clientWidth / 100) + 'px');
+    const n = posterNode(posterData(), PE.url);
+    box.appendChild(n);
+    fitPoster(n);
+    $('pLayoutRow').hidden = !PE.url;
+    $('pImgDel').hidden = !PE.url;
+  }
+  function openPoster(item){
+    PE.item = item || null;
+    PE.blob = null;
+    PE.removed = false;
+    const p = (item && item.poster) || {};
+    $('pTitle').value = p.title || '';
+    $('pText').value = p.text || '';
+    $('pFoot').value = p.foot || '';
+    $('pEmoji').value = p.emoji || '';
+    $('pLayout').value = POSTER_LAYOUTS[p.layout] ? p.layout : 'side';
+    PE.theme = POSTER_THEMES[p.theme] ? p.theme : 'nuit';
+    PE.url = item ? item.url : null;
+    $('posterTitleH').textContent = item ? "Modifier l'affiche" : 'Créer une affiche';
+    $('posterSave').textContent = item ? 'Enregistrer' : 'Ajouter au diaporama';
+    renderPosterThemes();
+    posterModal.classList.add('show');
+    requestAnimationFrame(posterPreview);
+    setTimeout(() => $('pTitle').focus(), 30);
+  }
+  function closePoster(){
+    // image choisie mais pas enregistrée
+    if (PE.blob && PE.url && (!PE.item || PE.url !== PE.item.url)) URL.revokeObjectURL(PE.url);
+    PE.item = null; PE.blob = null; PE.url = null;
+    posterModal.classList.remove('show');
+  }
+  // réduit les grandes photos (un appareil photo fait souvent 4 à 8 Mo)
+  async function shrinkImage(file){
+    const src = URL.createObjectURL(file);
+    try{
+      const img = new Image();
+      img.src = src;
+      await (img.decode ? img.decode() : new Promise((r, j) => { img.onload = r; img.onerror = j; }));
+      const k = Math.min(1, 1920 / (img.naturalWidth || 1), 1920 / (img.naturalHeight || 1));
+      if (k === 1 && file.size < 1.5e6 && /jpe?g|png|webp/i.test(file.type)) return file;
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k));
+      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const keepAlpha = /png|gif|svg|webp/i.test(file.type);
+      return await new Promise((res) => c.toBlob((b) => res(b || file), keepAlpha ? 'image/png' : 'image/jpeg', 0.86));
+    } finally { URL.revokeObjectURL(src); }
+  }
+  async function savePoster(){
+    const p = posterData();
+    if (!p.title && !p.text && !PE.url){ toast('Écrivez au moins un titre ou un texte.', { type:'error' }); $('pTitle').focus(); return; }
+    let item = PE.item;
+    const created = !item;
+    const wasEmpty = playlist.length === 0;
+    if (created){
+      item = { id:'poster-' + Date.now(), type:'poster', name:posterAutoName(p), duration:12, order:playlist.length, enabled:true, from:'', to:'', slots:[], url:null, poster:p };
+      playlist.push(item);
+    } else {
+      if (item.name === posterAutoName(item.poster)) item.name = posterAutoName(p);
+      item.poster = p;
+    }
+    const blob = PE.blob, removed = PE.removed && !blob;
+    if (blob){ if (item.url && item.url !== PE.url) URL.revokeObjectURL(item.url); item.url = PE.url; }
+    else if (removed && item.url){ URL.revokeObjectURL(item.url); item.url = null; }
+    PE.blob = null;
+    closePoster();
+    try{
+      await dbAdd(item, blob);
+      if (removed) await dbTx(['blobs'], 'readwrite', (t) => { t.objectStore('blobs').delete(item.id); });
+    }catch(err){ storageError(err); }
+    renderPlaylist();
+    if (item.id === player.currentId && !player.idle) showSlide(currentIndex(), player.playing);
+    else if (wasEmpty && S.autoPlay) play();
+    else if (wasEmpty) showSlide(0, false);
+    else recheckIdle();
+    toast(created ? 'Affiche ajoutée au diaporama. ✎ sur sa vignette pour la durée, les dates ou les créneaux.' : 'Affiche enregistrée.', { timeout:6000 });
+  }
+  ['pTitle', 'pText', 'pFoot', 'pEmoji', 'pLayout'].forEach((id) => $(id).addEventListener('input', posterPreview));
+  $('pLayout').addEventListener('change', posterPreview);
+  $('pImgBtn').addEventListener('click', () => $('pImgInput').click());
+  $('pImgInput').addEventListener('change', async () => {
+    const f = $('pImgInput').files[0];
+    $('pImgInput').value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type) && kindOf(f) !== 'image'){ toast("Ce fichier n'est pas une image.", { type:'error' }); return; }
+    try{
+      const b = await shrinkImage(f);
+      if (PE.blob && PE.url && (!PE.item || PE.url !== PE.item.url)) URL.revokeObjectURL(PE.url);
+      PE.blob = b;
+      PE.url = URL.createObjectURL(b);
+      PE.removed = false;
+      posterPreview();
+    }catch(e){ toast('Image illisible.', { type:'error' }); }
+  });
+  $('pImgDel').addEventListener('click', () => {
+    if (PE.blob && PE.url && (!PE.item || PE.url !== PE.item.url)) URL.revokeObjectURL(PE.url);
+    PE.blob = null; PE.url = null; PE.removed = true;
+    posterPreview();
+  });
+  $('posterBtn').addEventListener('click', () => openPoster(null));
+  $('posterSave').addEventListener('click', savePoster);
+  $('posterCancel').addEventListener('click', closePoster);
+  $('posterClose').addEventListener('click', closePoster);
+  posterModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.stopPropagation(); closePoster(); } });
+  $('itemPoster').addEventListener('click', () => { const it = editing; closeItemModal(); if (it) openPoster(it); });
+  window.addEventListener('resize', () => { if (posterModal.classList.contains('show')) posterPreview(); });
+
+  /* =====================================================================
+     TABLEUR PARTAGÉ (Google Sheets) : flash info, menus, anniversaires, agenda
+     Lu directement par la page, sans clé : le tableur doit être partagé
+     « Tous les utilisateurs disposant du lien » (lecteur).
+     ===================================================================== */
+  const SHEET_KEY = 'rosaTvSheet';
+  // onglets : noms possibles, colonnes reconnues (en-têtes sans accents ni majuscules), colonnes obligatoires
+  const SHEET_TABS = {
+    flash:     { names:['Flash info', 'Flash', 'Messages'], label:'Flash info',
+                 cols:{ text:['message', 'texte', 'info', 'flash info', 'flash'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['text'] },
+    menus:     { names:['Menus', 'Menu', 'Cantine'], label:'Menus',
+                 cols:{ date:['date', 'jour'], entree:['entree', 'entrees'], plat:['plat', 'plat principal', 'plats'], accomp:['accompagnement', 'garniture', 'legumes'], laitage:['fromage', 'laitage', 'produit laitier'], dessert:['dessert', 'desserts'] }, need:['date', 'plat'] },
+    birthdays: { names:['Anniversaires', 'Anniversaire'], label:'Anniversaires',
+                 cols:{ first:['prenom'], name:['nom', 'eleve', 'nom et prenom', 'prenom et nom', 'prenom nom'], cls:['classe'], date:['date de naissance', 'naissance', 'ne le', 'nee le', 'ne e le', 'anniversaire', 'date'] }, need:['date'] },
+    agenda:    { names:['Agenda', 'Evenements', 'Événements'], label:'Agenda',
+                 cols:{ date:['date', 'jour'], time:['heure', 'horaire', 'debut', 'heure de debut'], end:['fin', 'heure de fin'], title:['evenement', 'evenements', 'titre', 'quoi', 'objet', 'intitule'], place:['lieu', 'salle', 'ou'] }, need:['date', 'title'] }
+  };
+  const SHEET = { busy:null, next:0 };
+  // « var » et fonctions déclarées : utilisables par le menu et le bandeau dès le chargement de la page
+  var sheet = store.json(SHEET_KEY, null);   // { id, at, tabs:{ flash:{ ok, msg, rows }, … } }
+
+  function sheetId(url){ const m = /\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/.exec(url || ''); return m ? m[1] : ''; }
+  function sheetRows(k){ return (sheet && sheet.id && sheet.id === sheetId(S.sheet.url) && sheet.tabs && sheet.tabs[k] && sheet.tabs[k].rows) || []; }
+
+  function parseCsv(text){
+    const rows = [];
+    let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++){
+      const c = text[i];
+      if (q){
+        if (c === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ','){ row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (f || row.length){ row.push(f); rows.push(row); }
+    return rows.map((r) => r.map((s) => s.trim())).filter((r) => r.some(Boolean));
+  }
+  const headKey = (h) => fold(h).replace(/[^a-z0-9]+/g, ' ').trim();
+  // repère les colonnes d'après la première ligne ; null si les colonnes obligatoires manquent
+  function mapColumns(head, def){
+    const keys = head.map(headKey), map = {};
+    [(h, a) => h === a, (h, a) => h.indexOf(a + ' ') === 0].forEach((test) => {
+      Object.keys(def.cols).forEach((k) => {
+        if (k in map) return;
+        const i = keys.findIndex((h, j) => !Object.keys(map).some((x) => map[x] === j) && def.cols[k].some((a) => test(h, a)));
+        if (i !== -1) map[k] = i;
+      });
+    });
+    const has = (k) => k in map;
+    if (!def.need.every(has)) return null;
+    if (def === SHEET_TABS.birthdays && !has('name') && !has('first')) return null;
+    return map;
+  }
+
+  const MONTH_IDX = { janvier:1, janv:1, fevrier:2, fevr:2, fev:2, mars:3, avril:4, avr:4, mai:5, juin:6, juillet:7, juil:7, aout:8, septembre:9, sept:9, sep:9, octobre:10, oct:10, novembre:11, nov:11, decembre:12, dec:12 };
+  // « 24/06/2027 », « 24/06 », « 2027-06-24 », « jeudi 24 juin » → { y (ou null), m, d }
+  function parseDay(s){
+    s = fold(s).trim();
+    const ok = (y, m, d) => (validDay(d, m) ? { y, m, d } : null);
+    const year = (y) => (y < 100 ? 2000 + y : y);
+    let r = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+    if (r) return ok(+r[1], +r[2], +r[3]);
+    r = /(?:^|\s)(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?(?:\s|$)/.exec(s);
+    if (r) return ok(r[3] ? year(+r[3]) : null, +r[2], +r[1]);
+    r = /(\d{1,2})(?:er)?\s+([a-z]+)\.?(?:\s+(\d{4}))?/.exec(s);
+    if (r && MONTH_IDX[r[2]]) return ok(r[3] ? +r[3] : null, MONTH_IDX[r[2]], +r[1]);
+    return null;
+  }
+  // date sans année : la plus proche (de 2 mois avant à 10 mois après aujourd'hui)
+  function dayToIso(x){
+    if (!x) return '';
+    if (x.y) return x.y + '-' + pad2(x.m) + '-' + pad2(x.d);
+    const now = new Date(), y = now.getFullYear();
+    const iso = y + '-' + pad2(x.m) + '-' + pad2(x.d);
+    return iso < isoAdd(isoDate(now), -60) ? (y + 1) + '-' + pad2(x.m) + '-' + pad2(x.d) : iso;
+  }
+  function parseHM(s){
+    const r = /(\d{1,2})\s*(?:h|:)\s*(\d{2})?/i.exec(String(s || ''));
+    if (!r || +r[1] > 23) return '';
+    return pad2(+r[1]) + ':' + (r[2] || '00');
+  }
+
+  function sheetRowsFrom(key, rows){
+    const def = SHEET_TABS[key];
+    const map = rows.length ? mapColumns(rows[0], def) : null;
+    if (!map) return null;
+    const get = (r, k) => (k in map ? (r[map[k]] || '').trim() : '');
+    const out = [];
+    rows.slice(1).forEach((r) => {
+      if (key === 'flash'){
+        const text = get(r, 'text');
+        if (text) out.push({ text, from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
+      } else if (key === 'menus'){
+        const date = dayToIso(parseDay(get(r, 'date')));
+        const plat = [get(r, 'plat'), get(r, 'accomp')].filter(Boolean).join(', ');
+        const dessert = [get(r, 'laitage'), get(r, 'dessert')].filter(Boolean).join(' · ');
+        if (date && (get(r, 'entree') || plat || dessert)) out.push({ date, entree:get(r, 'entree'), plat, dessert });
+      } else if (key === 'birthdays'){
+        const x = parseDay(get(r, 'date'));
+        const name = [get(r, 'first'), get(r, 'name')].filter(Boolean).join(' ');
+        if (x && name) out.push({ id:'sh-' + fold(name).replace(/\W+/g, '') + x.d + '-' + x.m, name, cls:get(r, 'cls'), d:x.d, m:x.m });
+      } else {
+        const date = dayToIso(parseDay(get(r, 'date')));
+        const title = get(r, 'title');
+        if (date && title) out.push({ date, time:parseHM(get(r, 'time')), end:parseHM(get(r, 'end')), title, place:get(r, 'place') });
+      }
+    });
+    return out;
+  }
+
+  async function fetchText(url, timeoutMs){
+    const once = async () => {
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 15000) : null;
+      try{
+        const res = await fetch(url, ctrl ? { cache:'no-store', signal:ctrl.signal } : { cache:'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.text();
+      } finally { if (t) clearTimeout(t); }
+    };
+    try{ return await once(); }
+    catch(err){
+      if (!(err instanceof TypeError) || !navigator.onLine) throw err;
+      await new Promise((r) => setTimeout(r, 1500));
+      return once();
+    }
+  }
+  // un onglet : on essaie ses noms possibles (Google renvoie le 1er onglet si le nom n'existe pas)
+  async function loadSheetTab(id, key){
+    for (const name of SHEET_TABS[key].names){
+      const txt = await fetchText('https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(name), 20000);
+      if (/^\s*</.test(txt)) throw new Error('non partagé');
+      const rows = sheetRowsFrom(key, parseCsv(txt));
+      if (rows) return rows;
+    }
+    return null;
+  }
+  function sheetErr(err){
+    const m = (err && err.message) || '';
+    if (/non partagé|HTTP 40[134]/.test(m) || (err instanceof TypeError && navigator.onLine)) return 'tableur inaccessible : est-il partagé « Tous les utilisateurs disposant du lien » ?';
+    return errMsg(err);
+  }
+
+  async function updateSheet(force){
+    const id = sheetId(S.sheet.url);
+    if (!id) return;
+    if (SHEET.busy) return SHEET.busy;
+    if (!force && (sleeping || Date.now() < SHEET.next)) return;
+    SHEET.next = Date.now() + 10 * 60e3;
+    SHEET.busy = (async () => {
+      const prev = sheet && sheet.id === id ? sheet : null;
+      const tabs = {};
+      await Promise.all(Object.keys(SHEET_TABS).map(async (k) => {
+        try{
+          const rows = await loadSheetTab(id, k);
+          tabs[k] = rows ? { ok:true, rows } : { ok:null, rows:[], msg:'onglet « ' + SHEET_TABS[k].names[0] + ' » absent ou colonnes non reconnues' };
+        }catch(err){
+          tabs[k] = { ok:false, rows: (prev && prev.tabs[k] && prev.tabs[k].rows) || [], msg: sheetErr(err) };
+        }
+      }));
+      sheet = { id, at: Date.now(), tabs };
+      store.setJson(SHEET_KEY, sheet);
+      SHEET.busy = null;
+      onSheetChanged();
+    })();
+    return SHEET.busy;
+  }
+  function sheetSvc(){
+    if (!sheetId(S.sheet.url)){ svcSet('sheet', null, S.sheet.url ? 'Lien non reconnu : copiez le lien de partage du tableur.' : 'Aucun tableur relié (onglet « Tableur »).'); return; }
+    if (!sheet || sheet.id !== sheetId(S.sheet.url)){ svcSet('sheet', null, 'Chargement…'); return; }
+    const ks = Object.keys(SHEET_TABS);
+    const err = ks.map((k) => sheet.tabs[k]).find((t) => t && t.ok === false);
+    if (err){ svcSet('sheet', false, err.msg); return; }
+    const found = ks.filter((k) => sheet.tabs[k] && sheet.tabs[k].ok);
+    svcSet('sheet', found.length > 0, found.length ? found.map((k) => SHEET_TABS[k].label + ' : ' + sheet.tabs[k].rows.length).join(' · ') : 'aucun onglet reconnu (voir l\'onglet « Tableur »)');
+  }
+  function renderSheetStatus(){
+    const box = $('sheetStatus');
+    box.innerHTML = '';
+    const id = sheetId(S.sheet.url);
+    if (!S.sheet.url){ box.appendChild(el('p', 'hint', 'Aucun tableur relié.')); return; }
+    if (!id){ box.appendChild(el('p', 'hint warn', "Ce lien n'est pas celui d'un Google Sheets : dans le tableur, cliquez sur « Partager » puis « Copier le lien ».")); return; }
+    if (!sheet || sheet.id !== id){ box.appendChild(el('p', 'hint', SHEET.busy ? 'Lecture du tableur…' : 'Pas encore lu.')); return; }
+    Object.keys(SHEET_TABS).forEach((k) => {
+      const t = sheet.tabs[k] || { ok:null, rows:[] };
+      const row = el('div', 'sheet-row');
+      row.appendChild(el('span', 'svc-dot' + (t.ok === true ? ' ok' : t.ok === false ? ' ko' : '')));
+      row.appendChild(el('b', null, SHEET_TABS[k].label));
+      const n = t.rows.length;
+      row.appendChild(el('span', null, t.ok === true ? n + (k === 'flash' ? ' message(s)' : k === 'menus' ? ' jour(s) de menu' : k === 'birthdays' ? ' élève(s)' : ' événement(s)') : t.msg || '—'));
+      box.appendChild(row);
+    });
+    box.appendChild(el('p', 'hint', 'Lu à ' + new Date(sheet.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ', puis toutes les 10 minutes.'));
+  }
+  function renderSheetNotes(){
+    const n = (k) => sheetRows(k).length;
+    const set = (id, txt) => { const e = $(id); if (e){ e.textContent = txt; e.hidden = !txt; } };
+    const fl = sheetFlash().length;
+    set('sheetNoteFlash', fl ? '+ ' + fl + ' message(s) en cours depuis le tableur partagé.' : '');
+    set('sheetNoteMenus', n('menus') ? '+ ' + n('menus') + ' jour(s) de menu depuis le tableur partagé (ils passent avant ceux saisis ici).' : '');
+    set('sheetNoteBd', n('birthdays') ? '+ ' + n('birthdays') + ' anniversaire(s) depuis le tableur partagé.' : '');
+  }
+  function onSheetChanged(){
+    sheetSvc();
+    renderSheetStatus();
+    renderSheetNotes();
+    rot.canteen.sig = ''; rot.canteen.next = 0;
+    rot.birthday.sig = ''; rot.birthday.next = 0;
+    buildTicker();
+    refreshAgenda(true);
+    renderPlaylist();
+    recheckIdle();
+    refreshVisibleSlide('birthday');
+    const cur = playlist[currentIndex()];
+    if (cur && cur.type === 'canteen' && !player.idle) showSlide(currentIndex(), player.playing);
+  }
+  function sheetFlash(){
+    const today = isoDate(new Date());
+    return sheetRows('flash').filter((r) => (!r.from || r.from <= today) && (!r.to || r.to >= today)).map((r) => r.text);
+  }
+  function sheetMenu(iso){ return sheetRows('menus').find((r) => r.date === iso) || null; }
+
+  $('sheetUrl').addEventListener('change', () => {
+    S.sheet.url = $('sheetUrl').value.trim();
+    saveSettings();
+    SHEET.next = 0;
+    renderSheetStatus();
+    sheetSvc();
+    if (sheetId(S.sheet.url)) updateSheet(true).then(() => { renderSheetStatus(); });
+    else onSheetChanged();
+  });
+  $('sheetLoad').addEventListener('click', () => { $('sheetUrl').dispatchEvent(new Event('change')); });
+
+  /* =====================================================================
+     AGENDA DU COLLÈGE
+     Sources : onglet « Agenda » du tableur partagé, et calendrier iCal
+     (Google Agenda, ENT…) recopié par la tâche GitHub si le secret
+     AGENDA_ICAL est renseigné dans le dépôt.
+     ===================================================================== */
+  const ICAL_KEY = 'rosaTvAgendaIcal';
+  var icalAgenda = store.json(ICAL_KEY, null);   // { at, events:[{ date, time, end, title, place }] }
+  var agendaSig = '';
+
+  function agendaEvents(){
+    const all = sheetRows('agenda').concat(icalAgenda && Array.isArray(icalAgenda.events) ? icalAgenda.events : []);
+    const seen = {}, out = [];
+    all.forEach((e) => {
+      if (!e || !e.date || !e.title) return;
+      const k = e.date + '|' + (e.time || '') + '|' + fold(e.title);
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push(e);
+    });
+    return out.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  }
+  // événement du jour terminé : après son heure de fin, ou 1 h après son début s'il n'a pas de fin
+  function hmMin(hm){ const p = String(hm).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+  function eventOver(e, today, now){
+    if (e.date !== today) return e.date < today;
+    const n = hmMin(now);
+    if (e.end) return hmMin(e.end) <= n;
+    return !!e.time && hmMin(e.time) + 60 <= n;
+  }
+  function agendaUpcoming(days){
+    const today = isoDate(new Date()), until = isoAdd(today, days), now = nowHM();
+    return agendaEvents().filter((e) => e.date >= today && e.date < until && !eventOver(e, today, now));
+  }
+  function hLabel(hm){ return hm ? hm.replace(':00', 'h').replace(':', 'h') : ''; }
+  function agendaDayLabel(iso){
+    const today = isoDate(new Date());
+    if (iso === today) return "Aujourd'hui";
+    if (iso === isoAdd(today, 1)) return 'Demain';
+    return capFirst(isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }));
+  }
+  function agendaTicker(){
+    if (!S.agenda.ticker) return [];
+    const today = isoDate(new Date()), now = nowHM();
+    const fmt = (e) => (e.time ? hLabel(e.time) + ' ' : '') + e.title + (e.place ? ' (' + e.place + ')' : '');
+    const out = agendaEvents().filter((e) => e.date === today && !eventOver(e, today, now)).map((e) => "📅 Aujourd'hui : " + fmt(e));
+    if (new Date().getHours() >= 12) agendaEvents().filter((e) => e.date === isoAdd(today, 1)).forEach((e) => out.push('📅 Demain : ' + fmt(e)));
+    return out;
+  }
+  function refreshAgenda(force){
+    const sig = agendaTicker().join('|') + '#' + agendaUpcoming(S.agenda.days).map((e) => e.date + e.time + e.title).join('|');
+    if (!force && sig === agendaSig) return;
+    const changed = sig !== agendaSig;
+    agendaSig = sig;
+    if (changed){ buildTicker(); renderPlaylist(); recheckIdle(); refreshVisibleSlide('agenda'); }
+    renderAgendaPreview();
+  }
+
+  function renderAgendaSlide(container){
+    container.innerHTML = '';
+    const wrap = el('div', 'slide-html ag-slide');
+    container.appendChild(wrap);
+    const head = el('div', 'l1-head');
+    head.appendChild(el('div', 'l1-title', '📅 Agenda du collège'));
+    head.appendChild(el('div', 'l1-updated', S.agenda.days === 7 ? 'Les 7 prochains jours' : 'Les ' + S.agenda.days + ' prochains jours'));
+    wrap.appendChild(head);
+    const list = agendaUpcoming(S.agenda.days);
+    if (!list.length){ wrap.appendChild(el('div', 'l1-empty', 'Aucun événement prévu.')); return; }
+    const MAX = 10;
+    const grid = el('div', 'ag-list');
+    let shown = 0, day = '', block = null;
+    list.slice(0, MAX).forEach((e) => {
+      if (e.date !== day){
+        day = e.date;
+        block = el('div', 'ag-day' + (day === isoDate(new Date()) ? ' today' : ''));
+        block.appendChild(el('div', 'ag-day-name', agendaDayLabel(day)));
+        grid.appendChild(block);
+      }
+      const r = el('div', 'ag-ev');
+      r.appendChild(el('span', 'ag-time', e.time ? hLabel(e.time) + (e.end ? ' – ' + hLabel(e.end) : '') : 'Journée'));
+      const t = el('span', 'ag-title', e.title);
+      if (e.place) t.appendChild(el('small', null, e.place));
+      r.appendChild(t);
+      block.appendChild(r);
+      shown++;
+    });
+    wrap.appendChild(grid);
+    if (list.length > shown) wrap.appendChild(el('div', 'ag-more', '+ ' + (list.length - shown) + ' autre(s) événement(s)'));
+  }
+  function renderAgendaPreview(){
+    const box = $('agPreview');
+    if (!box) return;
+    box.innerHTML = '';
+    const list = agendaUpcoming(S.agenda.days);
+    const src = [];
+    if (sheetRows('agenda').length) src.push('tableur : ' + sheetRows('agenda').length);
+    if (icalAgenda && icalAgenda.events && icalAgenda.events.length) src.push('calendrier iCal : ' + icalAgenda.events.length);
+    box.appendChild(el('p', 'hint', src.length ? 'Événements connus — ' + src.join(' · ') + '.' : 'Aucun événement pour le moment : remplissez l\'onglet « Agenda » du tableur.'));
+    list.slice(0, 8).forEach((e) => {
+      const r = el('div', 'bd-item');
+      r.appendChild(el('span', 'nm', agendaDayLabel(e.date) + (e.time ? ' · ' + hLabel(e.time) : '')));
+      r.appendChild(el('span', 'cl', e.title + (e.place ? ' (' + e.place + ')' : '')));
+      box.appendChild(r);
+    });
+    if (list.length > 8) box.appendChild(el('p', 'hint', '+ ' + (list.length - 8) + ' autre(s)'));
+  }
+  // agenda iCal publié dans data/vitrine.json par la tâche GitHub
+  function onIcalData(d){
+    const a = d && d.agenda;
+    if (a && Array.isArray(a.evenements)){
+      icalAgenda = { at: Date.now(), events: a.evenements.map((e) => ({ date:e.date, time:e.heure || '', end:e.fin || '', title:e.titre || '', place:e.lieu || '' })).filter((e) => e.date && e.title) };
+      store.setJson(ICAL_KEY, icalAgenda);
+    } else if (icalAgenda){
+      icalAgenda = null;
+      try{ localStorage.removeItem(ICAL_KEY); }catch(e){ /* rien */ }
+    }
+    refreshAgenda(false);
+  }
+
+  /* =====================================================================
+     MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
+     ===================================================================== */
+  const VERSION = '20261215-1241-0f0910';
+  const RESUME_KEY = 'rosaTvResume';
+  const BOOT = Date.now();
+  const RELOAD = { why:'', hard:false };
+  const UPD = { next: Date.now() + 90e3, remote:'', src:'', tried:'' };
+  const WD = { token:-1, at:Date.now(), stuck:[], errors:[] };
+  let lastInput = 0;   // dernière action d'une personne (clavier, clic)
+  ['pointerdown', 'keydown', 'wheel', 'input'].forEach((ev) => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
+  window.addEventListener('error', () => { WD.errors.push(Date.now()); });
+  window.addEventListener('unhandledrejection', () => { WD.errors.push(Date.now()); });
+  try{ UPD.tried = sessionStorage.getItem('rosaTvTriedVersion') || ''; }catch(e){ /* rien */ }
+
+  // « hard » : la page est bloquée, on relance même en plein écran ; sinon on attend un moment sans gêne
+  function wantReload(why, hard){
+    if (!RELOAD.why) RELOAD.why = why;
+    if (hard) RELOAD.hard = true;
+    tryReload(false);
+  }
+  function reloadAllowed(atTransition){
+    if (!RELOAD.why) return false;
+    const someone = Date.now() - lastInput < (RELOAD.hard ? 2 : 10) * 60e3;
+    if (someone || drawer.classList.contains('open') || document.querySelector('.modal-backdrop.show')) return false;
+    if (RELOAD.hard) return true;
+    // le plein écran demandé par le bouton ne survit pas à un rechargement
+    if (document.fullscreenElement) return false;
+    return sleeping || !player.playing || player.idle || !!atTransition;
+  }
+  function tryReload(atTransition){
+    if (!reloadAllowed(atTransition)) return false;
+    const next = player.playing && !player.idle ? nextEligibleFrom(currentIndex(), 1) : -1;
+    try{
+      sessionStorage.setItem(RESUME_KEY, JSON.stringify({ at:Date.now(), tv:isTv(), playing:player.playing || sleepResume, id: next >= 0 ? playlist[next].id : null, why:RELOAD.why }));
+    }catch(e){ /* rien */ }
+    location.reload();
+    return true;
+  }
+  const versionIn = (t) => ((/<meta name="vitrine-version" content="([^"]+)"/.exec(t || '') || [])[1] || '');
+  async function checkUpdate(){
+    if (!/^\d{8}/.test(VERSION)) return;
+    let v = '', src = '';
+    if (/^https?:$/.test(location.protocol)){
+      try{ v = versionIn(await fetchText(location.href.split('#')[0].split('?')[0] + '?v=' + Date.now(), 30000)); src = 'page'; }catch(e){ /* on regardera GitHub */ }
+    }
+    if (!v){
+      try{ v = versionIn(await fetchText(CONFIG.pageUrl + '?v=' + Date.now(), 30000)); src = 'github'; }catch(e){ return; }
+    }
+    UPD.remote = v; UPD.src = src;
+    renderUpdateInfo();
+    if (!v || v <= VERSION) return;
+    if (src === 'page' && v !== UPD.tried){
+      try{ sessionStorage.setItem('rosaTvTriedVersion', v); }catch(e){ /* rien */ }
+      UPD.tried = v;
+      wantReload('nouvelle version ' + v);
+    }
+  }
+  function renderUpdateInfo(){
+    const box = $('updateInfo');
+    if (!box) return;
+    box.innerHTML = '';
+    const nice = (v) => (/^\d{8}-\d{4}/.test(v) ? v.slice(6, 8) + '/' + v.slice(4, 6) + '/' + v.slice(0, 4) + ' ' + v.slice(9, 11) + 'h' + v.slice(11, 13) : v);
+    box.appendChild(el('p', 'hint', 'Version de cette page : ' + nice(VERSION) + '.'));
+    if (UPD.remote && UPD.remote > VERSION){
+      if (UPD.src === 'page') box.appendChild(el('p', 'hint ok', 'Nouvelle version (' + nice(UPD.remote) + ') : elle s\'installera toute seule au prochain moment calme' + (document.fullscreenElement ? ' (après la sortie du plein écran, ou au prochain lancement de la page).' : '.')));
+      else {
+        const p = el('p', 'hint warn', 'Nouvelle version disponible (' + nice(UPD.remote) + "). Cette page est un fichier sur l'ordinateur : elle ne peut pas se remplacer seule. ");
+        const a = el('a', null, 'Télécharger la nouvelle version');
+        a.href = CONFIG.pageDownload; a.target = '_blank'; a.rel = 'noopener';
+        p.appendChild(a);
+        box.appendChild(p);
+      }
+    } else if (UPD.remote) box.appendChild(el('p', 'hint', UPD.src === 'page' ? 'À jour : les nouvelles versions publiées s\'installent toutes seules.' : 'À jour.'));
+  }
+
+  // appelée chaque seconde par l'horloge
+  function watchdog(){
+    const now = Date.now();
+    // diapo qui ne passe plus (minuteur perdu, vidéo figée…) : on force la suivante
+    if (player.token !== WD.token || !player.playing || player.idle || sleeping || canteenOverlay.classList.contains('show')){ WD.token = player.token; WD.at = now; }
+    else {
+      const item = playlist[currentIndex()];
+      const v = player.video;
+      const limit = !item ? 120e3 : item.type === 'video' ? (v && isFinite(v.duration) && v.duration > 0 ? v.duration * 1500 + 60e3 : 15 * 60e3) : durationOf(item) * 2000 + 30e3;
+      if (now - WD.at > limit){
+        WD.at = now;
+        WD.stuck.push(now);
+        console.warn('Diapo bloquée, passage forcé à la suivante');
+        try{ advance(1); }catch(e){ WD.errors.push(now); }
+      }
+    }
+    WD.stuck = WD.stuck.filter((t) => now - t < 30 * 60e3);
+    WD.errors = WD.errors.filter((t) => now - t < 10 * 60e3);
+    if (WD.stuck.length >= 3) wantReload('diaporama bloqué', true);
+    else if (WD.errors.length >= 30) wantReload('erreurs à répétition', false);
+    // mémoire presque pleine (Chrome) : relance au prochain moment calme
+    const mem = performance && performance.memory;
+    if (mem && mem.jsHeapSizeLimit && mem.usedJSHeapSize / mem.jsHeapSizeLimit > 0.85) wantReload('mémoire presque pleine');
+    // relance quotidienne (la nuit, ou pendant la veille)
+    const up = now - BOOT, h = new Date().getHours();
+    if (S.autoReload && ((up > 20 * 3600e3 && (sleeping || h < 6)) || up > 48 * 3600e3)) wantReload('relance quotidienne');
+    if (now >= UPD.next){ UPD.next = now + (sleeping ? 60 : 30) * 60e3; checkUpdate(); }
+  }
+
+  /* ---------- Reprise après un rechargement automatique ---------- */
+  let resumeInfo = null;
+  try{
+    resumeInfo = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null');
+    sessionStorage.removeItem(RESUME_KEY);
+  }catch(e){ resumeInfo = null; }
+  if (resumeInfo && !(Date.now() - resumeInfo.at < 5 * 60e3)) resumeInfo = null;
+
+
+  /* =====================================================================
      SAUVEGARDE / RESTAURATION DES RÉGLAGES
      ===================================================================== */
   $('exportBtn').addEventListener('click', () => {
@@ -4860,6 +5700,7 @@
     const tag = t && t.tagName;
     if (sleeping){ e.preventDefault(); wakeFromSleep(); return; }
     if (itemModal.classList.contains('show')){ if (e.key === 'Escape') closeItemModal(); return; }
+    if (posterModal.classList.contains('show')) return;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)){
       if (e.key === 'Escape') t.blur();
       return;
@@ -4903,13 +5744,14 @@
         if (m.deleted){ trash.push(m.id); return; }
         const needsFile = m.type === 'image' || m.type === 'video';
         if (needsFile && !byId[m.id]){ trash.push(m.id); return; }
-        if (!needsFile && !SPECIALS[m.type]){ trash.push(m.id); return; }
+        if (!needsFile && !SPECIALS[m.type] && m.type !== 'poster'){ trash.push(m.id); return; }
         playlist.push({
           id:m.id, type:m.type, name:m.name || 'Sans nom',
           duration: m.type === 'video' ? null : num(m.duration, S.defaultDuration, 1, 600),
           order:playlist.length, enabled:m.enabled !== false, from:m.from || '', to:m.to || '',
           slots: Array.isArray(m.slots) ? m.slots : [],
-          url: needsFile ? URL.createObjectURL(byId[m.id]) : null
+          url: byId[m.id] && (needsFile || m.type === 'poster') ? URL.createObjectURL(byId[m.id]) : null,
+          poster: m.type === 'poster' ? (m.poster || {}) : undefined
         });
       });
       if (trash.length) dbPurge(trash).catch(() => {});
@@ -4935,14 +5777,28 @@
     renderBusStops();
     if (plan) busSvc();
     checkSlots();
+    $('sheetUrl').value = S.sheet.url;
+    $('sheetModel').href = CONFIG.sheetModel;
+    sheetSvc();
+    renderSheetNotes();
+    refreshAgenda(true);
+    renderUpdateInfo();
+    if (resumeInfo && resumeInfo.tv) body.classList.add('tv');
 
     if (!playlist.length){ showNothing(); }
     else if (sleeping) sleepResume = true;   // la lecture démarrera au réveil
-    else if (S.autoPlay || body.classList.contains('tv')){ player.playing = true; advance(1); requestWakeLock(); }
+    else if (S.autoPlay || body.classList.contains('tv') || (resumeInfo && resumeInfo.playing)){
+      player.playing = true;
+      // après une relance automatique : on reprend à la diapo qui devait suivre
+      const k = resumeInfo && resumeInfo.id ? playlist.findIndex((p) => p.id === resumeInfo.id) : -1;
+      if (k !== -1 && itemStatus(playlist[k]).ok) showSlide(k, true); else advance(1);
+      requestWakeLock();
+    }
     else { showSlide(firstEligible(), false); }
     updateNowPlaying();
     updateSleep();
-    if (!sleeping){ updateBus(false); refreshLigue1(false); }
+    if (!sleeping){ updateBus(false); refreshLigue1(false); updateSheet(false); }
+    if (resumeInfo) console.info('Page relancée automatiquement : ' + resumeInfo.why);
   }
 
   init();
