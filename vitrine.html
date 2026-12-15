@@ -119,7 +119,7 @@
   .canteen-card{ top:3%; right:2%; max-width:19em; }
   .frame.canteen-on .canteen-card,.frame[data-slide="canteen"] .canteen-card,.frame[data-slide="birthday"] .birthday-card{ display:none; }
   /* diapos météo et Ligue 1 : elles occupent tout l'écran, on libère les coins */
-  .frame[data-slide="weather"] .canteen-card,.frame[data-slide="weather"] .culture-card,.frame[data-slide="weather"] .birthday-card,.frame[data-slide="ligue1"] .canteen-card,.frame[data-slide="ligue1"] .culture-card,.frame[data-slide="ligue1"] .birthday-card{ display:none; }
+  .frame[data-slide="bus"] .canteen-card,.frame[data-slide="bus"] .culture-card,.frame[data-slide="bus"] .birthday-card,.frame[data-slide="weather"] .canteen-card,.frame[data-slide="weather"] .culture-card,.frame[data-slide="weather"] .birthday-card,.frame[data-slide="ligue1"] .canteen-card,.frame[data-slide="ligue1"] .culture-card,.frame[data-slide="ligue1"] .birthday-card{ display:none; }
 
   .birthday-card{ bottom:3.5%; left:2%; max-width:22em; background:linear-gradient(135deg, rgba(126,32,96,.92), rgba(44,14,44,.92)); border-color:rgba(255,150,210,.35); }
   .birthday-card .bd-main{ margin-top:.15em; font-size:1.35em; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -135,6 +135,7 @@
 
   .alert-card{ top:3%; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:.6em; padding:.6em 1.2em; background:rgba(197,30,30,.95); border:.12em solid rgba(255,255,255,.55); white-space:nowrap; animation:alertPulse 1.8s ease-in-out infinite; z-index:2; }
   .alert-card.orange{ background:rgba(225,130,0,.96); }
+  .alert-card.yellow{ background:rgba(242,194,0,.97); color:#1d1700; }
   .alert-card .al-icon{ font-size:1.5em; line-height:1; }
   .alert-card .al-text{ font-size:1.2em; font-weight:800; }
   @keyframes alertPulse{ 0%,100%{ box-shadow:0 .3em 1.2em rgba(0,0,0,.5), 0 0 0 0 rgba(255,255,255,.4); } 50%{ box-shadow:0 .3em 1.2em rgba(0,0,0,.5), 0 0 0 .6em rgba(255,255,255,0); } }
@@ -293,6 +294,8 @@
   .thumb-icon.ligue1{ background:linear-gradient(135deg,#0f2c3d,#0a0c10); }
   .thumb-icon.weather{ background:linear-gradient(135deg,#2a6db3,#0b1d36); }
   .thumb-icon.birthday{ background:linear-gradient(135deg,#7e2060,#2a1030); }
+  .thumb-icon.countdown{ background:linear-gradient(135deg,#17405e,#07090f); }
+  .thumb-icon.bus{ background:linear-gradient(135deg,#12304a,#08090d); }
   .thumb-type{ position:absolute; top:5px; left:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.7); font-size:11px; }
   .thumb-flag{ position:absolute; top:62px; left:5px; right:5px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.78); color:var(--accent-2); font-size:10px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .thumb-actions{ position:absolute; top:4px; right:4px; display:flex; gap:3px; opacity:0; transition:opacity .15s; }
@@ -312,8 +315,8 @@
   .drawer-head h2{ margin:0; font-size:15px; }
   .icon-btn{ width:32px; height:32px; border-radius:8px; border:none; background:transparent; color:var(--dim); font-size:18px; cursor:pointer; }
   .icon-btn:hover{ background:var(--panel-2); color:var(--text); }
-  .tabs{ display:flex; gap:4px; padding:10px 12px 0; border-bottom:1px solid var(--border); }
-  .tab{ flex:1 1 auto; padding:8px 6px 10px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .tabs{ display:flex; gap:2px; padding:10px 10px 0; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; }
+  .tab{ flex:1 1 auto; padding:8px 4px 10px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
   .tab:hover{ color:var(--text); }
   .tab.active{ color:var(--accent); border-bottom-color:var(--accent); }
   .panes{ flex:1; overflow-y:auto; padding:14px; }
@@ -402,6 +405,43 @@
   .modal-foot{ display:flex; justify-content:space-between; gap:10px; margin-top:4px; }
 
   /* ================= NOTIFICATIONS ================= */
+  /* Veille */
+  .sleep-screen{ position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:9000; display:none; cursor:none; }
+  body.sleeping .sleep-screen{ display:block; }
+  .sleep-text{ position:absolute; color:rgba(255,255,255,.22); font-size:15px; white-space:nowrap; }
+  /* Horaires, bus */
+  .slot-list{ display:flex; flex-direction:column; gap:6px; }
+  .slot-row{ display:grid; grid-template-columns:minmax(0,1fr) 80px 80px auto auto; gap:6px; align-items:center; }
+  .slot-row .field{ width:100%; }
+  .slot-ex{ font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
+  .bus-results{ display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; }
+  /* Diapo compte à rebours */
+  .cd-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3em; padding:4em; text-align:center; background:radial-gradient(ellipse at 50% 15%, #17405e 0%, #0c1a2b 55%, #07090f 100%); }
+  .cd-main{ display:flex; flex-direction:column; align-items:center; gap:.5em; }
+  .cd-icon{ font-size:7em; line-height:1; }
+  .cd-big{ display:flex; align-items:baseline; gap:.35em; }
+  .cd-big b{ font-family:var(--font-display); font-size:13em; line-height:.9; color:var(--accent); }
+  .cd-big span{ font-size:2.8em; font-weight:700; }
+  .cd-title{ font-family:var(--font-display); font-size:3.6em; line-height:1.1; }
+  .cd-sub{ font-size:1.7em; opacity:.8; }
+  .cd-events{ display:flex; gap:1.4em; flex-wrap:wrap; justify-content:center; }
+  .cd-event{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:1em; padding:.9em 1.8em; display:flex; flex-direction:column; align-items:center; gap:.2em; }
+  .cd-event b{ font-size:2.4em; color:var(--accent); }
+  .cd-event span{ font-size:1.4em; font-weight:700; }
+  .cd-event small{ font-size:1em; opacity:.7; }
+  /* Diapo bus */
+  .bus-slide{ display:flex; flex-direction:column; gap:.9em; padding:2em 3em 1.8em; background:radial-gradient(ellipse at 80% 0%, #12304a 0%, #0b1420 55%, #08090d 100%); }
+  .bus-cols{ flex:1; min-height:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2.6em; }
+  .bus-stop{ display:flex; flex-direction:column; min-height:0; }
+  .bus-rows{ flex:1; min-height:0; display:grid; align-content:start; }
+  .bus-row{ display:grid; grid-template-columns:5em minmax(0,1fr) 7.2em 5.6em; align-items:center; gap:1em; padding:0 .6em; border-bottom:1px solid rgba(255,255,255,.08); font-size:1.45em; min-height:0; }
+  .bus-line{ font-weight:800; text-align:center; border-radius:.35em; padding:.15em .3em; font-size:.95em; }
+  .bus-dest{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bus-time{ text-align:right; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bus-time.soon{ color:#7ee08a; }
+  .bus-time.cancel{ color:#ff6b6b; font-size:.8em; }
+  .bus-time.next{ font-weight:600; opacity:.6; font-size:.85em; }
+
   .toasts{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
   .toast{ pointer-events:auto; display:flex; align-items:center; gap:12px; max-width:min(560px,90vw); padding:10px 12px 10px 16px; border-radius:10px; background:#23252e; border:1px solid var(--border); box-shadow:0 12px 30px rgba(0,0,0,.5); font-size:13px; opacity:0; transform:translateY(10px); transition:opacity .2s, transform .2s; }
   .toast.in{ opacity:1; transform:none; }
@@ -556,6 +596,7 @@
         <div class="tabs" role="tablist">
           <button class="tab active" type="button" data-tab="show">Diaporama</button>
           <button class="tab" type="button" data-tab="screen">Écran</button>
+          <button class="tab" type="button" data-tab="hours">Horaires</button>
           <button class="tab" type="button" data-tab="canteen">Cantine</button>
           <button class="tab" type="button" data-tab="flash">Flash info</button>
           <button class="tab" type="button" data-tab="birthday">Anniversaires</button>
@@ -601,6 +642,26 @@
                 <span class="sp-text">Anniversaires du jour<small>Liste à remplir dans l'onglet « Anniversaires ».</small></span>
                 <button class="btn btn-sm" type="button" data-special="birthday">Ajouter</button>
               </div>
+              <div class="special">
+                <span class="sp-icon">⏳</span>
+                <span class="sp-text">Compte à rebours<small>Jours de cours avant les vacances et vos événements (onglet « Flash info »).</small></span>
+                <button class="btn btn-sm" type="button" data-special="countdown">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🚌</span>
+                <span class="sp-text">Prochains bus<small>Horaires en temps réel (réglage ci-dessous).</small></span>
+                <button class="btn btn-sm" type="button" data-special="bus">Ajouter</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <h3>Prochains bus</h3>
+              <p class="hint">Horaires en temps réel d'Île-de-France Mobilités. Il faut une clé gratuite : créez un compte sur <b>prim.iledefrance-mobilites.fr</b>, puis dans « Mon compte », générez votre jeton d'authentification et collez-le ici.</p>
+              <div class="row"><input class="field" id="busKey" type="password" placeholder="Clé API PRIM" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="busKeyShow" title="Afficher / masquer la clé">👁</button></div>
+              <div class="row"><input class="field" id="busQuery" type="search" placeholder="Arrêt ou commune (ex. : Lisses)" style="flex:1" autocomplete="off"><button class="btn btn-sm" type="button" id="busSearch">Rechercher</button></div>
+              <div class="bus-results" id="busResults"></div>
+              <div class="bd-list" id="busStops"></div>
+              <p class="hint">Deux arrêts au maximum. Les deux sens de circulation sont affichés.</p>
             </div>
 
             <div class="section">
@@ -691,6 +752,7 @@
               <h3>Alerte météo <label class="switch"><input type="checkbox" data-bind="w.alert.on"><span></span></label></h3>
               <p class="hint">S'affiche seule en cas de vigilance Météo-France orange ou rouge sur l'Essonne, ou quand les prévisions annoncent un phénomène marqué.</p>
               <div class="row"><label>Alertes d'après les prévisions (rafales, chaleur, grand froid, neige, orages, fortes pluies)</label><label class="switch"><input type="checkbox" data-bind="w.alert.forecast"><span></span></label></div>
+              <div class="row"><label>Afficher aussi la vigilance jaune</label><label class="switch"><input type="checkbox" data-bind="w.alert.yellow"><span></span></label></div>
               <div class="row"><label>Taille</label><input type="range" min="50" max="200" step="5" data-bind="w.alert.size"><output></output></div>
               <div class="row"><label>Changement toutes les</label><input class="field num" type="number" min="2" max="60" data-bind="w.alert.speed" data-min="2" data-max="60"><span class="unit">s</span></div>
               <div class="btn-row"><button class="btn btn-sm" type="button" id="alertTestBtn">🧪 Tester l'affichage</button></div>
@@ -746,6 +808,26 @@
             </div>
           </div>
 
+          <!-- ========== HORAIRES ========== -->
+          <div class="pane" data-pane="hours">
+            <div class="section">
+              <h3>Veille automatique de la TV <label class="switch"><input type="checkbox" data-bind="sleep.on"><span></span></label></h3>
+              <p class="hint">En mode diffusion, en dehors des heures choisies, l'écran devient noir et l'ordinateur peut éteindre l'écran selon ses réglages d'énergie. Une touche, un clic ou un mouvement de souris le rallume pour 10 minutes. La régie (cette page hors diffusion) n'est jamais mise en veille.</p>
+              <div class="row"><label>Jours de diffusion</label></div>
+              <div class="checks" id="sleepDays"></div>
+              <div class="row"><label>Allumage</label><input class="field" type="time" data-bind="sleep.start"><label>Extinction</label><input class="field" type="time" data-bind="sleep.end"></div>
+              <div class="row"><label>Le mercredi, extinction à</label><input class="field" type="time" data-bind="sleep.wedEnd"><label class="switch"><input type="checkbox" data-bind="sleep.wedShort"><span></span></label></div>
+              <div class="row"><label>En veille pendant les vacances scolaires et les jours fériés</label><label class="switch"><input type="checkbox" data-bind="sleep.holidays"><span></span></label></div>
+              <p class="hint" id="sleepInfo"></p>
+            </div>
+            <div class="section">
+              <h3>Créneaux horaires <button class="btn btn-sm" type="button" id="slotAdd">＋ Ajouter</button></h3>
+              <p class="hint">Pour choisir quand passe une diapo : double-clic sur sa vignette, puis cochez ses créneaux. Une diapo sans créneau passe tout le temps, sauf pendant un créneau « exclusif », où seules les diapos de ce créneau passent (ex. : à midi, uniquement le menu et les anniversaires).</p>
+              <div class="slot-list" id="slotList"></div>
+              <p class="hint" id="slotNow"></p>
+            </div>
+          </div>
+
           <!-- ========== FLASH INFO ========== -->
           <div class="pane" data-pane="flash">
             <div class="section">
@@ -753,6 +835,13 @@
               <p class="hint">Enregistrement automatique. Touche Entrée pour ajouter un nouveau message. Laissez la liste vide pour masquer le flash info.</p>
               <div class="msg-list" id="msgList"></div>
               <div class="btn-row"><button class="btn btn-sm" type="button" id="msgAdd">＋ Ajouter un message</button></div>
+            </div>
+            <div class="section">
+              <h3>Comptes à rebours dans le bandeau <label class="switch"><input type="checkbox" data-bind="countdown.ticker"><span></span></label></h3>
+              <p class="hint">Ajoute tout seul au bandeau le nombre de jours de cours avant les prochaines vacances (calendrier officiel, zone C), puis vos événements ci-dessous (brevet, portes ouvertes…). Ils servent aussi à la diapo « Compte à rebours ».</p>
+              <p class="hint" id="cdNow"></p>
+              <div class="msg-list" id="cdEvents"></div>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="cdAdd">＋ Ajouter un événement</button></div>
             </div>
           </div>
 
@@ -772,6 +861,9 @@
     <div class="row"><label for="itemFrom">À partir du</label><input class="field" id="itemFrom" type="date"></div>
     <div class="row"><label for="itemTo">Jusqu'au (inclus)</label><input class="field" id="itemTo" type="date"></div>
     <p class="hint">Laissez les dates vides pour afficher la diapo tout le temps. Pratique pour une affiche d'événement : elle disparaîtra seule après la date.</p>
+    <div class="row"><label>Créneaux horaires</label></div>
+    <div class="checks" id="itemSlots"></div>
+    <p class="hint">Rien de coché : la diapo passe à tout moment. Les créneaux se règlent dans Réglages › Horaires.</p>
     <div class="modal-foot">
       <button class="btn btn-danger btn-sm" type="button" id="itemDelete">Supprimer</button>
       <button class="btn btn-accent btn-sm" type="button" id="itemOk">Terminé</button>
@@ -779,6 +871,7 @@
   </div>
 </div>
 
+<div class="sleep-screen" id="sleepScreen" aria-hidden="true"><div class="sleep-text" id="sleepText"></div></div>
 <div class="toasts" id="toasts"></div>
 
 <script>
@@ -793,8 +886,12 @@
     placeName: 'Lisses',
     lat: 48.598,
     lon: 2.425,
-    alertDep: '91',
-    alertUrl: 'https://data.iledefrance.fr/api/records/1.0/search/?dataset=meteo-vigilance-niveau-departemental-idf&rows=50',
+    // vigilance + calendrier publiés par la tâche GitHub du dépôt
+    dataUrl: 'https://raw.githubusercontent.com/clem43774/station-meteo-rosa/main/data/vitrine.json',
+    calendarUrl: 'https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records',
+    academie: 'Versailles',
+    idfmData: 'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets',
+    primUrl: 'https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring',
     espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
     espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
     pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -806,7 +903,9 @@
     canteen:  ['Menu du jour', 10],
     weather:  ['Météo détaillée', 15],
     ligue1:   ['Ligue 1 — Classement et matchs', 20],
-    birthday: ['Anniversaires du jour', 10]
+    birthday: ['Anniversaires du jour', 10],
+    countdown:['Compte à rebours', 10],
+    bus:      ['Prochains bus', 15]
   };
 
   // [français, anglais, espagnol, allemand]
@@ -1473,7 +1572,18 @@
     setJson(k, v){ return store.set(k, JSON.stringify(v)); }
   };
 
+  // Une coupure réseau passagère (pas une erreur HTTP ni un délai dépassé) : un second essai
   async function fetchJson(url, options, timeoutMs){
+    try{ return await fetchJsonOnce(url, options, timeoutMs); }
+    catch(err){
+      if (err && err.name === 'TypeError'){
+        await new Promise((r) => setTimeout(r, 1500));
+        return fetchJsonOnce(url, options, timeoutMs);
+      }
+      throw err;
+    }
+  }
+  async function fetchJsonOnce(url, options, timeoutMs){
     const ctrl = ('AbortController' in window) ? new AbortController() : null;
     const t = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 15000) : null;
     try{
@@ -1542,15 +1652,25 @@
       logo:    { on:true, size:100 },
       canteen: { on:true, size:100, speed:5 },
       culture: { on:true, size:100, speed:7, src:{ world:true, en:true, es:true, de:true } },
-      alert:   { on:true, size:100, speed:6, forecast:true },
+      alert:   { on:true, size:100, speed:6, forecast:true, yellow:false },
       birthday:{ on:true, size:100, speed:5, weekend:'friday' }
     },
-    pos: {}
+    pos: {},
+    sleep: { on:true, days:[1, 2, 3, 4, 5], start:'07:30', end:'18:00', wedShort:true, wedEnd:'13:00', holidays:true },
+    slots: [
+      { id:'accueil', name:'Accueil du matin', from:'07:30', to:'08:30', exclusive:false },
+      { id:'recre1', name:'Récré du matin', from:'10:00', to:'10:20', exclusive:false },
+      { id:'midi', name:'Pause méridienne', from:'11:30', to:'13:30', exclusive:false },
+      { id:'recre2', name:"Récré de l'après-midi", from:'15:15', to:'15:30', exclusive:false }
+    ],
+    countdown: { ticker:true, events:[] },
+    bus: { key:'', stops:[], lines:{} }
   };
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   // Fusionne les valeurs enregistrées avec les valeurs par défaut (en ignorant les valeurs invalides)
   function merge(def, val){
+    if (Array.isArray(def)) return Array.isArray(val) ? val : clone(def);
     if (def && typeof def === 'object' && !Array.isArray(def)){
       if (Object.keys(def).length === 0) return (val && typeof val === 'object') ? clone(val) : {};
       const out = {};
@@ -1675,7 +1795,7 @@
   }
   function reqResult(r){ return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
   function metaOf(it){
-    return { id:it.id, type:it.type, name:it.name, duration:it.duration, order:it.order, enabled:it.enabled !== false, from:it.from || '', to:it.to || '', deleted:!!it.deleted };
+    return { id:it.id, type:it.type, name:it.name, duration:it.duration, order:it.order, enabled:it.enabled !== false, from:it.from || '', to:it.to || '', slots:Array.isArray(it.slots) ? it.slots : [], deleted:!!it.deleted };
   }
   const dbSaveMeta = (items) => dbTx(['media'], 'readwrite', (t) => { const st = t.objectStore('media'); items.forEach((it) => st.put(metaOf(it))); });
   const dbAdd = (item, blob) => dbTx(['media', 'blobs'], 'readwrite', (t) => {
@@ -1731,11 +1851,21 @@
     const today = isoDate(new Date());
     if (item.from && today < item.from) return { ok:false, why:'À partir du ' + frDate(item.from) };
     if (item.to && today > item.to) return { ok:false, why:'Terminée le ' + frDate(item.to) };
+    const sl = slotStatus(item);
+    if (sl) return sl;
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
+    if (item.type === 'countdown' && !holidayCountdown() && !eventCountdowns().length) return { ok:false, why: calendar ? 'Rien à décompter' : 'Calendrier indisponible' };
+    if (item.type === 'bus'){
+      if (!S.bus.key) return { ok:false, why:'Clé PRIM à saisir' };
+      if (!S.bus.stops.length) return { ok:false, why:'Aucun arrêt choisi' };
+      if (!busUpcoming().length) return { ok:false, why: BUS.error ? 'Bus indisponibles' : BUS.at ? 'Aucun bus annoncé' : 'Chargement…' };
+    }
     if (item.type === 'weather' && !wx) return { ok:false, why:'Météo indisponible' };
     if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.error ? 'Ligue 1 indisponible' : 'Chargement…' };
     if (item.type === 'birthday' && !birthdaysToday().length) return { ok:false, why:"Pas d'anniversaire aujourd'hui" };
     if (item.to) return { ok:true, why:"Jusqu'au " + frDate(item.to) };
+    const ids = itemSlots(item);
+    if (ids.length) return { ok:true, why:'⏰ ' + ids.map(slotName).join(', ') };
     return { ok:true, why:'' };
   }
   function frDate(iso){
@@ -1933,7 +2063,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2101,6 +2231,19 @@
     $('itemOn').checked = item.enabled !== false;
     $('itemFrom').value = item.from || '';
     $('itemTo').value = item.to || '';
+    const sb = $('itemSlots');
+    sb.innerHTML = '';
+    const mine = itemSlots(item);
+    S.slots.forEach((sl) => {
+      const lb = el('label');
+      const cb = el('input');
+      cb.type = 'checkbox';
+      cb.value = sl.id;
+      cb.checked = mine.indexOf(sl.id) !== -1;
+      lb.appendChild(cb);
+      lb.appendChild(document.createTextNode(' ' + sl.name + ' (' + hmLabel(sl.from) + '–' + hmLabel(sl.to) + ')'));
+      sb.appendChild(lb);
+    });
     itemModal.classList.add('show');
     setTimeout(() => $('itemName').focus(), 30);
   }
@@ -2115,6 +2258,7 @@
     item.enabled = $('itemOn').checked;
     item.from = $('itemFrom').value || '';
     item.to = $('itemTo').value || '';
+    item.slots = Array.prototype.filter.call($('itemSlots').querySelectorAll('input'), (c) => c.checked).map((c) => c.value);
     if (item.from && item.to && item.from > item.to){ const t = item.from; item.from = item.to; item.to = t; }
     if (JSON.stringify(metaOf(item)) !== before){
       dbSaveMeta([item]).catch(storageError);
@@ -2277,6 +2421,8 @@
   function renderHtmlSlide(type, layer){
     if (type === 'weather') renderWeatherSlide(layer);
     else if (type === 'birthday') renderBirthdaySlide(layer);
+    else if (type === 'countdown') renderCountdownSlide(layer);
+    else if (type === 'bus') renderBusSlide(layer);
     else renderLigue1Slide(layer);
   }
   // Met à jour la diapo affichée quand ses données changent
@@ -2397,7 +2543,7 @@
   /* ---------- Empêcher la mise en veille de l'écran pendant la diffusion ---------- */
   let wakeLock = null;
   async function requestWakeLock(){
-    if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible' || !player.playing) return;
+    if (!('wakeLock' in navigator) || wakeLock || sleeping || document.visibilityState !== 'visible' || !player.playing) return;
     try{
       wakeLock = await navigator.wakeLock.request('screen');
       wakeLock.addEventListener('release', () => { wakeLock = null; });
@@ -2432,6 +2578,8 @@
   function enterTv(){
     closeDrawer();
     body.classList.add('tv');
+    // lancement manuel pendant les heures de veille : on laisse 10 minutes d'affichage
+    if (S.sleep.on && sleepState().asleep) sleepWakeUntil = Date.now() + 10 * 60e3;
     const de = document.documentElement;
     if (de.requestFullscreen && !document.fullscreenElement){
       de.requestFullscreen().then(() => { tvFullscreen = true; }).catch(() => {});
@@ -2439,11 +2587,13 @@
     if (!player.playing) play();
     pokeTvUi();
     requestWakeLock();
+    updateSleep();
   }
   function exitTv(){
     body.classList.remove('tv', 'show-ui', 'hide-cursor');
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     tvFullscreen = false;
+    updateSleep();
   }
   function toggleTv(){ if (isTv()) exitTv(); else enterTv(); }
   document.addEventListener('fullscreenchange', () => {
@@ -2463,6 +2613,7 @@
     const pos = e.screenX + ',' + e.screenY;
     if (pos === lastMouse) return;
     lastMouse = pos;
+    if (sleeping){ wakeFromSleep(); return; }
     pokeTvUi();
   });
   document.addEventListener('pointerdown', pokeTvUi);
@@ -2592,6 +2743,7 @@
         v = num(input.value, old, parseFloat(input.dataset.min || input.min || -1e9), parseFloat(input.dataset.max || input.max || 1e9));
         input.value = v;
       } else v = input.value;
+      if (input.type === 'time' && !v){ input.value = old; return; }
       setPath(path, v);
       saveSettings();
       syncControls();
@@ -2606,6 +2758,9 @@
     if (path.indexOf('w.culture') === 0){ rot.culture.next = 0; tick(); }
     if (path.indexOf('w.canteen') === 0){ rot.canteen.next = 0; tick(); }
     if (path === 'w.alert.forecast') computeForecastAlerts();
+    if (path === 'w.alert.yellow') computeAlerts();
+    if (path.indexOf('sleep.') === 0) updateSleep();
+    if (path === 'countdown.ticker') refreshCountdown(true);
     if (path.indexOf('w.alert') === 0){ rot.alert.next = 0; tick(); }
     if (path.indexOf('w.birthday') === 0){ rot.birthday.next = 0; rot.birthday.sig = ''; tick(); }
     if (path === 'w.birthday.weekend'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('birthday'); renderBirthdayEditor(); }
@@ -2646,6 +2801,9 @@
     if (name === 'canteen') renderCanteenEditor();
     if (name === 'flash') renderMessages();
     if (name === 'birthday') renderBirthdayEditor();
+    if (name === 'flash') renderCountdownEditor();
+    if (name === 'hours'){ renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
+    if (name === 'show') renderBusStops();
   }
   $('settingsBtn').addEventListener('click', () => { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
   $('drawerClose').addEventListener('click', closeDrawer);
@@ -2670,7 +2828,8 @@
     culture: { next:0, i:0, src:null },
     alert:   { next:0, i:0 },
     birthday:{ next:0, i:0, sig:'' },
-    ligue1:  { next:0 }
+    ligue1:  { next:0 },
+    bus:     { next:0 }
   };
   let lastMinute = -1;
 
@@ -2691,7 +2850,13 @@
     if (ms >= rot.alert.next){ stepAlert(); rot.alert.next = ms + S.w.alert.speed * 1000; }
     if (ms >= rot.birthday.next){ stepBirthdayCard(); rot.birthday.next = ms + S.w.birthday.speed * 1000; }
     // Ligue 1 : vérifié toutes les 10 s (rien n'est téléchargé tant que ce n'est pas nécessaire)
-    if (ms >= rot.ligue1.next){ rot.ligue1.next = ms + 10000; refreshLigue1(false); }
+    if (ms >= rot.ligue1.next){ rot.ligue1.next = ms + 10000; if (!sleeping) refreshLigue1(false); }
+    // Bus : rafraîchis juste avant/pendant leur diapo, sinon toutes les 3 min
+    if (ms >= rot.bus.next){
+      rot.bus.next = ms + 10000;
+      const cur = playlist[currentIndex()], age = Date.now() - BUS.at;
+      if ((cur && cur.type === 'bus' && !player.idle && age > 45e3) || age > 180e3) updateBus(false);
+    }
 
     watchVideo();
 
@@ -2719,13 +2884,19 @@
       renderPlaylist();
       refreshVisibleSlide('birthday');
       if (document.querySelector('.pane.active[data-pane="birthday"]')) renderBirthdayEditor();
+      updateCalendar(false);
+      refreshCountdown(true);
     }
+    updateSleep();
+    checkSlots();
+    computeAlerts();
+    refreshCountdown(false);
     // la diapo en cours n'est plus valable (ex. programmation terminée)
     const item = playlist[currentIndex()];
     if (player.playing && item && !itemStatus(item).ok) advance(1);
     // écran d'attente : on regarde si une diapo est redevenue disponible
     recheckIdle();
-    if (weatherDue()) updateWeather();
+    if (weatherDue() && !sleeping) updateWeather();
     else computeForecastAlerts();
     if (now.getMinutes() % 15 === 0) updateAlerts();
   }
@@ -3178,7 +3349,7 @@
   let messages = store.json(FLASH_KEY, []);
   if (!Array.isArray(messages)) messages = [];
   messages = messages.map((m) => (typeof m === 'string' ? m : ''));
-  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean);
+  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean).concat(countdownMessages());
   const saveMessages = debounce(() => { store.setJson(FLASH_KEY, messages); applySettings(); buildTicker(); }, 400);
 
   function renderMessages(focusIndex){
@@ -3295,85 +3466,6 @@
     }
     swapAnim($('cultureBody'));
   }
-
-  /* =====================================================================
-     ALERTE MÉTÉO (vigilance orange / rouge)
-     Lecture souple des champs : le schéma exact du jeu de données
-     open data peut varier.
-     ===================================================================== */
-  const PHENOMENES = {
-    vent:'Vent violent', vent_violent:'Vent violent', pluie:'Pluie-inondation', pluie_inondation:'Pluie-inondation',
-    orage:'Orages', orages:'Orages', inondation:'Inondation', crues:'Crues', neige:'Neige-verglas', neige_verglas:'Neige-verglas',
-    canicule:'Canicule', grand_froid:'Grand froid', froid:'Grand froid', avalanches:'Avalanches',
-    vagues_submersion:'Vagues-submersion', submersion:'Vagues-submersion'
-  };
-  let alerts = [];
-  let alertTest = false;
-  let alertTestTimer = null;
-  const normKey = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-  function phenomeneLabel(raw){
-    const k = normKey(raw);
-    if (PHENOMENES[k]) return PHENOMENES[k];
-    for (const p in PHENOMENES){ if (k.indexOf(p) !== -1) return PHENOMENES[p]; }
-    return raw ? capFirst(String(raw)) : 'Phénomène dangereux';
-  }
-  function pick(fields, names){
-    for (let i = 0; i < names.length; i++){
-      const v = fields[names[i]];
-      if (v !== undefined && v !== null && v !== '') return v;
-    }
-    return null;
-  }
-  async function updateAlerts(){
-    try{
-      const data = await fetchJson(CONFIG.alertUrl);
-      const records = (data && (data.records || data.results)) || [];
-      const found = [];
-      records.forEach((r) => {
-        const f = (r && (r.fields || r)) || {};
-        const dep = pick(f, ['dep', 'code_dep', 'code_insee_dep', 'num_dep', 'departement', 'code_departement', 'insee_dep']);
-        if (dep === null || String(dep).replace(/^0+(?=\d)/, '') !== CONFIG.alertDep) return;
-        const colorRaw = pick(f, ['couleur', 'etat_vigilance', 'niveau', 'code_couleur', 'niveau_vigilance', 'vigilance', 'couleur_phenomene']);
-        if (colorRaw === null) return;
-        const ck = normKey(colorRaw);
-        let level = null;
-        if (ck.indexOf('rouge') !== -1 || String(colorRaw) === '4') level = 'rouge';
-        else if (ck.indexOf('orange') !== -1 || String(colorRaw) === '3') level = 'orange';
-        if (!level) return;
-        found.push({ level, label: phenomeneLabel(pick(f, ['phenomene_libelle', 'phenomene', 'libelle_phenomene', 'risque', 'type_phenomene', 'nom_phenomene'])) });
-      });
-      const seen = {};
-      alerts = found
-        .sort((a, b) => (a.level === 'rouge' ? 0 : 1) - (b.level === 'rouge' ? 0 : 1))
-        .filter((a) => { const k = a.level + '|' + a.label; if (seen[k]) return false; seen[k] = true; return true; });
-      rot.alert.next = 0;
-      svcSet('alerts', true, records.length ? (alerts.length ? alerts.length + ' vigilance(s) orange/rouge en cours' : "Pas de vigilance orange ou rouge sur l'Essonne") : 'réponse reçue mais vide');
-    }catch(e){
-      // données indisponibles : on garde le dernier état connu ; les alertes d'après les prévisions restent actives
-      svcSet('alerts', false, errMsg(e) + (S.w.alert.forecast ? " — les alertes d'après les prévisions restent actives" : ''));
-    }
-  }
-  function stepAlert(){
-    const list = alertTest
-      ? [{ level:'rouge', label:'Canicule (test)' }, { level:'orange', label:'Vent violent (test)' }, { level:'orange', kind:'prev', label:"Rafales jusqu'à 85 km/h aujourd'hui (test)" }]
-      : alerts.concat(fcAlerts);
-    const card = $('alertCard');
-    card.classList.toggle('empty', list.length === 0);
-    if (!list.length) return;
-    const a = list[rot.alert.i++ % list.length];
-    card.classList.toggle('orange', a.level === 'orange');
-    $('alertIcon').textContent = a.kind === 'prev' ? '⚠️' : (a.level === 'rouge' ? '🔴' : '🟠');
-    $('alertText').textContent = a.kind === 'prev' ? 'Prévision : ' + a.label : 'Vigilance ' + a.level + ' : ' + a.label;
-  }
-  $('alertTestBtn').addEventListener('click', () => {
-    alertTest = !alertTest;
-    $('alertTestBtn').textContent = alertTest ? '✕ Arrêter le test' : '🧪 Tester l\'affichage';
-    clearTimeout(alertTestTimer);
-    if (alertTest) alertTestTimer = setTimeout(() => { if (alertTest) $('alertTestBtn').click(); }, 60000);
-    rot.alert.next = 0;
-    rot.alert.i = 0;
-    tick();
-  });
 
   /* =====================================================================
      LIGUE 1 (données publiques ESPN, sans clé ni inscription)
@@ -3924,7 +4016,9 @@
   const SVC = {
     weather: { name:'Météo — Open-Meteo', ok:null, msg:'En attente…', at:null },
     ligue1:  { name:'Ligue 1 — ESPN', ok:null, msg:'Interrogé seulement si la diapo Ligue 1 est dans la playlist.', at:null },
-    alerts:  { name:'Vigilance Météo-France — data.iledefrance.fr', ok:null, msg:'En attente…', at:null }
+    alerts:  { name:'Vigilance Météo-France — fichier du dépôt GitHub', ok:null, msg:'En attente…', at:null },
+    calendar:{ name:'Vacances scolaires — data.education.gouv.fr', ok:null, msg:'En attente…', at:null },
+    bus:     { name:'Bus — Île-de-France Mobilités (PRIM)', ok:null, msg:'Interrogé seulement si la diapo Bus est dans la playlist et la clé saisie.', at:null }
   };
   function svcSet(key, ok, msg){
     SVC[key].ok = ok;
@@ -3956,7 +4050,7 @@
     btn.disabled = true;
     Object.keys(SVC).forEach((k) => { SVC[k].ok = null; SVC[k].msg = 'Test en cours…'; SVC[k].at = null; });
     renderServices();
-    await Promise.all([updateWeather(), refreshLigue1(true), updateAlerts()]);
+    await Promise.all([updateWeather(), refreshLigue1(true), updateAlerts(), updateCalendar(true), updateBus(true)]);
     btn.disabled = false;
   });
 
@@ -3970,6 +4064,664 @@
     });
   }
   document.querySelectorAll('[data-special]').forEach((b) => b.addEventListener('click', () => addSpecial(b.dataset.special)));
+
+  /* =====================================================================
+     CALENDRIER SCOLAIRE (zone C, académie de Versailles) + JOURS FÉRIÉS
+     Source : data.education.gouv.fr (sans clé). En secours : le fichier
+     publié chaque jour par la tâche GitHub du dépôt.
+     ===================================================================== */
+  const CAL_KEY = 'rosaTvCalendar';
+  let calendar = store.json(CAL_KEY, null); // { at, src, periods:[{ name, start, end }] } — end = jour de la reprise
+  if (!calendar || !Array.isArray(calendar.periods)) calendar = null;
+
+  function isoAdd(iso, n){ const p = iso.split('-'); return isoDate(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
+  function isoToDate(iso){ const p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  // Les dates de l'API sont à minuit heure de Paris, exprimées en UTC
+  function parisIso(s){ const t = Date.parse(s); return isFinite(t) ? isoDate(new Date(t)) : ''; }
+  function parseCalendar(list, src){
+    const out = [];
+    (list || []).forEach((r) => {
+      const name = String(r.nom || r.description || '').trim();
+      if (!name || r.population === 'Enseignants') return;
+      const start = parisIso(r.debut || r.start_date), end0 = parisIso(r.fin || r.end_date);
+      if (!start || !end0) return;
+      let end = end0;
+      if (end <= start) end = /^début/i.test(name) ? isoAdd(start, 62) : isoAdd(start, 1); // pont d'un jour, début des grandes vacances
+      if (!out.some((p) => p.start === start && p.name === name)) out.push({ name, start, end });
+    });
+    out.sort((a, b) => (a.start < b.start ? -1 : 1));
+    return out.length ? { at: Date.now(), src, periods: out } : null;
+  }
+  async function updateCalendar(force){
+    if (!force && calendar && Date.now() - calendar.at < 20 * 3600e3) return;
+    try{
+      const since = isoDate(addDays(new Date(), -200));
+      const url = CONFIG.calendarUrl + '?where=' + encodeURIComponent('location="' + CONFIG.academie + '" and end_date>="' + since + '"') + '&order_by=start_date&limit=100';
+      const d = await fetchJson(url);
+      const c = parseCalendar(d && d.results, 'education');
+      if (!c) throw new Error('réponse vide');
+      calendar = c;
+      store.setJson(CAL_KEY, calendar);
+      svcSet('calendar', true, c.periods.length + ' périodes de vacances connues (zone C)');
+      onCalendarChanged();
+    }catch(err){
+      svcSet('calendar', !!calendar, errMsg(err) + (calendar ? ' — calendrier en mémoire utilisé' : ''));
+    }
+  }
+  function onCalendarChanged(){ refreshCountdown(true); updateSleep(); }
+
+  function holidayAt(iso){
+    if (!calendar) return null;
+    return calendar.periods.find((p) => iso >= p.start && iso < p.end) || null;
+  }
+  // Jours fériés (Pâques : algorithme de Meeus)
+  const feriesCache = {};
+  function feries(y){
+    if (feriesCache[y]) return feriesCache[y];
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    const paques = isoDate(new Date(y, month - 1, day));
+    const out = {};
+    out[y + '-01-01'] = "Jour de l'an";
+    out[isoAdd(paques, 1)] = 'Lundi de Pâques';
+    out[y + '-05-01'] = 'Fête du Travail';
+    out[y + '-05-08'] = 'Victoire 1945';
+    out[isoAdd(paques, 39)] = 'Ascension';
+    out[isoAdd(paques, 50)] = 'Lundi de Pentecôte';
+    out[y + '-07-14'] = 'Fête nationale';
+    out[y + '-08-15'] = 'Assomption';
+    out[y + '-11-01'] = 'Toussaint';
+    out[y + '-11-11'] = 'Armistice';
+    out[y + '-12-25'] = 'Noël';
+    feriesCache[y] = out;
+    return out;
+  }
+  const ferieAt = (iso) => feries(+iso.slice(0, 4))[iso] || '';
+  function isSchoolDay(iso){
+    const wd = isoToDate(iso).getDay();
+    return wd !== 0 && wd !== 6 && !ferieAt(iso) && !holidayAt(iso);
+  }
+  // premier jour de cours à partir de cette date (saute week-ends et jours fériés)
+  function nextSchoolDay(iso){ let d = iso; for (let k = 0; k < 30 && !isSchoolDay(d); k++) d = isoAdd(d, 1); return d; }
+  const frLong = (iso) => isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+
+  /* =====================================================================
+     COMPTES À REBOURS (vacances + événements saisis : brevet…)
+     ===================================================================== */
+  const HOLIDAY_ICON = [['noël', '🎄'], ['hiver', '⛷️'], ['printemps', '🌸'], ['été', '☀️'], ['toussaint', '🍂'], ['ascension', '🌿']];
+  function holidayIcon(name){ const n = name.toLowerCase(); const f = HOLIDAY_ICON.find((x) => n.indexOf(x[0]) !== -1); return f ? f[1] : '🎉'; }
+  function holidayLabel(name){
+    // « Vacances de Noël » → « les vacances de Noël » ; « Pont de l'Ascension » → « le pont de l'Ascension »
+    let n = name.replace(/^début des\s+/i, '').replace(/\bÉté\b/, 'été').replace(/\bHiver\b/, 'hiver').replace(/\bPrintemps\b/, 'printemps');
+    n = n.charAt(0).toLowerCase() + n.slice(1);
+    return (/^pont/.test(n) ? 'le ' : 'les ') + n;
+  }
+  // État du compte à rebours des vacances pour aujourd'hui
+  function holidayCountdown(){
+    if (!calendar) return null;
+    const today = isoDate(new Date());
+    const cur = holidayAt(today);
+    if (cur) return { during:true, p:cur };
+    const next = calendar.periods.find((p) => p.start > today);
+    if (!next) return null;
+    let days = 0, last = '';
+    for (let d = today; d < next.start && days < 200; d = isoAdd(d, 1)){ if (isSchoolDay(d)){ days++; last = d; } }
+    return { during:false, p:next, days, last };
+  }
+  function eventCountdowns(){
+    const today = isoToDate(isoDate(new Date()));
+    return (S.countdown.events || []).filter((e) => e && e.name && /^\d{4}-\d{2}-\d{2}$/.test(e.date))
+      .map((e) => ({ name:e.name.trim(), date:e.date, days: Math.round((isoToDate(e.date) - today) / 864e5) }))
+      .filter((e) => e.days >= 0).sort((a, b) => a.days - b.days);
+  }
+  function countdownMessages(){
+    const out = [];
+    if (!S.countdown.ticker) return out;
+    const h = holidayCountdown();
+    if (h){
+      const lbl = holidayLabel(h.p.name), ic = holidayIcon(h.p.name);
+      if (h.during) out.push(ic + ' Bonnes vacances ! Reprise ' + frLong(nextSchoolDay(h.p.end)) + '.');
+      else if (h.days <= 1 && h.last === isoDate(new Date())) out.push(ic + ' Dernier jour de cours avant ' + lbl + ' !');
+      else if (h.days > 0 && h.days <= 60) out.push(ic + ' Plus que ' + h.days + ' jour' + (h.days > 1 ? 's' : '') + ' de cours avant ' + lbl);
+    }
+    eventCountdowns().forEach((e) => {
+      out.push('📅 ' + e.name + (e.days === 0 ? " : c'est aujourd'hui !" : e.days === 1 ? ' : demain !' : ' : J-' + e.days + ' (' + frLong(e.date) + ')'));
+    });
+    return out;
+  }
+  let countdownSig = '';
+  function refreshCountdown(force){
+    const sig = countdownMessages().join('|');
+    if (!force && sig === countdownSig) return;
+    countdownSig = sig;
+    applySettings();
+    setTimeout(buildTicker, 30);
+    refreshVisibleSlide('countdown');
+    if (document.querySelector('.pane.active[data-pane="flash"]')) renderCountdownEditor();
+  }
+
+  function renderCountdownSlide(container){
+    container.innerHTML = '';
+    const wrap = el('div', 'slide-html cd-slide');
+    container.appendChild(wrap);
+    const h = holidayCountdown();
+    const main = el('div', 'cd-main');
+    if (h && h.during){
+      main.appendChild(el('div', 'cd-icon', holidayIcon(h.p.name)));
+      main.appendChild(el('div', 'cd-title', 'Bonnes vacances !'));
+      main.appendChild(el('div', 'cd-sub', 'Reprise des cours ' + frLong(nextSchoolDay(h.p.end))));
+    } else if (h){
+      main.appendChild(el('div', 'cd-icon', holidayIcon(h.p.name)));
+      if (h.days <= 1 && h.last === isoDate(new Date())){
+        main.appendChild(el('div', 'cd-title', 'Dernier jour de cours !'));
+        main.appendChild(el('div', 'cd-sub', capFirst(holidayLabel(h.p.name)) + ' commencent ce soir.'));
+      } else {
+        const big = el('div', 'cd-big');
+        big.appendChild(el('b', null, h.days));
+        big.appendChild(el('span', null, 'jour' + (h.days > 1 ? 's' : '') + ' de cours'));
+        main.appendChild(big);
+        main.appendChild(el('div', 'cd-title', 'avant ' + holidayLabel(h.p.name)));
+        if (h.last) main.appendChild(el('div', 'cd-sub', 'Dernier jour : ' + frLong(h.last) + ' · reprise ' + frLong(nextSchoolDay(h.p.end))));
+      }
+    } else {
+      main.appendChild(el('div', 'cd-title', 'Calendrier des vacances indisponible'));
+    }
+    wrap.appendChild(main);
+    const ev = eventCountdowns().slice(0, 4);
+    if (ev.length){
+      const row = el('div', 'cd-events');
+      ev.forEach((e) => {
+        const c = el('div', 'cd-event');
+        c.appendChild(el('b', null, e.days === 0 ? "Aujourd'hui" : 'J-' + e.days));
+        c.appendChild(el('span', null, e.name));
+        c.appendChild(el('small', null, frLong(e.date)));
+        row.appendChild(c);
+      });
+      wrap.appendChild(row);
+    }
+  }
+
+  // Éditeur des événements (onglet Flash info)
+  function renderCountdownEditor(){
+    const box = $('cdEvents');
+    box.innerHTML = '';
+    const list = S.countdown.events;
+    if (!list.length) box.appendChild(el('p', 'hint', 'Aucun événement. Exemple : « Brevet des collèges », « Portes ouvertes »…'));
+    list.forEach((e, i) => {
+      const row = el('div', 'msg-row');
+      const name = el('input', 'field');
+      name.type = 'text'; name.value = e.name || ''; name.placeholder = 'Nom (ex. : Brevet des collèges)'; name.style.flex = '1';
+      const date = el('input', 'field');
+      date.type = 'date'; date.value = e.date || '';
+      const del = el('button', 'btn btn-sm btn-ghost btn-danger', '✕');
+      del.type = 'button'; del.title = 'Supprimer';
+      name.addEventListener('input', () => { e.name = name.value; saveSettings(); refreshCountdown(); });
+      date.addEventListener('change', () => { e.date = date.value; saveSettings(); refreshCountdown(); });
+      del.addEventListener('click', () => { list.splice(i, 1); saveSettings(); renderCountdownEditor(); refreshCountdown(); });
+      row.appendChild(name); row.appendChild(date); row.appendChild(del);
+      box.appendChild(row);
+    });
+    const h = holidayCountdown();
+    $('cdNow').textContent = !calendar ? 'Calendrier des vacances en cours de chargement…'
+      : h ? (h.during ? 'En ce moment : ' + h.p.name + ', reprise ' + frLong(nextSchoolDay(h.p.end)) + '.'
+        : 'Prochaines vacances : ' + h.p.name + ' — ' + h.days + ' jour(s) de cours restant(s), dernier jour ' + (h.last ? frLong(h.last) : '—') + '.')
+      : 'Aucune période de vacances à venir dans le calendrier.';
+  }
+  $('cdAdd').addEventListener('click', () => { S.countdown.events.push({ name:'', date:'' }); saveSettings(); renderCountdownEditor(); const ins = $('cdEvents').querySelectorAll('input[type=text]'); if (ins.length) ins[ins.length - 1].focus(); });
+
+  /* =====================================================================
+     VEILLE AUTOMATIQUE (écran noir hors des heures de cours)
+     Seulement en mode diffusion : la régie reste utilisable le soir.
+     ===================================================================== */
+  const DAY_NAMES = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  let sleeping = false, sleepWakeUntil = 0, sleepResume = false;
+  function nowHM(d){ d = d || new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function hmLabel(hm){ return hm.replace(':', 'h'); }
+  // Le collège est-il « ouvert » ce jour-là ? (renvoie la raison sinon)
+  function dayClosedReason(iso){
+    const wd = isoToDate(iso).getDay();
+    if (S.sleep.days.indexOf(wd) === -1) return wd === 0 || wd === 6 ? 'week-end' : 'pas de diffusion le ' + DAY_NAMES[wd];
+    if (S.sleep.holidays){
+      const f = ferieAt(iso);
+      if (f) return 'jour férié (' + f + ')';
+      const h = holidayAt(iso);
+      if (h) return h.name;
+    }
+    return '';
+  }
+  function endFor(iso){ return isoToDate(iso).getDay() === 3 && S.sleep.wedShort ? S.sleep.wedEnd : S.sleep.end; }
+  function sleepState(now){
+    now = now || new Date();
+    const iso = isoDate(now), hm = nowHM(now);
+    const closed = dayClosedReason(iso);
+    const end = endFor(iso);
+    const asleep = !!closed || hm < S.sleep.start || hm >= end;
+    if (!asleep) return { asleep:false, until: iso, at: end };
+    // prochain réveil
+    if (!closed && hm < S.sleep.start) return { asleep:true, wakeIso: iso, why:'' };
+    let d = iso;
+    for (let k = 0; k < 120; k++){ d = isoAdd(d, 1); if (!dayClosedReason(d)) return { asleep:true, wakeIso:d, why: closed }; }
+    return { asleep:true, wakeIso:null, why: closed };
+  }
+  function wakeLabel(st){
+    if (!st.wakeIso) return '';
+    const today = isoDate(new Date()), tomorrow = isoAdd(today, 1);
+    const day = st.wakeIso === today ? "aujourd'hui" : st.wakeIso === tomorrow ? 'demain' : frLong(st.wakeIso);
+    return day + ' à ' + hmLabel(S.sleep.start);
+  }
+  function updateSleep(){
+    const st = sleepState();
+    // texte d'information dans les réglages
+    const info = $('sleepInfo');
+    if (info){
+      if (!S.sleep.on) info.textContent = 'Veille désactivée : la TV diffuse en permanence.';
+      else if (st.asleep) info.textContent = '🌙 En ce moment : veille' + (st.why ? ' (' + st.why + ')' : '') + '. Reprise ' + wakeLabel(st) + '.';
+      else info.textContent = '📺 En ce moment : diffusion. Mise en veille à ' + hmLabel(st.at) + '.';
+    }
+    const want = S.sleep.on && st.asleep && isTv() && Date.now() >= sleepWakeUntil;
+    if (want){
+      $('sleepText').textContent = 'Veille' + (st.why ? ' — ' + st.why : '') + (st.wakeIso ? ' · reprise ' + wakeLabel(st) : '');
+      $('sleepText').style.top = (8 + Math.random() * 80).toFixed(1) + '%';  // le texte bouge : pas de marquage de l'écran
+      $('sleepText').style.left = (5 + Math.random() * 60).toFixed(1) + '%';
+    }
+    if (want === sleeping) return;
+    sleeping = want;
+    body.classList.toggle('sleeping', sleeping);
+    if (sleeping){
+      sleepResume = player.playing;
+      pause();
+      if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }   // l'ordinateur peut éteindre l'écran
+    } else {
+      if (sleepResume || isTv()) play();
+      requestWakeLock();
+      if (weatherDue()) updateWeather();
+      refreshLigue1(false);
+      updateBus(false);
+    }
+  }
+  // Réveil manuel : touche, clic ou souris → 10 minutes d'affichage
+  function wakeFromSleep(){
+    sleepWakeUntil = Date.now() + 10 * 60e3;
+    updateSleep();
+    toast('Écran rallumé pour 10 minutes, puis retour en veille.', { tv:true, timeout:5000 });
+  }
+  $('sleepScreen').addEventListener('pointerdown', (e) => { e.preventDefault(); wakeFromSleep(); });
+  function renderSleepDays(){
+    const box = $('sleepDays');
+    box.innerHTML = '';
+    [1, 2, 3, 4, 5, 6, 0].forEach((wd) => {
+      const lb = el('label');
+      const cb = el('input');
+      cb.type = 'checkbox';
+      cb.checked = S.sleep.days.indexOf(wd) !== -1;
+      cb.addEventListener('change', () => {
+        S.sleep.days = [0, 1, 2, 3, 4, 5, 6].filter((d) => (d === wd ? cb.checked : S.sleep.days.indexOf(d) !== -1));
+        saveSettings();
+        updateSleep();
+      });
+      lb.appendChild(cb);
+      lb.appendChild(document.createTextNode(' ' + capFirst(DAY_NAMES[wd]).slice(0, 3) + '.'));
+      box.appendChild(lb);
+    });
+  }
+
+  /* =====================================================================
+     CRÉNEAUX HORAIRES (programmes selon l'heure)
+     Une diapo sans créneau passe tout le temps, sauf pendant un créneau
+     « exclusif » : là, seules les diapos cochées pour ce créneau passent.
+     ===================================================================== */
+  function activeSlots(now){
+    const hm = nowHM(now);
+    return S.slots.filter((s) => s && s.from && s.to && hm >= s.from && hm < s.to);
+  }
+  const slotName = (id) => { const s = S.slots.find((x) => x.id === id); return s ? s.name : ''; };
+  function itemSlots(item){ return Array.isArray(item.slots) ? item.slots.filter((id) => S.slots.some((s) => s.id === id)) : []; }
+  // null = le créneau ne bloque pas la diapo
+  function slotStatus(item){
+    const act = activeSlots();
+    const ids = itemSlots(item);
+    if (ids.length){
+      if (!act.some((s) => ids.indexOf(s.id) !== -1)) return { ok:false, why: ids.map(slotName).join(', ') + ' seulement' };
+      return null;
+    }
+    const excl = act.find((s) => s.exclusive && playlist.some((p) => p.enabled !== false && itemSlots(p).indexOf(s.id) !== -1));
+    return excl ? { ok:false, why:'Pas pendant « ' + excl.name + ' »' } : null;
+  }
+  let slotSig = '';
+  function checkSlots(){
+    const act = activeSlots();
+    const sig = act.map((s) => s.id).join(',');
+    const now = $('slotNow');
+    if (now) now.textContent = act.length ? '⏰ En ce moment : ' + act.map((s) => s.name + (s.exclusive ? ' (exclusif)' : '')).join(', ') + '.' : 'Aucun créneau en cours.';
+    if (sig === slotSig) return false;
+    slotSig = sig;
+    renderPlaylist();
+    return true;
+  }
+  function renderSlotsEditor(){
+    const box = $('slotList');
+    box.innerHTML = '';
+    if (!S.slots.length) box.appendChild(el('p', 'hint', 'Aucun créneau.'));
+    S.slots.forEach((s, i) => {
+      const row = el('div', 'slot-row');
+      const name = el('input', 'field');
+      name.type = 'text'; name.value = s.name; name.placeholder = 'Nom';
+      const from = el('input', 'field'); from.type = 'time'; from.value = s.from;
+      const to = el('input', 'field'); to.type = 'time'; to.value = s.to;
+      const ex = el('label', 'slot-ex');
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!s.exclusive;
+      ex.appendChild(cb); ex.appendChild(document.createTextNode(' exclusif'));
+      ex.title = 'Pendant ce créneau, seules les diapos cochées pour lui passent';
+      const del = el('button', 'btn btn-sm btn-ghost btn-danger', '✕');
+      del.type = 'button'; del.title = 'Supprimer ce créneau';
+      const changed = () => { saveSettings(); slotSig = '?'; checkSlots(); everySlotChange(); };
+      name.addEventListener('change', () => { s.name = name.value.trim() || s.name; name.value = s.name; changed(); });
+      from.addEventListener('change', () => { if (from.value) s.from = from.value; changed(); });
+      to.addEventListener('change', () => { if (to.value) s.to = to.value; changed(); });
+      cb.addEventListener('change', () => { s.exclusive = cb.checked; changed(); });
+      del.addEventListener('click', () => {
+        if (!confirm('Supprimer le créneau « ' + s.name + ' » ?')) return;
+        S.slots.splice(i, 1); renderSlotsEditor(); changed();
+      });
+      [name, from, to, ex, del].forEach((n) => row.appendChild(n));
+      box.appendChild(row);
+    });
+  }
+  $('slotAdd').addEventListener('click', () => {
+    S.slots.push({ id: 's' + Date.now().toString(36), name:'Nouveau créneau', from:'12:00', to:'13:00', exclusive:false });
+    saveSettings(); renderSlotsEditor(); slotSig = '?'; checkSlots();
+  });
+  // après un changement de créneau : la diapo affichée est-elle encore valable ?
+  function everySlotChange(){
+    const item = playlist[currentIndex()];
+    if (player.playing && item && !itemStatus(item).ok) advance(1);
+    recheckIdle();
+  }
+
+  /* =====================================================================
+     PROCHAINS BUS (Île-de-France Mobilités)
+     - arrêts et lignes : open data IDFM (sans clé)
+     - horaires en temps réel : API PRIM « Prochains passages » (clé gratuite)
+     ===================================================================== */
+  const BUS = { data:{}, at:0, error:'', busy:null };
+  const lineIdOf = (ref) => { const parts = String(ref || '').split(':').filter(Boolean); return parts[parts.length - 1] || ''; };
+  const sv = (x) => (Array.isArray(x) ? (x[0] && x[0].value) || '' : (x && x.value) || (typeof x === 'string' ? x : ''));
+
+  async function updateBus(force){
+    if (BUS.busy) return BUS.busy;
+    if (!S.bus.key || !S.bus.stops.length) return;
+    if (!force && (sleeping || !playlist.some((p) => p.type === 'bus'))) return;
+    BUS.busy = (async () => {
+      const had = busUpcoming().length > 0;
+      try{
+        const res = await Promise.all(S.bus.stops.map((st) => fetchJson(CONFIG.primUrl + '?MonitoringRef=' + encodeURIComponent('STIF:StopArea:SP:' + st.zdaid + ':'), { headers:{ apikey: S.bus.key } })));
+        const missing = {};
+        res.forEach((d, i) => {
+          const sd = (d && d.Siri && d.Siri.ServiceDelivery) || {};
+          const del = (sd.StopMonitoringDelivery || [])[0] || {};
+          const visits = del.MonitoredStopVisit || [];
+          BUS.data[S.bus.stops[i].zdaid] = visits.map((v) => {
+            const j = v.MonitoredVehicleJourney || {};
+            const call = j.MonitoredCall || {};
+            const lid = lineIdOf(sv(j.LineRef));
+            if (lid && !S.bus.lines[lid]) missing[lid] = true;
+            const t = Date.parse(call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime || call.AimedArrivalTime || '');
+            return {
+              line: lid, name: sv(j.PublishedLineName),
+              dest: sv(j.DestinationName) || sv(call.DestinationDisplay) || sv(j.DirectionName) || '',
+              t: isFinite(t) ? t : 0,
+              cancelled: /cancel/i.test(call.DepartureStatus || call.ArrivalStatus || '')
+            };
+          }).filter((x) => x.t);
+        });
+        BUS.at = Date.now();
+        BUS.error = '';
+        const n = busUpcoming().length;
+        svcSet('bus', true, n + ' passage(s) annoncé(s)');
+        const ids = Object.keys(missing);
+        if (ids.length) loadLines(ids).then(() => refreshVisibleSlide('bus'));
+      }catch(err){
+        const m = (err && err.message) || '';
+        BUS.error = /HTTP 40[13]/.test(m) ? 'clé PRIM refusée (vérifiez-la)' : /HTTP 429/.test(m) ? 'quota de requêtes atteint' : errMsg(err);
+        svcSet('bus', false, BUS.error);
+      }
+      BUS.busy = null;
+      refreshVisibleSlide('bus');
+      if ((busUpcoming().length > 0) !== had){ renderPlaylist(); recheckIdle(); }
+    })();
+    return BUS.busy;
+  }
+  function busUpcoming(zdaid){
+    const now = Date.now() - 30e3;
+    const all = [];
+    S.bus.stops.forEach((st) => { if (!zdaid || st.zdaid === zdaid) (BUS.data[st.zdaid] || []).forEach((x) => { if (x.t > now) all.push(x); }); });
+    return all;
+  }
+  // numéros et couleurs des lignes (référentiel IDFM)
+  async function loadLines(ids){
+    if (!ids.length) return;
+    const where = 'id_line in (' + ids.map((id) => '"' + id.replace(/"/g, '') + '"').join(',') + ')';
+    try{
+      const d = await fetchJson(CONFIG.idfmData + '/referentiel-des-lignes/records?select=id_line,shortname_line,colourweb_hexa,textcolourweb_hexa&limit=100&where=' + encodeURIComponent(where));
+      ((d && d.results) || []).forEach((r) => {
+        S.bus.lines[r.id_line] = { n: r.shortname_line || r.id_line, c: '#' + (r.colourweb_hexa || '6b7280'), t: '#' + (r.textcolourweb_hexa || 'ffffff') };
+      });
+      saveSettings();
+    }catch(e){ /* on affichera l'identifiant brut */ }
+  }
+
+  function busTimeLabel(x){
+    if (x.cancelled) return ['Supprimé', 'cancel'];
+    const min = Math.floor((x.t - Date.now()) / 60e3);
+    if (min < 1) return ["À l'approche", 'soon'];
+    if (min >= 60) return [new Date(x.t).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }).replace(':', 'h'), ''];
+    return [min + ' min', min <= 3 ? 'soon' : ''];
+  }
+  function renderBusSlide(container){
+    container.innerHTML = '';
+    const wrap = el('div', 'slide-html bus-slide');
+    container.appendChild(wrap);
+    const head = el('div', 'l1-head');
+    head.appendChild(el('div', 'l1-title', '🚌 Prochains bus'));
+    head.appendChild(el('div', 'l1-updated', BUS.at ? 'Temps réel Île-de-France Mobilités · mis à jour à ' + new Date(BUS.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : ''));
+    wrap.appendChild(head);
+    if (!busUpcoming().length){
+      wrap.appendChild(el('div', 'l1-empty', !S.bus.key ? 'Clé PRIM à saisir dans les réglages.' : BUS.error ? 'Horaires indisponibles : ' + BUS.error : 'Aucun bus annoncé pour le moment.'));
+      return;
+    }
+    const cols = el('div', 'bus-cols');
+    const maxRows = S.bus.stops.length > 1 ? 7 : 10;
+    S.bus.stops.forEach((st) => {
+      const list = busUpcoming(st.zdaid);
+      if (!list.length && S.bus.stops.length > 1) return;
+      // regroupe par ligne + destination, triés par prochain passage
+      const groups = {};
+      list.sort((a, b) => a.t - b.t).forEach((x) => {
+        const k = x.line + '|' + x.dest;
+        (groups[k] = groups[k] || []).push(x);
+      });
+      const rows = Object.keys(groups).map((k) => groups[k]).sort((a, b) => a[0].t - b[0].t).slice(0, maxRows);
+      const sec = el('div', 'bus-stop');
+      sec.appendChild(el('div', 'l1-sec-title', '📍 ' + st.name));
+      const tbl = el('div', 'bus-rows');
+      tbl.style.gridTemplateRows = 'repeat(' + rows.length + ', minmax(0, 4.4em))';
+      rows.forEach((g) => {
+        const x = g[0];
+        const L = S.bus.lines[x.line] || { n: x.name || x.line || '?', c:'#6b7280', t:'#fff' };
+        const r = el('div', 'bus-row');
+        const badge = el('span', 'bus-line', L.n);
+        badge.style.background = L.c;
+        badge.style.color = L.t;
+        r.appendChild(badge);
+        r.appendChild(el('span', 'bus-dest', x.dest || '—'));
+        g.slice(0, 2).forEach((y, i) => { const tl = busTimeLabel(y); r.appendChild(el('span', 'bus-time ' + tl[1] + (i ? ' next' : ''), tl[0])); });
+        if (g.length < 2) r.appendChild(el('span', 'bus-time next', ''));
+        tbl.appendChild(r);
+      });
+      sec.appendChild(tbl);
+      cols.appendChild(sec);
+    });
+    wrap.appendChild(cols);
+  }
+
+  /* ---------- Réglages : clé + choix des arrêts ---------- */
+  function renderBusStops(){
+    const box = $('busStops');
+    box.innerHTML = '';
+    if (!S.bus.stops.length) box.appendChild(el('p', 'hint', 'Aucun arrêt choisi.'));
+    S.bus.stops.forEach((st, i) => {
+      const row = el('div', 'bd-item');
+      row.appendChild(el('span', 'nm', st.name + (st.town ? ' — ' + st.town : '')));
+      if (st.lines && st.lines.length) row.appendChild(el('span', 'cl', 'lignes ' + st.lines.join(', ')));
+      const del = el('button', 'btn btn-sm btn-ghost', '✕');
+      del.type = 'button'; del.title = 'Retirer cet arrêt';
+      del.addEventListener('click', () => { S.bus.stops.splice(i, 1); delete BUS.data[st.zdaid]; saveSettings(); renderBusStops(); renderPlaylist(); recheckIdle(); });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  async function searchStops(){
+    const q = $('busQuery').value.trim().replace(/["\\]/g, '');
+    const box = $('busResults');
+    box.innerHTML = '';
+    if (q.length < 2){ box.appendChild(el('p', 'hint', 'Tapez au moins 2 lettres (nom de l\'arrêt ou de la commune).')); return; }
+    box.appendChild(el('p', 'hint', 'Recherche…'));
+    try{
+      const where = 'search(arrname,"' + q + '") or arrtown="' + capFirst(q.toLowerCase()) + '"';
+      const d = await fetchJson(CONFIG.idfmData + '/arrets/records?select=arrid,arrname,arrtown,zdaid,arrtype&limit=100&where=' + encodeURIComponent(where));
+      const byZ = {};
+      ((d && d.results) || []).forEach((r) => {
+        if (!r.zdaid) return;
+        const z = byZ[r.zdaid] = byZ[r.zdaid] || { zdaid:String(r.zdaid), name:r.arrname, town:r.arrtown || '', type:r.arrtype || '', arrids:[] };
+        z.arrids.push(String(r.arrid));
+      });
+      // les arrêts de la commune cherchée d'abord
+      const inTown = (z) => (fold(z.town) === fold(q) ? 0 : 1);
+      const list = Object.keys(byZ).map((k) => byZ[k]).sort((a, b) => inTown(a) - inTown(b) || (a.town + a.name).localeCompare(b.town + b.name, 'fr')).slice(0, 40);
+      box.innerHTML = '';
+      if (!list.length){ box.appendChild(el('p', 'hint', 'Aucun arrêt trouvé.')); return; }
+      list.forEach((z) => {
+        const b = el('button', 'btn btn-sm', z.name + ' — ' + z.town + (z.type && z.type !== 'bus' ? ' (' + z.type + ')' : ''));
+        b.type = 'button';
+        b.addEventListener('click', () => addStop(z));
+        box.appendChild(b);
+      });
+    }catch(err){
+      box.innerHTML = '';
+      box.appendChild(el('p', 'hint', 'Recherche impossible : ' + errMsg(err)));
+    }
+  }
+  async function addStop(z){
+    if (S.bus.stops.some((s) => s.zdaid === z.zdaid)){ toast('Cet arrêt est déjà choisi.'); return; }
+    if (S.bus.stops.length >= 2){ toast('Deux arrêts au maximum : retirez-en un d\'abord.', { type:'error' }); return; }
+    const st = { zdaid:z.zdaid, name:z.name, town:z.town, lines:[] };
+    S.bus.stops.push(st);
+    saveSettings();
+    renderBusStops();
+    $('busResults').innerHTML = '';
+    // lignes qui desservent l'arrêt (pour l'affichage dans les réglages et leurs couleurs)
+    try{
+      const where = 'stop_id in (' + z.arrids.map((a) => '"IDFM:' + a + '"').join(',') + ')';
+      const d = await fetchJson(CONFIG.idfmData + '/arrets-lignes/records?select=id,shortname&limit=100&where=' + encodeURIComponent(where));
+      const ids = {}, names = {};
+      ((d && d.results) || []).forEach((r) => { const id = lineIdOf(r.id); if (id){ ids[id] = true; names[r.shortname || id] = true; } });
+      st.lines = Object.keys(names).sort((a, b) => a.localeCompare(b, 'fr', { numeric:true }));
+      await loadLines(Object.keys(ids).filter((id) => !S.bus.lines[id]));
+      saveSettings();
+      renderBusStops();
+    }catch(e){ /* les numéros de ligne viendront avec les horaires */ }
+    updateBus(true);
+  }
+  $('busSearch').addEventListener('click', searchStops);
+  $('busQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); searchStops(); } });
+  $('busKey').addEventListener('change', () => {
+    S.bus.key = $('busKey').value.trim();
+    saveSettings();
+    BUS.at = 0; BUS.error = '';
+    renderPlaylist();
+    if (S.bus.key && S.bus.stops.length) updateBus(true);
+  });
+  $('busKeyShow').addEventListener('click', () => { const k = $('busKey'); k.type = k.type === 'password' ? 'text' : 'password'; });
+
+  /* =====================================================================
+     VIGILANCE MÉTÉO-FRANCE (Essonne)
+     Publiée toutes les 30 min dans le dépôt GitHub par une tâche automatique
+     (.github/workflows/vitrine-donnees.yml), lisible par la page.
+     ===================================================================== */
+  const VIG_KEY = 'rosaTvVigilance';
+  let vig = store.json(VIG_KEY, null); // { at, generated, periods:[…] }
+  if (!vig || !Array.isArray(vig.periods)) vig = null;
+  let alerts = [];
+  let alertTest = false;
+  let alertTestTimer = null;
+  async function updateAlerts(){
+    try{
+      const d = await fetchJson(CONFIG.dataUrl);
+      const v = d && d.vigilance;
+      if (!v || !Array.isArray(v.periodes)) throw new Error('réponse incomplète');
+      const generated = Date.parse(d.genere) || 0;
+      vig = { at: Date.now(), generated, periods: v.periodes };
+      store.setJson(VIG_KEY, vig);
+      // calendrier de secours si data.education.gouv.fr ne répond pas
+      if (d.calendrier && (!calendar || (calendar.src !== 'education' && Date.now() - calendar.at > 20 * 3600e3))){
+        const c = parseCalendar(d.calendrier.periodes, 'depot');
+        if (c){ calendar = c; store.setJson(CAL_KEY, calendar); onCalendarChanged(); }
+      }
+      computeAlerts();
+      const age = (Date.now() - generated) / 3600e3;
+      if (age > 36) svcSet('alerts', false, 'fichier daté du ' + new Date(generated).toLocaleDateString('fr-FR') + ' : la tâche GitHub semble arrêtée');
+      else svcSet('alerts', true, alerts.length ? alerts.length + ' vigilance(s) en cours ou à venir' : "Pas de vigilance orange ou rouge sur l'Essonne");
+    }catch(e){
+      svcSet('alerts', false, errMsg(e) + (S.w.alert.forecast ? " — les alertes d'après les prévisions restent actives" : ''));
+    }
+  }
+  function computeAlerts(){
+    const now = Date.now();
+    const levels = S.w.alert.yellow ? ['jaune', 'orange', 'rouge'] : ['orange', 'rouge'];
+    const out = [], seen = {};
+    // fichier trop vieux (tâche arrêtée) : on ne l'utilise plus
+    const periods = vig && now - vig.generated < 48 * 3600e3 ? vig.periods : [];
+    periods.forEach((p) => {
+      const deb = Date.parse(p.debut), fin = Date.parse(p.fin);
+      if (levels.indexOf(p.niveau) === -1 || !(fin > now) || deb > now + 12 * 3600e3) return;
+      let label = p.phenomene || 'Phénomène dangereux';
+      if (deb > now){
+        const d = new Date(deb);
+        label += ' (à partir de ' + (isoDate(d) === isoDate(new Date()) ? '' : DAY_NAMES[d.getDay()] + ' ') + d.getHours() + 'h)';
+      }
+      const k = p.niveau + '|' + label;
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ level:p.niveau, label });
+    });
+    const order = { rouge:0, orange:1, jaune:2 };
+    out.sort((a, b) => order[a.level] - order[b.level]);
+    if (JSON.stringify(out) !== JSON.stringify(alerts)){ alerts = out; rot.alert.i = 0; rot.alert.next = 0; }
+  }
+  function stepAlert(){
+    const list = alertTest
+      ? [{ level:'rouge', label:'Canicule (test)' }, { level:'orange', label:'Vent violent (test)' }, { level:'orange', kind:'prev', label:"Rafales jusqu'à 85 km/h aujourd'hui (test)" }]
+      : alerts.concat(fcAlerts);
+    const card = $('alertCard');
+    card.classList.toggle('empty', list.length === 0);
+    if (!list.length) return;
+    const a = list[rot.alert.i++ % list.length];
+    card.classList.toggle('orange', a.level === 'orange');
+    card.classList.toggle('yellow', a.level === 'jaune');
+    $('alertIcon').textContent = a.kind === 'prev' ? '⚠️' : (a.level === 'rouge' ? '🔴' : a.level === 'jaune' ? '🟡' : '🟠');
+    $('alertText').textContent = a.kind === 'prev' ? 'Prévision : ' + a.label : 'Vigilance ' + a.level + ' : ' + a.label;
+  }
+  $('alertTestBtn').addEventListener('click', () => {
+    alertTest = !alertTest;
+    $('alertTestBtn').textContent = alertTest ? '✕ Arrêter le test' : '🧪 Tester l\'affichage';
+    clearTimeout(alertTestTimer);
+    if (alertTest) alertTestTimer = setTimeout(() => { if (alertTest) $('alertTestBtn').click(); }, 60000);
+    rot.alert.next = 0;
+    rot.alert.i = 0;
+    tick();
+  });
 
   /* =====================================================================
      SAUVEGARDE / RESTAURATION DES RÉGLAGES
@@ -4012,6 +4764,7 @@
   document.addEventListener('keydown', (e) => {
     const t = e.target;
     const tag = t && t.tagName;
+    if (sleeping){ e.preventDefault(); wakeFromSleep(); return; }
     if (itemModal.classList.contains('show')){ if (e.key === 'Escape') closeItemModal(); return; }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)){
       if (e.key === 'Escape') t.blur();
@@ -4061,6 +4814,7 @@
           id:m.id, type:m.type, name:m.name || 'Sans nom',
           duration: m.type === 'video' ? null : num(m.duration, S.defaultDuration, 1, 600),
           order:playlist.length, enabled:m.enabled !== false, from:m.from || '', to:m.to || '',
+          slots: Array.isArray(m.slots) ? m.slots : [],
           url: needsFile ? URL.createObjectURL(byId[m.id]) : null
         });
       });
@@ -4073,18 +4827,27 @@
 
     renderPlaylist();
     updateSpecialButtons();
+    updateSleep();   // avant l'horloge : rien n'est téléchargé si la TV démarre en veille
     startClock();
     buildTicker();
     renderServices();
     if (wx){ onWeatherData(false); svcSet('weather', true, 'données en mémoire de ' + new Date(wx.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })); }
     if (!wx || Date.now() - wx.at > 10 * 60e3) updateWeather();
+    if (calendar) svcSet('calendar', true, calendar.periods.length + ' périodes de vacances en mémoire');
+    if (vig) computeAlerts();
+    updateCalendar(false);
     updateAlerts();
-    refreshLigue1(false);
+    $('busKey').value = S.bus.key;
+    renderBusStops();
+    checkSlots();
 
     if (!playlist.length){ showNothing(); }
+    else if (sleeping) sleepResume = true;   // la lecture démarrera au réveil
     else if (S.autoPlay || body.classList.contains('tv')){ player.playing = true; advance(1); requestWakeLock(); }
     else { showSlide(firstEligible(), false); }
     updateNowPlaying();
+    updateSleep();
+    if (!sleeping){ updateBus(false); refreshLigue1(false); }
   }
 
   init();
