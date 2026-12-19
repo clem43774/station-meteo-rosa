@@ -1,0 +1,80 @@
+{
+ "genere": "2026-12-15T08:10:41Z",
+ "vigilance": {
+  "departement": "Essonne",
+  "source": "Météo-France via MeteoAlarm",
+  "periodes": []
+ },
+ "calendrier": {
+  "academie": "Versailles",
+  "zone": "C",
+  "periodes": [
+   {
+    "nom": "Vacances d'Été",
+    "debut": "2026-07-03T22:00:00+00:00",
+    "fin": "2026-08-31T22:00:00+00:00"
+   },
+   {
+    "nom": "Vacances de la Toussaint",
+    "debut": "2026-10-16T22:00:00+00:00",
+    "fin": "2026-11-01T23:00:00+00:00"
+   },
+   {
+    "nom": "Vacances de Noël",
+    "debut": "2026-12-18T23:00:00+00:00",
+    "fin": "2027-01-03T23:00:00+00:00"
+   },
+   {
+    "nom": "Vacances d'Hiver",
+    "debut": "2027-02-05T23:00:00+00:00",
+    "fin": "2027-02-21T23:00:00+00:00"
+   },
+   {
+    "nom": "Vacances de Printemps",
+    "debut": "2027-04-02T22:00:00+00:00",
+    "fin": "2027-04-18T22:00:00+00:00"
+   },
+   {
+    "nom": "Pont de l'Ascension",
+    "debut": "2027-05-06T22:00:00+00:00",
+    "fin": "2027-05-06T22:00:00+00:00"
+   },
+   {
+    "nom": "Vacances d'Été",
+    "debut": "2027-07-02T22:00:00+00:00",
+    "fin": "2027-09-01T22:00:00+00:00"
+   },
+   {
+    "nom": "Vacances de la Toussaint",
+    "debut": "2027-10-22T22:00:00+00:00",
+    "fin": "2027-11-07T23:00:00+00:00"
+   },
+   {
+    "nom": "Vacances de Noël",
+    "debut": "2027-12-17T23:00:00+00:00",
+    "fin": "2028-01-02T23:00:00+00:00"
+   },
+   {
+    "nom": "Vacances d'Hiver",
+    "debut": "2028-02-11T23:00:00+00:00",
+    "fin": "2028-02-27T23:00:00+00:00"
+   },
+   {
+    "nom": "Vacances de Printemps",
+    "debut": "2028-04-14T22:00:00+00:00",
+    "fin": "2028-05-01T22:00:00+00:00"
+   },
+   {
+    "nom": "Pont de l'Ascension",
+    "debut": "2028-05-24T22:00:00+00:00",
+    "fin": "2028-05-28T22:00:00+00:00"
+   },
+   {
+    "nom": "Début des Vacances d'Été",
+    "debut": "2028-07-03T22:00:00+00:00",
+    "fin": "2028-07-03T22:00:00+00:00"
+   }
+  ]
+ },
+ "erreurs": []
+}
