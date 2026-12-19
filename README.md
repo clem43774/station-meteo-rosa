@@ -6,9 +6,10 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège : ph
 
 - **Régie** : ouvrir la page, ajouter les médias, tout se règle dans **⚙ Réglages** (onglets Diaporama, Écran, Horaires, Cantine, Flash info, Anniversaires, Tableur).
 - **Diffusion** : bouton **📺 Lancer la diffusion** (ou touche `T`). Pour un PC branché à la TV, activer « Lancer la lecture à l'ouverture » et « Ouvrir directement en mode diffusion », ou ouvrir `vitrine.html?tv`.
-- Les médias et réglages sont stockés dans le navigateur. **Réglages › Diaporama › Exporter** permet de recopier réglages, menus et flash infos sur un autre poste.
+- Les médias et réglages sont stockés dans le navigateur. **Réglages › Diaporama › Sauvegarde complète** les met tous dans un seul fichier `.rosatv` (diapos, photos, vidéos, affiches, réglages, menus, flash infos, anniversaires) ; **Restaurer…** remet tout en place sur le même poste ou sur un autre (« Réglages seuls » donne un petit fichier `.json` sans les médias). La page rappelle la date de la dernière sauvegarde complète.
+- **Code de verrouillage** (Réglages › Diaporama) : un code de 4 à 8 chiffres à taper pour quitter la diffusion, mettre en pause, changer de diapo ou utiliser la régie. Lancer la diffusion reste possible sans code. La régie se reverrouille au lancement de la diffusion et après 15 minutes sans utilisation (2 minutes en diffusion) ; 5 erreurs bloquent la saisie une minute. Le code n'est gardé que sur l'ordinateur (empreinte, pas le code lui-même) et n'entre pas dans les sauvegardes.
 - **Affiches** : bouton **🎨 Créer une affiche** (titre, texte, ligne du bas, pictogramme, image facultative, 7 jeux de couleurs, 3 dispositions). Le texte s'ajuste tout seul à la taille de l'écran. ✎ sur la vignette pour la durée, les dates et les créneaux.
-- **Diapos automatiques** (Réglages › Diaporama) : menu du jour, météo détaillée, Ligue 1, anniversaires du jour, compte à rebours, prochains bus, agenda du collège. Elles se mettent à jour seules et sont sautées quand elles n'ont rien à montrer.
+- **Diapos automatiques** (Réglages › Diaporama) : menu du jour, météo détaillée, Ligue 1, anniversaires du jour, compte à rebours, prochains bus, agenda du collège, affiches du tableur, galerie photos. Elles se mettent à jour seules et sont sautées quand elles n'ont rien à montrer.
 - **Anniversaires** : saisie élève par élève ou import d'une liste (copier-coller depuis un tableur ou fichier CSV : `nom ; classe ; jj/mm/aaaa`). Encadré « Joyeux anniversaire » à l'écran ; les anniversaires du week-end sont fêtés le vendredi (ou le lundi, au choix).
 - **Services en ligne, sans clé ni inscription** :
   - météo : [Open-Meteo](https://open-meteo.com) (actuel, heure par heure, 5 jours) — rafraîchie toutes les 15 min, gardée en mémoire si internet coupe ;
@@ -28,8 +29,15 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège : ph
   | Menus | **Date**, Entrée, **Plat**, Accompagnement, Fromage, Dessert |
   | Anniversaires | Prénom, **Nom**, Classe, **Date de naissance** |
   | Agenda | **Date**, Heure, Fin, **Événement**, Lieu |
+  | Affiches | **Titre**, Texte, Ligne du bas, Pictogramme, Couleur, Image, Disposition, Du, Au |
+  | Galerie | **Image**, Légende, Du, Au |
 
   Les données saisies dans la page restent affichées en plus ; un menu du tableur passe avant celui saisi dans la page pour le même jour.
+- **Affiches du tableur** : chaque ligne de l'onglet « Affiches » devient une affiche, mise en page comme celles du bouton 🎨 (couleur : rose, bleu, vert, jaune, ardoise, blanc ou nuit ; disposition de l'image : droite, haut ou fond ; Du / Au pour la période d'affichage). La diapo « Affiches du tableur » les montre l'une après l'autre (12 s chacune, réglable avec ✎).
+- **Galerie photos** : une photo par ligne de l'onglet « Galerie » (ou plusieurs liens dans la même case), en plein écran avec sa légende. La diapo en montre 8 par passage (réglable) et reprend la suite au passage suivant. Une image introuvable est sautée.
+- **Liens d'images acceptés** (affiches et galerie) : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien de partage Dropbox, fichier d'un dépôt GitHub, ou adresse directe d'une image (.jpg, .png…). Les photos ne sont pas copiées : la TV les télécharge à chaque passage (pensez à des photos de taille raisonnable).
+
+  ⚠️ **Droit à l'image** : ne publiez que des photos d'élèves dont les familles ont donné leur accord (autorisation de diffusion), et aucun document confidentiel : toute personne qui a le lien du tableur ou d'une photo peut la voir.
 - **Agenda** : diapo « Agenda du collège » (7, 14 ou 31 jours) et événements du jour dans le flash info. Sources : l'onglet « Agenda » du tableur et, en option, un calendrier iCal (voir plus bas).
 - **Réglages › Diaporama › État des services** affiche un voyant par service et un bouton « Tester maintenant » pour vérifier depuis le réseau du collège.
 
@@ -50,7 +58,7 @@ Pour reprendre un Google Agenda ou le calendrier de l'ENT : copiez son adresse a
 
 ### Mises à jour automatiques et relance de secours
 
-- La page porte un numéro de version. Si la TV ouvre la page **depuis une adresse web**, chaque nouvelle version publiée s'installe toute seule (rechargement à un moment calme : veille, écran d'attente ou passage à la diapo suivante, jamais quand quelqu'un se sert de la régie). Le plus simple : activer GitHub Pages (**Settings › Pages › Deploy from a branch › `main` / root**) et ouvrir `https://clem43774.github.io/station-meteo-rosa/vitrine.html?tv` sur la TV. Les médias et réglages, rangés dans le navigateur, sont liés à l'adresse : il faut les réimporter une fois (Réglages › Diaporama › Exporter / Importer) si l'adresse change.
+- La page porte un numéro de version. Si la TV ouvre la page **depuis une adresse web**, chaque nouvelle version publiée s'installe toute seule (rechargement à un moment calme : veille, écran d'attente ou passage à la diapo suivante, jamais quand quelqu'un se sert de la régie). Le plus simple : activer GitHub Pages (**Settings › Pages › Deploy from a branch › `main` / root**) et ouvrir `https://clem43774.github.io/station-meteo-rosa/vitrine.html?tv` sur la TV. Les médias et réglages, rangés dans le navigateur, sont liés à l'adresse : il faut les recopier une fois (Réglages › Diaporama › Sauvegarde complète, puis Restaurer… à la nouvelle adresse) si l'adresse change.
 - Si la page est un **fichier** sur l'ordinateur, elle ne peut pas se remplacer seule : Réglages › Diaporama affiche alors « Nouvelle version disponible » avec un lien de téléchargement.
 - Relance de secours : une diapo qui ne passe plus est sautée ; après 3 blocages en 30 minutes, ou si la mémoire du navigateur sature, la page se relance et reprend la diffusion là où elle en était. Option « Relancer la page chaque nuit » (activée par défaut).
 - Une page web ne peut pas se relancer si le navigateur entier a planté. Pour une TV, lancez le navigateur en **mode kiosque** : plein écran permanent, que les relances automatiques conservent (le plein écran du bouton « Lancer la diffusion », lui, se perd à chaque rechargement ; les relances non urgentes attendent alors la veille). Raccourci Windows pour Chrome ou Edge :
@@ -60,3 +68,13 @@ Pour reprendre un Google Agenda ou le calendrier de l'ENT : copiez son adresse a
   ```
 
   Placé dans le dossier « Démarrage » de Windows (touches Windows + R, `shell:startup`), il relance aussi la diffusion après une coupure de courant. Alt + F4 pour quitter le mode kiosque.
+
+### Code de verrouillage oublié
+
+Le code se trouve seulement dans le navigateur de l'ordinateur de la TV. Pour l'effacer : sur cet ordinateur, ouvrir la page, appuyer sur **F12** (outils de développement), onglet **Console**, taper la ligne suivante puis Entrée, et recharger la page (F5) :
+
+```
+localStorage.removeItem('rosaTvLock')
+```
+
+La régie redevient libre ; enregistrez un nouveau code dans Réglages › Diaporama. (En mode kiosque, quitter d'abord avec Alt + F4 et ouvrir la page normalement.)

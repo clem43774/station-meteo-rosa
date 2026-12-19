@@ -27,6 +27,14 @@ ONGLETS = [
         ['07/01/2027', '17:30', '19:00', 'Conseil de classe 3e B', 'Salle 12'],
         ['15/01/2027', '', '', 'Sortie au musée du Louvre (5e)', ''],
     ]),
+    ('Affiches', ['Titre', 'Texte', 'Ligne du bas', 'Pictogramme', 'Couleur', 'Image', 'Disposition', 'Du', 'Au'],
+     [24, 44, 30, 12, 11, 40, 12, 13, 13], [
+        ['Portes ouvertes', 'Venez découvrir le collège, ses classes et ses projets !', 'Samedi 16 janvier · 9 h – 12 h', '🎉', 'rose', '', '', '04/01/2027', '16/01/2027'],
+        ['Club échecs', 'Tous les jeudis midi en salle 14. Débutants bienvenus.', '', '♟️', 'bleu', '', '', '', ''],
+    ]),
+    ('Galerie', ['Image', 'Légende', 'Du', 'Au'], [60, 36, 13, 13], [
+        ['(collez ici le lien de partage Google Drive de la photo)', 'Cross du collège', '', ''],
+    ]),
 ]
 
 wb = Workbook()

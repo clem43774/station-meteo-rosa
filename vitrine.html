@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261215-1241-0f0910">
+<meta name="vitrine-version" content="20261219-1445-8fbc4b">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Diffusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -515,6 +515,36 @@
   .toast-btn{ border:none; background:none; color:var(--accent); font-weight:700; cursor:pointer; padding:2px 4px; }
   .toast-x{ border:none; background:none; color:var(--dim); cursor:pointer; padding:2px 4px; }
 
+
+  /* Pages successives : galerie photos, affiches du tableur */
+  .paged{ background:#000; }
+  .paged > .page{ position:absolute; top:0; left:0; right:0; bottom:0; opacity:0; transition:opacity .9s ease; }
+  .paged > .page.on{ opacity:1; }
+  .page-count{ position:absolute; right:1.4em; top:1.2em; z-index:3; font-size:1.25em; font-weight:700; padding:.2em .8em; border-radius:999px; background:rgba(0,0,0,.5); color:#fff; font-variant-numeric:tabular-nums; }
+  .gal-bg{ position:absolute; top:-6%; left:-6%; right:-6%; bottom:-6%; background-size:cover; background-position:center; filter:blur(3em) brightness(.45); }
+  .gal-img{ position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; }
+  .page.on .gal-img{ animation:galZoom var(--zoom, 8s) ease-out both; }
+  @keyframes galZoom{ from{ transform:scale(1); } to{ transform:scale(1.05); } }
+  .gal-cap{ position:absolute; left:2.2em; bottom:2em; max-width:72%; padding:.5em 1.1em; border-radius:.5em; background:rgba(0,0,0,.62); color:#fff; font-size:2.1em; font-weight:700; line-height:1.25; }
+  .gal-msg{ position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4em; font-size:2.4em; text-align:center; padding:2em; background:#0c1a2b; }
+  .thumb-icon.gallery{ background:linear-gradient(135deg,#1f5f5b,#081614); }
+  .thumb-icon.sheetposters{ background:linear-gradient(135deg,#a3164f,#2a0a18); }
+  .frame[data-slide="gallery"] .canteen-card,.frame[data-slide="gallery"] .culture-card,.frame[data-slide="gallery"] .birthday-card,.frame[data-slide="sheetposters"] .canteen-card,.frame[data-slide="sheetposters"] .culture-card,.frame[data-slide="sheetposters"] .birthday-card{ display:none; }
+  /* Code de verrouillage */
+  .lock-backdrop{ position:fixed; top:0; left:0; right:0; bottom:0; z-index:8000; display:none; align-items:center; justify-content:center; background:rgba(8,9,12,.93); padding:20px; }
+  .lock-backdrop.show{ display:flex; }
+  body.tv.hide-cursor .lock-backdrop,body.tv.hide-cursor .lock-backdrop *{ cursor:auto !important; }
+  .lock-box{ width:min(330px,100%); align-items:center; text-align:center; }
+  .lock-box h2{ margin:0; font-size:17px; }
+  .lock-icon{ font-size:38px; line-height:1; }
+  .lock-input{ width:100%; text-align:center; font-size:26px; letter-spacing:.35em; font-family:var(--font-mono); }
+  .lock-pad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; }
+  .lock-pad .btn{ font-size:19px; padding:11px 0; justify-content:center; }
+  .lock-box .modal-foot{ width:100%; }
+  .lock-box.shake{ animation:lockShake .35s; }
+  @keyframes lockShake{ 25%{ transform:translateX(-9px); } 75%{ transform:translateX(9px); } }
+  .lock-set .field.num{ width:120px; }
+
   /* ================= MODE DIFFUSION (TV) ================= */
   body.tv .topbar,body.tv .toolbar,body.tv .playlist,body.tv .drawer{ display:none; }
   body.tv .main{ padding:0; gap:0; }
@@ -531,7 +561,7 @@
   }
   @media (prefers-reduced-motion:reduce){
     .layer,.idle{ transition:none; }
-    .swap,.alert-card{ animation:none; }
+    .swap,.alert-card,.page.on .gal-img{ animation:none; }
   }
 </style>
 </head>
@@ -547,10 +577,11 @@
     <div class="topbar-actions">
       <button class="btn" id="addBtn" type="button" title="Photos, vidéos MP4 ou PDF (chaque page devient une diapo)">＋ Ajouter des médias</button>
       <button class="btn" id="posterBtn" type="button" title="Une annonce en quelques secondes : titre, texte, image, couleurs">🎨 Créer une affiche</button>
+      <button class="btn" id="lockBtn" type="button" title="Verrouiller la régie : le code sera demandé" hidden>🔒</button>
       <button class="btn" id="settingsBtn" type="button" aria-expanded="false">⚙ Réglages</button>
       <button class="btn btn-accent" id="tvBtn" type="button" title="Affichage plein écran pour la TV (touche T)">📺 Lancer la diffusion</button>
       <input type="file" id="fileInput" multiple accept="image/*,video/*,application/pdf,.pdf,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.mov,.m4v">
-      <input type="file" id="importInput" accept="application/json,.json">
+      <input type="file" id="importInput" accept=".rosatv,application/json,.json">
     </div>
   </header>
 
@@ -732,6 +763,18 @@
                 <span class="sp-text">Agenda du collège<small>Événements des prochains jours (onglet « Tableur »).</small></span>
                 <button class="btn btn-sm" type="button" data-special="agenda">Ajouter</button>
               </div>
+              <div class="special">
+                <span class="sp-icon">📌</span>
+                <span class="sp-text">Affiches du tableur<small>Les affiches de l'onglet « Affiches » du tableur partagé, l'une après l'autre.</small></span>
+                <button class="btn btn-sm" type="button" data-special="sheetposters">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">📸</span>
+                <span class="sp-text">Galerie photos<small>Les photos de l'onglet « Galerie » du tableur partagé.</small></span>
+                <button class="btn btn-sm" type="button" data-special="gallery">Ajouter</button>
+              </div>
+              <div class="row"><label for="sGalPer">Photos de la galerie à chaque passage</label><input class="field num" id="sGalPer" type="number" min="1" max="50" data-bind="gallery.perPass" data-min="1" data-max="50"></div>
+              <p class="hint">La galerie reprend là où elle s'était arrêtée au passage suivant. La durée de chaque photo ou affiche se règle avec ✎ sur la vignette.</p>
             </div>
 
             <div class="section">
@@ -754,13 +797,29 @@
               <p class="hint">Un voyant rouge au collège signifie que le service ne répond pas : vérifiez la connexion internet ou demandez si le filtrage du réseau de l'établissement le bloque.</p>
             </div>
 
-            <div class="section">
-              <h3>Sauvegarde des réglages</h3>
-              <p class="hint">Exporte les réglages, les menus de la cantine et les flash infos dans un fichier, pour les recopier sur un autre ordinateur. Les photos et vidéos ne sont pas incluses.</p>
+            <div class="section lock-set">
+              <h3>Code de verrouillage</h3>
+              <p class="hint">Avec un code, il faut le taper pour quitter la diffusion, mettre en pause, changer de diapo ou utiliser la régie. Lancer la diffusion reste possible sans code. La régie se reverrouille au lancement de la diffusion et après 15 minutes sans utilisation.</p>
+              <p class="hint" id="lockState"></p>
+              <div class="row"><label for="lockNew">Nouveau code (4 à 8 chiffres)</label><input class="field num" id="lockNew" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+              <div class="row"><label for="lockNew2">Retapez le code</label><input class="field num" id="lockNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
               <div class="btn-row">
-                <button class="btn btn-sm" type="button" id="exportBtn">⬇ Exporter</button>
-                <button class="btn btn-sm" type="button" id="importBtn">⬆ Importer</button>
+                <button class="btn btn-sm btn-accent" type="button" id="lockSave">Enregistrer le code</button>
+                <button class="btn btn-sm" type="button" id="lockNow">🔒 Verrouiller maintenant</button>
+                <button class="btn btn-sm btn-danger" type="button" id="lockDel">Supprimer le code</button>
               </div>
+              <p class="hint">Le code est propre à cet ordinateur et n'est pas mis dans les sauvegardes. Il empêche les manipulations, mais ne protège pas d'une personne qui a la main sur l'ordinateur. Code oublié : voir « Code de verrouillage oublié » dans le README du dépôt.</p>
+            </div>
+
+            <div class="section">
+              <h3>Sauvegarde complète</h3>
+              <p class="hint">Un seul fichier avec tout : diapos, photos, vidéos, affiches, réglages, menus, flash infos et anniversaires. Gardez-le sur une clé USB ou un espace partagé : en cas de panne ou de changement d'ordinateur, « Restaurer » remet tout en place.</p>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-accent" type="button" id="backupBtn">⬇ Sauvegarde complète</button>
+                <button class="btn btn-sm" type="button" id="exportBtn" title="Fichier léger, sans les photos ni les vidéos">⬇ Réglages seuls</button>
+                <button class="btn btn-sm" type="button" id="importBtn">⬆ Restaurer…</button>
+              </div>
+              <p class="hint" id="backupInfo"></p>
               <p class="hint" id="storageInfo"></p>
             </div>
 
@@ -898,7 +957,7 @@
           <div class="pane" data-pane="sheet">
             <div class="section">
               <h3>Tableur partagé (Google Sheets)</h3>
-              <p class="hint">Plusieurs personnes peuvent remplir les flash info, les menus, les anniversaires et l'agenda dans un même tableur Google : la TV le relit toute seule toutes les 10 minutes, sans toucher à cet ordinateur. Ce qui est saisi dans cette page reste affiché en plus.</p>
+              <p class="hint">Plusieurs personnes peuvent remplir les flash info, les menus, les anniversaires, l'agenda, les affiches et la galerie photos dans un même tableur Google : la TV le relit toute seule toutes les 10 minutes, sans toucher à cet ordinateur. Ce qui est saisi dans cette page reste affiché en plus.</p>
               <ol class="steps">
                 <li>Téléchargez le <a id="sheetModel" target="_blank" rel="noopener">modèle de tableur</a>, ouvrez-le dans Google Drive puis « Fichier › Enregistrer au format Google Sheets » (ou créez vous-même les onglets décrits plus bas).</li>
                 <li>Bouton « Partager » › Accès général : <b>Tous les utilisateurs disposant du lien</b>, rôle <b>Lecteur</b>. Pour modifier, ajoutez vos collègues comme éditeurs.</li>
@@ -914,7 +973,11 @@
                   <tr><td>Menus</td><td><b>Date</b> · Entrée · <b>Plat</b> · Accompagnement · Fromage · Dessert</td></tr>
                   <tr><td>Anniversaires</td><td>Prénom · <b>Nom</b> · Classe · <b>Date de naissance</b> <small>(jj/mm/aaaa ou jj/mm)</small></td></tr>
                   <tr><td>Agenda</td><td><b>Date</b> · Heure · Fin · <b>Événement</b> · Lieu</td></tr>
+                  <tr><td>Affiches</td><td><b>Titre</b> · Texte · Ligne du bas · Pictogramme · Couleur · Image · Disposition · Du · Au <small>(couleur : rose, bleu, vert, jaune, ardoise, blanc ou nuit ; disposition : droite, haut ou fond ; une ligne sans titre peut n'avoir que du texte)</small></td></tr>
+                  <tr><td>Galerie</td><td><b>Image</b> · Légende · Du · Au <small>(un lien par ligne, ou plusieurs liens dans la même case)</small></td></tr>
                 </table>
+                <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
+                <p class="hint warn">Droit à l'image : ne mettez que des photos d'élèves dont les familles ont donné leur accord. Les liens sont lisibles par toute personne qui les connaît : pas de documents confidentiels.</p>
                 <p class="hint">Les colonnes en gras sont obligatoires ; l'ordre des colonnes et les majuscules ne comptent pas. Un onglet absent est simplement ignoré.</p>
               </details>
             </div>
@@ -1018,6 +1081,20 @@
   </div>
 </div>
 
+<div class="lock-backdrop" id="lockModal">
+  <div class="modal lock-box" id="lockBox" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-icon">🔒</div>
+    <h2 id="lockTitle">Régie verrouillée</h2>
+    <p class="hint" id="lockMsg">Tapez le code pour continuer.</p>
+    <input class="field lock-input" id="lockInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Code">
+    <div class="lock-pad" id="lockPad"></div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" type="button" id="lockCancel">Annuler</button>
+      <button class="btn btn-sm btn-accent" type="button" id="lockTv">📺 Lancer la diffusion</button>
+    </div>
+  </div>
+</div>
+
 <div class="sleep-screen" id="sleepScreen" aria-hidden="true"><div class="sleep-text" id="sleepText"></div></div>
 <div class="toasts" id="toasts"></div>
 
@@ -1058,8 +1135,13 @@
     birthday: ['Anniversaires du jour', 10],
     countdown:['Compte à rebours', 10],
     bus:      ['Prochains bus', 15],
-    agenda:   ['Agenda du collège', 12]
+    agenda:   ['Agenda du collège', 12],
+    // durée de CHAQUE affiche / photo
+    sheetposters:['Affiches du tableur', 12],
+    gallery:  ['Galerie photos', 8]
   };
+  // diapos faites de plusieurs pages qui se succèdent
+  const PAGED = { sheetposters:true, gallery:true };
 
   // [français, anglais, espagnol, allemand]
   const VOCAB = [
@@ -1820,6 +1902,7 @@
     bus: { key:'', stops:[], lines:{} },
     sheet: { url:'' },
     agenda: { ticker:true, days:7 },
+    gallery: { perPass:8 },
     autoReload: true
   };
 
@@ -1997,6 +2080,7 @@
     return null;
   }
   function durationOf(item){
+    if (PAGED[item.type]) return perPage(item) * Math.max(1, item._pages || pagedCount(item.type));
     if (SPECIALS[item.type]) return item.duration || SPECIALS[item.type][1];
     return item.duration || S.defaultDuration;
   }
@@ -2016,6 +2100,8 @@
       if (!busUpcoming().length) return { ok:false, why: busLive() || plan ? 'Aucun bus dans les 3 h' : PLAN.error ? 'Horaires indisponibles' : 'Chargement…' };
     }
     if (item.type === 'agenda' && !agendaUpcoming(S.agenda.days).length) return { ok:false, why:'Aucun événement à venir' };
+    if (item.type === 'sheetposters' && !sheetPostersNow().length) return { ok:false, why: sheetRows('posters').length ? 'Aucune affiche en cours' : 'Onglet « Affiches » vide' };
+    if (item.type === 'gallery' && !galleryNow().length) return { ok:false, why: sheetRows('gallery').length ? 'Photos inaccessibles' : 'Onglet « Galerie » vide' };
     if (item.type === 'weather' && !wx) return { ok:false, why:'Météo indisponible' };
     if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.error ? 'Ligue 1 indisponible' : 'Chargement…' };
     if (item.type === 'birthday' && !birthdaysToday().length) return { ok:false, why:"Pas d'anniversaire aujourd'hui" };
@@ -2030,6 +2116,7 @@
   }
 
   async function addFiles(fileList){
+    if (isLocked()){ toast('Régie verrouillée : tapez le code avant d\'ajouter des médias.', { type:'error' }); return; }
     const files = Array.from(fileList || []);
     const ok = files.filter((f) => kindOf(f));
     const ignored = files.length - ok.length;
@@ -2219,7 +2306,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2270,7 +2357,7 @@
 
       const foot = el('div', 'thumb-foot');
       foot.appendChild(el('span', 'thumb-name', item.name));
-      foot.appendChild(el('span', 'thumb-dur', item.type === 'video' ? 'vidéo' : durationOf(item) + ' s'));
+      foot.appendChild(el('span', 'thumb-dur', item.type === 'video' ? 'vidéo' : PAGED[item.type] ? pagedCount(item.type) + ' × ' + perPage(item) + ' s' : durationOf(item) + ' s'));
       t.appendChild(foot);
       stripEl.appendChild(t);
     });
@@ -2388,7 +2475,8 @@
     $('itemName').value = item.name;
     $('itemDurRow').hidden = item.type === 'video';
     $('itemPosterRow').hidden = item.type !== 'poster';
-    $('itemDur').value = durationOf(item);
+    $('itemDur').value = PAGED[item.type] ? perPage(item) : durationOf(item);
+    document.querySelector('label[for="itemDur"]').textContent = item.type === 'gallery' ? 'Durée de chaque photo' : item.type === 'sheetposters' ? 'Durée de chaque affiche' : "Durée d'affichage";
     $('itemOn').checked = item.enabled !== false;
     $('itemFrom').value = item.from || '';
     $('itemTo').value = item.to || '';
@@ -2558,6 +2646,8 @@
     } else if (item.type === 'poster'){
       renderPosterSlide(layer, item);
       ready = Promise.resolve();
+    } else if (PAGED[item.type]){
+      ready = renderPagedSlide(layer, item);
     } else {
       renderHtmlSlide(item.type, layer);
       ready = Promise.resolve();
@@ -2569,6 +2659,8 @@
 
     ready.then(() => {
       if (tok !== player.token){ destroyLayer(layer); return; }
+      // galerie dont aucune photo n'a pu être chargée : on passe (elle est écartée un moment)
+      if (layer._empty && player.playing){ destroyLayer(layer); renderPlaylist(); advance(1); return; }
       // fondu enchaîné : la nouvelle diapo apparaît, l'ancienne disparaît ensuite
       const old = Array.prototype.filter.call(mediaEl.querySelectorAll('.layer'), (l) => l !== layer);
       old.forEach((l) => { const ov = l.querySelector('video'); if (ov) ov.pause(); });
@@ -2745,6 +2837,8 @@
   function enterTv(){
     closeDrawer();
     body.classList.add('tv');
+    // avec un code : la régie se reverrouille dès le lancement de la diffusion
+    if (LOCK.conf){ LOCK.open = false; applyLock(); }
     // lancement manuel pendant les heures de veille : on laisse 10 minutes d'affichage
     if (S.sleep.on && sleepState().asleep) sleepWakeUntil = Date.now() + 10 * 60e3;
     const de = document.documentElement;
@@ -2761,11 +2855,16 @@
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     tvFullscreen = false;
     updateSleep();
+    applyLock();
   }
   function toggleTv(){ if (isTv()) exitTv(); else enterTv(); }
   document.addEventListener('fullscreenchange', () => {
     // Échap quitte le plein écran : on quitte aussi le mode diffusion
-    if (!document.fullscreenElement && tvFullscreen){ tvFullscreen = false; exitTv(); }
+    if (!document.fullscreenElement && tvFullscreen){
+      tvFullscreen = false;
+      // verrouillé : on reste en diffusion (sans plein écran) ; le code est demandé pour en sortir
+      if (isLocked()) pokeTvUi(); else exitTv();
+    }
   });
   function pokeTvUi(){
     if (!isTv()) return;
@@ -2791,13 +2890,17 @@
     const b = e.target.closest('[data-cmd]');
     if (!b) return;
     const cmd = b.dataset.cmd;
+    if (e.detail > 0) b.blur();
+    if (isLocked()){ askPin(() => runCmd(cmd)); return; }
+    runCmd(cmd);
+  });
+  function runCmd(cmd){
     if (cmd === 'play') togglePlay();
     else if (cmd === 'next') next();
     else if (cmd === 'prev') prev();
     else if (cmd === 'menu') toggleCanteenOverlay();
     else if (cmd === 'exit-tv') exitTv();
-    if (e.detail > 0) b.blur(); // garde les raccourcis clavier utilisables après un clic
-  });
+  }
 
   /* =====================================================================
      ENCADRÉS : positions (glisser-déposer sur l'aperçu) et tailles
@@ -2956,6 +3059,8 @@
     $('settingsBtn').setAttribute('aria-expanded', 'true');
     if (tab) selectTab(tab);
     refreshStorageInfo();
+    renderBackupInfo();
+    renderLockState();
   }
   function closeDrawer(){
     drawer.classList.remove('open');
@@ -5203,8 +5308,40 @@
     birthdays: { names:['Anniversaires', 'Anniversaire'], label:'Anniversaires',
                  cols:{ first:['prenom'], name:['nom', 'eleve', 'nom et prenom', 'prenom et nom', 'prenom nom'], cls:['classe'], date:['date de naissance', 'naissance', 'ne le', 'nee le', 'ne e le', 'anniversaire', 'date'] }, need:['date'] },
     agenda:    { names:['Agenda', 'Evenements', 'Événements'], label:'Agenda',
-                 cols:{ date:['date', 'jour'], time:['heure', 'horaire', 'debut', 'heure de debut'], end:['fin', 'heure de fin'], title:['evenement', 'evenements', 'titre', 'quoi', 'objet', 'intitule'], place:['lieu', 'salle', 'ou'] }, need:['date', 'title'] }
+                 cols:{ date:['date', 'jour'], time:['heure', 'horaire', 'debut', 'heure de debut'], end:['fin', 'heure de fin'], title:['evenement', 'evenements', 'titre', 'quoi', 'objet', 'intitule'], place:['lieu', 'salle', 'ou'] }, need:['date', 'title'] },
+    posters:   { names:['Affiches', 'Affiche'], label:'Affiches',
+                 cols:{ title:['titre', 'title'], text:['texte', 'description', 'contenu'], foot:['ligne du bas', 'bas', 'pied', 'infos', 'informations'], emoji:['pictogramme', 'emoji', 'icone', 'picto'], theme:['couleur', 'couleurs', 'theme'], img:['image', 'lien image', 'photo', 'illustration', 'lien'], layout:['disposition', 'mise en page', 'position image'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['title'] },
+    gallery:   { names:['Galerie', 'Galerie photos', 'Photos'], label:'Galerie',
+                 cols:{ img:['image', 'images', 'photo', 'photos', 'lien', 'liens', 'lien image', 'url'], caption:['legende', 'legendes', 'titre', 'texte', 'description'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['img'] }
   };
+  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)' };
+  // couleurs écrites dans le tableur → thèmes d'affiche
+  const THEME_WORDS = [['nuit', ['nuit', 'marine', 'noir', 'sombre']], ['rose', ['rose', 'framboise', 'rouge', 'college']], ['ocean', ['ocean', 'bleu', 'mer']],
+    ['foret', ['foret', 'vert']], ['soleil', ['soleil', 'jaune', 'orange']], ['ardoise', ['ardoise', 'gris', 'tableau']], ['blanc', ['blanc', 'clair']]];
+  function themeOf(s, i){
+    const f = fold(s || '');
+    const hit = f && THEME_WORDS.find((t) => t[1].some((w) => f.indexOf(w) !== -1));
+    return hit ? hit[0] : ['rose', 'nuit', 'ocean', 'foret'][i % 4];
+  }
+  function layoutOf(s){
+    const f = fold(s || '');
+    return /fond|arriere/.test(f) ? 'bg' : /haut|dessus/.test(f) ? 'top' : 'side';
+  }
+  // lien de partage → adresse de l'image elle-même (Google Drive, Dropbox, GitHub)
+  function imageUrl(u){
+    u = String(u || '').trim();
+    if (!/^https?:\/\//i.test(u)) return '';
+    let m = /(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([A-Za-z0-9_-]{10,})/.exec(u);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1920';
+    m = /^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/.exec(u);
+    if (m) return 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2];
+    if (/^https?:\/\/(www\.)?dropbox\.com\//i.test(u)){
+      if (/[?&]dl=0/.test(u)) return u.replace(/([?&])dl=0/, '$1raw=1');
+      return /[?&](raw|dl)=1/.test(u) ? u : u + (u.indexOf('?') === -1 ? '?' : '&') + 'raw=1';
+    }
+    return u;
+  }
+  const imageUrls = (cell) => (String(cell || '').match(/https?:\/\/[^\s,;]+/g) || []).map(imageUrl).filter(Boolean);
   const SHEET = { busy:null, next:0 };
   // « var » et fonctions déclarées : utilisables par le menu et le bandeau dès le chargement de la page
   var sheet = store.json(SHEET_KEY, null);   // { id, at, tabs:{ flash:{ ok, msg, rows }, … } }
@@ -5292,6 +5429,14 @@
         const x = parseDay(get(r, 'date'));
         const name = [get(r, 'first'), get(r, 'name')].filter(Boolean).join(' ');
         if (x && name) out.push({ id:'sh-' + fold(name).replace(/\W+/g, '') + x.d + '-' + x.m, name, cls:get(r, 'cls'), d:x.d, m:x.m });
+      } else if (key === 'posters'){
+        const title = get(r, 'title'), text = get(r, 'text');
+        if (!title && !text) return;
+        out.push({ title, text, foot:get(r, 'foot'), emoji:get(r, 'emoji').slice(0, 8), theme:themeOf(get(r, 'theme'), out.length), layout:layoutOf(get(r, 'layout')),
+          img: imageUrls(get(r, 'img'))[0] || '', from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
+      } else if (key === 'gallery'){
+        const from = dayToIso(parseDay(get(r, 'from'))), to = dayToIso(parseDay(get(r, 'to'))), caption = get(r, 'caption');
+        imageUrls(get(r, 'img')).forEach((img) => out.push({ img, caption, from, to }));
       } else {
         const date = dayToIso(parseDay(get(r, 'date')));
         const title = get(r, 'title');
@@ -5380,7 +5525,7 @@
       row.appendChild(el('span', 'svc-dot' + (t.ok === true ? ' ok' : t.ok === false ? ' ko' : '')));
       row.appendChild(el('b', null, SHEET_TABS[k].label));
       const n = t.rows.length;
-      row.appendChild(el('span', null, t.ok === true ? n + (k === 'flash' ? ' message(s)' : k === 'menus' ? ' jour(s) de menu' : k === 'birthdays' ? ' élève(s)' : ' événement(s)') : t.msg || '—'));
+      row.appendChild(el('span', null, t.ok === true ? n + SHEET_UNITS[k] : t.msg || '—'));
       box.appendChild(row);
     });
     box.appendChild(el('p', 'hint', 'Lu à ' + new Date(sheet.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ', puis toutes les 10 minutes.'));
@@ -5412,6 +5557,9 @@
     return sheetRows('flash').filter((r) => (!r.from || r.from <= today) && (!r.to || r.to >= today)).map((r) => r.text);
   }
   function sheetMenu(iso){ return sheetRows('menus').find((r) => r.date === iso) || null; }
+  const inDates = (r, today) => (!r.from || r.from <= today) && (!r.to || r.to >= today);
+  function sheetPostersNow(){ const t = isoDate(new Date()); return sheetRows('posters').filter((r) => inDates(r, t)); }
+  function galleryNow(){ const t = isoDate(new Date()); return sheetRows('gallery').filter((r) => inDates(r, t) && !imgBad(r.img)); }
 
   $('sheetUrl').addEventListener('change', () => {
     S.sheet.url = $('sheetUrl').value.trim();
@@ -5546,7 +5694,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261215-1241-0f0910';
+  const VERSION = '20261219-1445-8fbc4b';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
@@ -5622,6 +5770,7 @@
   // appelée chaque seconde par l'horloge
   function watchdog(){
     const now = Date.now();
+    lockTick();
     // diapo qui ne passe plus (minuteur perdu, vidéo figée…) : on force la suivante
     if (player.token !== WD.token || !player.playing || player.idle || sleeping || canteenOverlay.classList.contains('show')){ WD.token = player.token; WD.at = now; }
     else {
@@ -5658,20 +5807,385 @@
 
 
   /* =====================================================================
-     SAUVEGARDE / RESTAURATION DES RÉGLAGES
+     DIAPOS EN PLUSIEURS PAGES : affiches du tableur, galerie photos
+     Les pages se suivent pendant la durée totale de la diapo : la pause,
+     la barre de progression et la surveillance fonctionnent comme ailleurs.
      ===================================================================== */
-  $('exportBtn').addEventListener('click', () => {
-    const data = {
-      app: 'rosa-tv', version: 2, exportedAt: new Date().toISOString(),
-      settings: S, canteenWeeks, flashMessages: messages, birthdays
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  var IMG_BAD = {};     // lien → heure jusqu'à laquelle on ne le retente pas
+  var GAL = { offset:0 };
+  function imgBad(url){ return !!(url && IMG_BAD[url] && Date.now() < IMG_BAD[url]); }
+  function perPage(item){ return item.duration || SPECIALS[item.type][1]; }
+  function pagedCount(type){
+    if (type === 'gallery') return Math.min(galleryNow().length, S.gallery.perPass) || 1;
+    return sheetPostersNow().length || 1;
+  }
+  // charge une image ; null si elle est introuvable ou trop lente
+  function loadImg(url, ms){
+    return new Promise((resolve) => {
+      const im = new Image();
+      let done = false;
+      const fin = (ok, retryMin) => {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        if (ok) delete IMG_BAD[url]; else IMG_BAD[url] = Date.now() + retryMin * 60e3;
+        resolve(ok ? im : null);
+      };
+      const t = setTimeout(() => fin(false, 10), ms || 10000);
+      im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).then(() => fin(true), () => fin(true)); };
+      im.onerror = () => fin(false, 60);
+      im.decoding = 'async';
+      im.referrerPolicy = 'no-referrer';
+      im.alt = '';
+      im.src = url;
+    });
+  }
+  // photos de ce passage : on reprend là où le passage précédent s'est arrêté
+  function galleryPass(){
+    const all = galleryNow();
+    if (!all.length) return [];
+    const n = Math.min(all.length, S.gallery.perPass);
+    const start = GAL.offset % all.length;
+    GAL.offset = (start + n) % all.length;
+    const out = [];
+    for (let k = 0; k < n; k++) out.push(all[(start + k) % all.length]);
+    return out;
+  }
+  const cssUrl = (u) => 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")';
+
+  async function renderPagedSlide(layer, item){
+    const gallery = item.type === 'gallery';
+    let list = gallery ? galleryPass() : sheetPostersNow();
+    const imgs = await Promise.all(list.map((p) => (p.img && !imgBad(p.img) ? loadImg(p.img, 10000) : Promise.resolve(null))));
+    let pages = list.map((p, i) => ({ p, im: imgs[i] }));
+    if (gallery) pages = pages.filter((x) => x.im);
+    item._pages = Math.max(1, pages.length);
+    layer.innerHTML = '';
+    const wrap = el('div', 'slide-html paged');
+    layer.appendChild(wrap);
+    if (!pages.length){
+      layer._empty = true;
+      const m = el('div', 'gal-msg');
+      m.appendChild(el('div', null, gallery ? '📸' : '📌'));
+      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : 'Aucune affiche en cours dans le tableur.'));
+      wrap.appendChild(m);
+      return;
+    }
+    const per = perPage(item);
+    const nodes = pages.map((x, i) => {
+      const pg = el('div', 'page' + (i === 0 ? ' on' : ''));
+      if (gallery){
+        pg.style.setProperty('--zoom', (per + 1) + 's');
+        const bg = el('div', 'gal-bg');
+        bg.style.backgroundImage = cssUrl(x.p.img);
+        pg.appendChild(bg);
+        x.im.className = 'gal-img';
+        pg.appendChild(x.im);
+        if (x.p.caption) pg.appendChild(el('div', 'gal-cap', x.p.caption));
+      } else {
+        pg.appendChild(posterNode(x.p, x.im ? x.p.img : null));
+      }
+      wrap.appendChild(pg);
+      return pg;
+    });
+    let count = null;
+    if (nodes.length > 1){ count = el('div', 'page-count', '1 / ' + nodes.length); wrap.appendChild(count); }
+    if (!gallery) fitPosters(layer);
+    // page affichée = temps écoulé dans la diapo ÷ durée d'une page
+    let cur = 0;
+    const iv = setInterval(() => {
+      if (player.currentId !== item.id || !layer.classList.contains('show') || mediaEl.lastElementChild !== layer) return;
+      const rem = player.timer ? player.deadline - performance.now() : player.remaining;
+      const k = clamp(Math.floor((player.total - rem) / (per * 1000)), 0, nodes.length - 1);
+      if (k === cur) return;
+      nodes[cur].classList.remove('on');
+      nodes[k].classList.add('on');
+      if (!gallery) fitPoster(nodes[k].firstChild);
+      if (count) count.textContent = (k + 1) + ' / ' + nodes.length;
+      cur = k;
+    }, 250);
+    layer._cleanup = () => clearInterval(iv);
+  }
+
+  /* =====================================================================
+     CODE DE VERROUILLAGE DE LA RÉGIE
+     Seule une empreinte du code est gardée (clé à part, hors sauvegardes).
+     ===================================================================== */
+  var LOCK_KEY = 'rosaTvLock';
+  var LOCK = { conf: store.json(LOCK_KEY, null), open:false, fails:[], until:0, then:null, timer:null };
+  if (LOCK.conf && !(LOCK.conf.h && LOCK.conf.s)) LOCK.conf = null;
+  var lockModal = $('lockModal');
+
+  function pinHash(pin, salt){
+    const s = salt + ':' + pin;
+    let a = 0x811c9dc5, b = 0x9747b28c;
+    for (let r = 0; r < 3000; r++){
+      for (let i = 0; i < s.length; i++){
+        const c = s.charCodeAt(i);
+        a = Math.imul(a ^ c, 16777619);
+        b = Math.imul(b ^ (c + r), 2246822507);
+      }
+      a ^= b >>> 13; b ^= a >>> 7;
+    }
+    return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+  }
+  function isLocked(){ return !!LOCK.conf && !LOCK.open; }
+  // appelée chaque seconde : reverrouille après 15 min sans utilisation (2 min en diffusion)
+  function lockTick(){
+    if (LOCK.conf && LOCK.open && Date.now() - lastInput > (isTv() ? 2 : 15) * 60e3){ LOCK.open = false; applyLock(); }
+  }
+  function applyLock(){
+    $('lockBtn').hidden = !LOCK.conf || !LOCK.open;
+    const regie = isLocked() && !isTv();
+    if (regie) openLockModal(true);
+    else if (lockModal.classList.contains('show') && lockModal.dataset.mode === 'regie') closeLockModal();
+  }
+  // en diffusion : le code est demandé avant d'exécuter l'action
+  function askPin(then){
+    LOCK.then = then || null;
+    openLockModal(false);
+  }
+  function setLockMsg(txt, bad){
+    const m = $('lockMsg');
+    m.textContent = txt;
+    m.style.color = bad ? 'var(--danger)' : '';
+  }
+  function armLockTimer(){
+    clearTimeout(LOCK.timer);
+    if (lockModal.dataset.mode !== 'regie') LOCK.timer = setTimeout(closeLockModal, Math.max(30e3, LOCK.until - Date.now() + 15e3));
+  }
+  function openLockModal(regie){
+    const already = lockModal.classList.contains('show');
+    lockModal.dataset.mode = regie ? 'regie' : 'tv';
+    $('lockTitle').textContent = regie ? 'Régie verrouillée' : 'Code demandé';
+    $('lockCancel').hidden = !!regie;
+    $('lockTv').hidden = !regie;
+    if (!already){
+      $('lockInput').value = '';
+      setLockMsg(regie ? 'Tapez le code pour utiliser la régie.' : 'Tapez le code pour continuer.');
+    }
+    lockModal.classList.add('show');
+    armLockTimer();
+    $('lockInput').focus();
+    setTimeout(() => { if (lockModal.classList.contains('show')) $('lockInput').focus(); }, 30);
+  }
+  function closeLockModal(){
+    clearTimeout(LOCK.timer);
+    LOCK.then = null;
+    lockModal.classList.remove('show');
+    $('lockInput').value = '';
+    if (lockModal.contains(document.activeElement)) document.activeElement.blur();
+  }
+  function tryPin(){
+    const inp = $('lockInput');
+    const pin = inp.value.trim();
+    const now = Date.now();
+    if (!LOCK.conf){ closeLockModal(); return; }
+    if (now < LOCK.until){ inp.value = ''; setLockMsg('Trop d\'essais : réessayez dans ' + Math.ceil((LOCK.until - now) / 1000) + ' s.', true); return; }
+    if (!pin) return;
+    if (pinHash(pin, LOCK.conf.s) === LOCK.conf.h){
+      const then = LOCK.then;
+      LOCK.open = true;
+      LOCK.fails = [];
+      closeLockModal();
+      applyLock();
+      if (then) then();
+      return;
+    }
+    LOCK.fails = LOCK.fails.filter((t) => now - t < 5 * 60e3);
+    LOCK.fails.push(now);
+    if (LOCK.fails.length >= 5){ LOCK.until = now + 60e3; LOCK.fails = []; }
+    inp.value = '';
+    const box = $('lockBox');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    setLockMsg(LOCK.until > now ? 'Trop d\'essais : attendez une minute.' : 'Code incorrect.', true);
+  }
+  function lockType(k){
+    const inp = $('lockInput');
+    if (k === '⌫') inp.value = inp.value.slice(0, -1);
+    else if (k === 'OK') tryPin();
+    else if (inp.value.length < 8){ inp.value += k; if (LOCK.conf && inp.value.length === LOCK.conf.n) tryPin(); }
+    armLockTimer();
+  }
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].forEach((k) => {
+    const b = el('button', 'btn' + (k === 'OK' ? ' btn-accent' : ''), k);
+    b.type = 'button';
+    b.addEventListener('click', () => lockType(k));
+    $('lockPad').appendChild(b);
+  });
+  $('lockInput').addEventListener('input', () => {
+    const inp = $('lockInput');
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 8);
+    armLockTimer();
+    if (LOCK.conf && inp.value.length === LOCK.conf.n) tryPin();
+  });
+  // touches tapées pendant que la fenêtre du code est ouverte (même si la case n'a pas le focus)
+  document.addEventListener('keydown', (e) => {
+    if (!lockModal.classList.contains('show') || sleeping) return;
+    e.stopImmediatePropagation();   // les raccourcis de la page attendent
+    if (e.key === 'Enter'){ e.preventDefault(); tryPin(); }
+    else if (e.key === 'Escape'){ e.preventDefault(); if (lockModal.dataset.mode !== 'regie') closeLockModal(); }
+    else if (/^\d$/.test(e.key) && e.target !== $('lockInput')){ e.preventDefault(); lockType(e.key); }
+    else if (e.key === 'Backspace' && e.target !== $('lockInput')){ e.preventDefault(); lockType('⌫'); }
+  });
+  $('lockCancel').addEventListener('click', closeLockModal);
+  $('lockTv').addEventListener('click', () => { closeLockModal(); enterTv(); });
+
+  /* ---------- Réglage du code ---------- */
+  function renderLockState(){
+    const c = LOCK.conf;
+    $('lockState').textContent = c ? '🔒 Un code de ' + c.n + ' chiffres protège cette page sur cet ordinateur.' : 'Aucun code : tout le monde peut utiliser la régie et quitter la diffusion.';
+    $('lockState').className = 'hint' + (c ? ' ok' : '');
+    $('lockSave').textContent = c ? 'Changer le code' : 'Enregistrer le code';
+    $('lockDel').hidden = !c;
+    $('lockNow').hidden = !c;
+    $('lockBtn').hidden = !c || !LOCK.open;
+  }
+  $('lockSave').addEventListener('click', () => {
+    const a = $('lockNew').value.trim(), b = $('lockNew2').value.trim();
+    if (!/^\d{4,8}$/.test(a)){ toast('Le code doit faire de 4 à 8 chiffres.', { type:'error' }); $('lockNew').focus(); return; }
+    if (a !== b){ toast('Les deux codes tapés sont différents.', { type:'error' }); $('lockNew2').focus(); return; }
+    const salt = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => x.toString(16).padStart(2, '0')).join('');
+    const conf = { s:salt, h:pinHash(a, salt), n:a.length };
+    if (!store.setJson(LOCK_KEY, conf)){ toast('Enregistrement impossible : stockage du navigateur bloqué.', { type:'error' }); return; }
+    LOCK.conf = conf;
+    LOCK.open = true;
+    $('lockNew').value = ''; $('lockNew2').value = '';
+    renderLockState();
+    toast('Code enregistré. Il sera demandé pour quitter la diffusion, et pour la régie après 15 minutes sans utilisation.', { timeout:8000 });
+  });
+  $('lockDel').addEventListener('click', () => {
+    if (!confirm('Supprimer le code de verrouillage ? Tout le monde pourra de nouveau utiliser la régie.')) return;
+    try{ localStorage.removeItem(LOCK_KEY); }catch(e){ /* rien */ }
+    LOCK.conf = null;
+    LOCK.open = false;
+    renderLockState();
+    applyLock();
+    toast('Code supprimé.');
+  });
+  function lockNow(){
+    if (!LOCK.conf) return;
+    LOCK.open = false;
+    closeDrawer();
+    applyLock();
+  }
+  $('lockNow').addEventListener('click', lockNow);
+  $('lockBtn').addEventListener('click', lockNow);
+
+  /* =====================================================================
+     SAUVEGARDE COMPLÈTE (.rosatv) ET RÉGLAGES SEULS (.json)
+     Fichier .rosatv : « ROSATV1\n » + longueur de l'en-tête (10 chiffres) + « \n »
+     + en-tête JSON (réglages, playlist, liste des fichiers) + les fichiers bout à bout.
+     ===================================================================== */
+  var BACKUP_KEY = 'rosaTvLastBackup';
+  var MAGIC = 'ROSATV1\n';
+  function settingsPayload(){
+    return { app:'rosa-tv', version:2, exportedAt:new Date().toISOString(), settings:S, canteenWeeks, flashMessages:messages, birthdays };
+  }
+  function writeSettings(data){
+    if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
+    if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
+    if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
+    if (Array.isArray(data.birthdays)) store.setJson(BD_KEY, data.birthdays);
+  }
+  function saveFile(blob, name){
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'rosa-tv-reglages-' + isoDate(new Date()) + '.json';
+    a.download = name;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 120e3);
+  }
+  function fmtSize(b){
+    if (b >= 1e9) return (b / 1e9).toFixed(1).replace('.', ',') + ' Go';
+    if (b >= 1e6) return Math.round(b / 1e6) + ' Mo';
+    return Math.max(1, Math.round(b / 1e3)) + ' ko';
+  }
+  function renderBackupInfo(){
+    const box = $('backupInfo');
+    if (!box) return;
+    const b = store.json(BACKUP_KEY, null);
+    const files = playlist.filter((p) => p.url).length;
+    let txt = '', warn = false;
+    if (b && b.at){
+      const days = Math.floor((Date.now() - b.at) / 864e5);
+      warn = days > 30 && files > 0;
+      txt = 'Dernière sauvegarde complète : le ' + new Date(b.at).toLocaleDateString('fr-FR') + ' (' + fmtSize(b.size) + ').' + (warn ? ' Pensez à en refaire une.' : '');
+    } else if (files){
+      warn = true;
+      txt = 'Aucune sauvegarde complète depuis cet ordinateur : ses ' + files + ' photo(s), vidéo(s) et affiche(s) n\'existent que dans ce navigateur.';
+    }
+    box.textContent = txt;
+    box.className = 'hint' + (warn ? ' warn' : '');
+    box.hidden = !txt;
+  }
+
+  async function fullBackup(){
+    const btn = $('backupBtn');
+    btn.disabled = true;
+    try{
+      const { byId } = await dbLoadAll();   // les fichiers restent sur le disque : rien n'est recopié en mémoire
+      const items = playlist.map((it, i) => Object.assign(metaOf(it), { order:i }));
+      const files = [], parts = [];
+      items.forEach((m) => {
+        const b = byId[m.id];
+        if (b){ files.push({ id:m.id, size:b.size, type:b.type || '' }); parts.push(b); }
+      });
+      const head = new TextEncoder().encode(JSON.stringify(Object.assign(settingsPayload(), { version:3, full:true, playlist:items, files })));
+      const blob = new Blob([MAGIC, String(head.length).padStart(10, '0'), '\n', head].concat(parts), { type:'application/octet-stream' });
+      saveFile(blob, 'rosa-tv-sauvegarde-' + isoDate(new Date()) + '.rosatv');
+      store.setJson(BACKUP_KEY, { at:Date.now(), size:blob.size, n:items.length });
+      renderBackupInfo();
+      toast('Sauvegarde complète prête (' + items.length + ' diapo(s), ' + fmtSize(blob.size) + ') : gardez le fichier sur une clé USB ou un espace partagé.', { timeout:9000 });
+    }catch(err){
+      console.error(err);
+      toast('Sauvegarde impossible : ' + (err.message || err), { type:'error' });
+    }finally{ btn.disabled = false; }
+  }
+
+  // lit un fichier .rosatv sans le charger en mémoire ; null si ce n'en est pas un
+  async function readBackup(f){
+    if (f.size < 19 || await f.slice(0, 8).text() !== MAGIC) return null;
+    const len = parseInt(await f.slice(8, 18).text(), 10);
+    if (!(len > 0) || 19 + len > f.size) throw new Error('fichier abîmé');
+    const head = JSON.parse(await f.slice(19, 19 + len).text());
+    if (!head || head.app !== 'rosa-tv' || !Array.isArray(head.playlist) || !Array.isArray(head.files)) throw new Error('fichier non reconnu');
+    let off = 19 + len;
+    const blobs = {};
+    head.files.forEach((x) => { blobs[x.id] = f.slice(off, off + x.size, x.type || ''); off += x.size; });
+    if (off > f.size) throw new Error('fichier incomplet (copie interrompue ?)');
+    return { head, blobs };
+  }
+  async function restoreFull(head, blobs){
+    const metas = head.playlist.filter((m) => m && typeof m.id === 'string' && typeof m.type === 'string');
+    const total = head.files.reduce((a, x) => a + (x.size || 0), 0);
+    const when = head.exportedAt ? new Date(head.exportedAt).toLocaleDateString('fr-FR') : '?';
+    if (!confirm('Restaurer la sauvegarde complète du ' + when + ' ?\n\n' + metas.length + ' diapo(s), dont ' + head.files.length + ' fichier(s) (' + fmtSize(total) + '), avec les réglages, menus, flash infos et anniversaires.\n\nTout ce qui se trouve actuellement dans cette page sera remplacé.')) return;
+    if (!db) throw new Error('stockage local du navigateur indisponible');
+    const progress = toast('Restauration en cours…', { timeout:0 });
+    try{
+      await dbTx(['media', 'blobs'], 'readwrite', (t) => { t.objectStore('media').clear(); t.objectStore('blobs').clear(); });
+      // les infos d'abord : une diapo dont le fichier manque est simplement retirée au démarrage
+      await dbTx(['media'], 'readwrite', (t) => { const st = t.objectStore('media'); metas.forEach((m) => st.put(m)); });
+      for (let i = 0; i < head.files.length; i++){
+        const x = head.files[i];
+        progress.set('Restauration des fichiers : ' + (i + 1) + ' / ' + head.files.length + '…');
+        await dbTx(['blobs'], 'readwrite', (t) => { t.objectStore('blobs').put({ id:x.id, blob:blobs[x.id] }); });
+      }
+      writeSettings(head);
+      store.setJson(BACKUP_KEY, { at: Date.parse(head.exportedAt) || Date.now(), size: total, n: metas.length });
+      progress.set('Restauration terminée : la page redémarre…');
+      setTimeout(() => location.reload(), 600);
+    }catch(err){
+      progress.close();
+      const full = err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || ''));
+      throw new Error(full ? 'espace de stockage plein sur cet ordinateur' : (err.message || String(err)));
+    }
+  }
+
+  $('backupBtn').addEventListener('click', fullBackup);
+  $('exportBtn').addEventListener('click', () => {
+    saveFile(new Blob([JSON.stringify(settingsPayload(), null, 2)], { type:'application/json' }), 'rosa-tv-reglages-' + isoDate(new Date()) + '.json');
   });
   $('importBtn').addEventListener('click', () => $('importInput').click());
   $('importInput').addEventListener('change', async () => {
@@ -5679,18 +6193,19 @@
     $('importInput').value = '';
     if (!f) return;
     try{
-      const data = JSON.parse(await f.text());
+      const full = await readBackup(f);
+      if (full){ await restoreFull(full.head, full.blobs); return; }
+      let data;
+      try{ data = JSON.parse(await f.text()); }catch(e){ throw new Error('fichier non reconnu'); }
       if (!data || data.app !== 'rosa-tv') throw new Error('fichier non reconnu');
-      if (!confirm('Remplacer les réglages, menus, flash infos et anniversaires actuels par ceux du fichier ?')) return;
-      if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
-      if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
-      if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
-      if (Array.isArray(data.birthdays)) store.setJson(BD_KEY, data.birthdays);
+      if (!confirm('Remplacer les réglages, menus, flash infos et anniversaires actuels par ceux du fichier ?\n(Les diapos, photos et vidéos ne changent pas.)')) return;
+      writeSettings(data);
       location.reload();
     }catch(err){
-      toast('Import impossible : ' + err.message, { type:'error' });
+      toast('Restauration impossible : ' + err.message, { type:'error', timeout:9000 });
     }
   });
+
 
   /* =====================================================================
      CLAVIER
@@ -5699,6 +6214,7 @@
     const t = e.target;
     const tag = t && t.tagName;
     if (sleeping){ e.preventDefault(); wakeFromSleep(); return; }
+    if (lockModal.classList.contains('show')) return;
     if (itemModal.classList.contains('show')){ if (e.key === 'Escape') closeItemModal(); return; }
     if (posterModal.classList.contains('show')) return;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)){
@@ -5707,10 +6223,18 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; // laisse le bouton réagir normalement
-    switch (e.key){
-      case ' ': e.preventDefault(); togglePlay(); break;
-      case 'ArrowRight': e.preventDefault(); next(); break;
-      case 'ArrowLeft': e.preventDefault(); prev(); break;
+    if (!SHORTCUT_KEYS.includes(e.key)) return;
+    e.preventDefault();
+    if (isLocked()){ const k = e.key; askPin(() => runKey(k)); pokeTvUi(); return; }
+    runKey(e.key);
+    pokeTvUi();
+  });
+  const SHORTCUT_KEYS = [' ', 'ArrowRight', 'ArrowLeft', 't', 'T', 'f', 'F', 'm', 'M', 'Escape'];
+  function runKey(key){
+    switch (key){
+      case ' ': togglePlay(); break;
+      case 'ArrowRight': next(); break;
+      case 'ArrowLeft': prev(); break;
       case 't': case 'T': toggleTv(); break;
       case 'f': case 'F': toggleTv(); break;
       case 'm': case 'M': toggleCanteenOverlay(); break;
@@ -5719,10 +6243,8 @@
         else if (drawer.classList.contains('open')) closeDrawer();
         else if (isTv()) exitTv();
         break;
-      default: return;
     }
-    pokeTvUi();
-  });
+  }
 
   /* =====================================================================
      DÉMARRAGE
@@ -5784,6 +6306,8 @@
     refreshAgenda(true);
     renderUpdateInfo();
     if (resumeInfo && resumeInfo.tv) body.classList.add('tv');
+    renderLockState();
+    applyLock();
 
     if (!playlist.length){ showNothing(); }
     else if (sleeping) sleepResume = true;   // la lecture démarrera au réveil
