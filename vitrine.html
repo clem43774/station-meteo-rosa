@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261219-1445-8fbc4b">
+<meta name="vitrine-version" content="20261219-2303-f34499">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Diffusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2189,6 +2189,7 @@
     updateSpecialButtons();
     if (type === 'ligue1') refreshLigue1(true);
     if (type === 'weather' && !wx) updateWeather();
+    if ((type === 'sheetposters' || type === 'gallery') && !sheetRows(type === 'gallery' ? 'gallery' : 'posters').length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'gallery' ? 'Galerie' : 'Affiches') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
     if (type === 'birthday' && !allBirthdays().length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
     if (wasEmpty && S.autoPlay) play();
     else if (wasEmpty) showSlide(firstEligible(), false);
@@ -5414,6 +5415,7 @@
     const def = SHEET_TABS[key];
     const map = rows.length ? mapColumns(rows[0], def) : null;
     if (!map) return null;
+    const score = Object.keys(map).length;
     const get = (r, k) => (k in map ? (r[map[k]] || '').trim() : '');
     const out = [];
     rows.slice(1).forEach((r) => {
@@ -5432,7 +5434,7 @@
       } else if (key === 'posters'){
         const title = get(r, 'title'), text = get(r, 'text');
         if (!title && !text) return;
-        out.push({ title, text, foot:get(r, 'foot'), emoji:get(r, 'emoji').slice(0, 8), theme:themeOf(get(r, 'theme'), out.length), layout:layoutOf(get(r, 'layout')),
+        out.push({ title, text, foot:get(r, 'foot'), emoji:Array.from(get(r, 'emoji')).slice(0, 4).join(''), theme:themeOf(get(r, 'theme'), out.length), layout:layoutOf(get(r, 'layout')),
           img: imageUrls(get(r, 'img'))[0] || '', from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
       } else if (key === 'gallery'){
         const from = dayToIso(parseDay(get(r, 'from'))), to = dayToIso(parseDay(get(r, 'to'))), caption = get(r, 'caption');
@@ -5443,6 +5445,7 @@
         if (date && title) out.push({ date, time:parseHM(get(r, 'time')), end:parseHM(get(r, 'end')), title, place:get(r, 'place') });
       }
     });
+    out.score = score;   // nombre de colonnes reconnues
     return out;
   }
 
@@ -5464,14 +5467,20 @@
     }
   }
   // un onglet : on essaie ses noms possibles (Google renvoie le 1er onglet si le nom n'existe pas)
-  async function loadSheetTab(id, key){
+  const gvizUrl = (id, name) => 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(name);
+  // first : contenu du 1er onglet (ce que Google renvoie pour un nom d'onglet absent)
+  async function loadSheetTab(id, key, first){
+    let fromFirst = null;
     for (const name of SHEET_TABS[key].names){
-      const txt = await fetchText('https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(name), 20000);
+      const txt = await fetchText(gvizUrl(id, name), 20000);
       if (/^\s*</.test(txt)) throw new Error('non partagé');
       const rows = sheetRowsFrom(key, parseCsv(txt));
-      if (rows) return rows;
+      if (!rows) continue;
+      if (first === null || txt !== first) return rows;
+      // le 1er onglet : peut-être le bon, peut-être renvoyé à la place d'un onglet absent
+      if (!fromFirst){ fromFirst = rows; fromFirst.first = true; }
     }
-    return null;
+    return fromFirst;
   }
   function sheetErr(err){
     const m = (err && err.message) || '';
@@ -5488,14 +5497,25 @@
     SHEET.busy = (async () => {
       const prev = sheet && sheet.id === id ? sheet : null;
       const tabs = {};
+      let first = null;
+      try{ first = await fetchText(gvizUrl(id, '~ onglet absent ~'), 20000); }catch(e){ first = null; }
+      const got = {};
       await Promise.all(Object.keys(SHEET_TABS).map(async (k) => {
+        try{ got[k] = await loadSheetTab(id, k, first); }catch(err){ got[k] = err; }
+      }));
+      // le 1er onglet ne revient qu'à la rubrique qui en reconnaît le plus de colonnes
+      let owner = null;
+      Object.keys(SHEET_TABS).forEach((k) => { const r = got[k]; if (r && r.first && (!owner || r.score > got[owner].score)) owner = k; });
+      Object.keys(SHEET_TABS).forEach((k) => { const r = got[k]; if (r && r.first && k !== owner) got[k] = null; });
+      Object.keys(SHEET_TABS).forEach((k) => {
         try{
-          const rows = await loadSheetTab(id, k);
+          if (got[k] instanceof Error) throw got[k];
+          const rows = got[k] ? got[k].slice() : null;
           tabs[k] = rows ? { ok:true, rows } : { ok:null, rows:[], msg:'onglet « ' + SHEET_TABS[k].names[0] + ' » absent ou colonnes non reconnues' };
         }catch(err){
           tabs[k] = { ok:false, rows: (prev && prev.tabs[k] && prev.tabs[k].rows) || [], msg: sheetErr(err) };
         }
-      }));
+      });
       sheet = { id, at: Date.now(), tabs };
       store.setJson(SHEET_KEY, sheet);
       SHEET.busy = null;
@@ -5557,7 +5577,7 @@
     return sheetRows('flash').filter((r) => (!r.from || r.from <= today) && (!r.to || r.to >= today)).map((r) => r.text);
   }
   function sheetMenu(iso){ return sheetRows('menus').find((r) => r.date === iso) || null; }
-  const inDates = (r, today) => (!r.from || r.from <= today) && (!r.to || r.to >= today);
+  function inDates(r, today){ return (!r.from || r.from <= today) && (!r.to || r.to >= today); }
   function sheetPostersNow(){ const t = isoDate(new Date()); return sheetRows('posters').filter((r) => inDates(r, t)); }
   function galleryNow(){ const t = isoDate(new Date()); return sheetRows('gallery').filter((r) => inDates(r, t) && !imgBad(r.img)); }
 
@@ -5694,7 +5714,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261219-1445-8fbc4b';
+  const VERSION = '20261219-2303-f34499';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
@@ -6027,6 +6047,7 @@
     else if (e.key === 'Escape'){ e.preventDefault(); if (lockModal.dataset.mode !== 'regie') closeLockModal(); }
     else if (/^\d$/.test(e.key) && e.target !== $('lockInput')){ e.preventDefault(); lockType(e.key); }
     else if (e.key === 'Backspace' && e.target !== $('lockInput')){ e.preventDefault(); lockType('⌫'); }
+    else if (e.key === ' ') e.preventDefault();   // pas de chiffre retapé par un bouton du pavé
   });
   $('lockCancel').addEventListener('click', closeLockModal);
   $('lockTv').addEventListener('click', () => { closeLockModal(); enterTv(); });
