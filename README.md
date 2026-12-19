@@ -4,12 +4,13 @@
 
 Page unique, sans installation, qui diffuse en boucle sur la TV du collège : photos, vidéos, PDF (une diapo par page), menu de la cantine, flash info, météo de Lisses, coin culture (heure du monde, vocabulaire anglais/espagnol/allemand), anniversaires des élèves, alertes météo, Ligue 1, prochains bus et compte à rebours des vacances.
 
-- **Régie** : ouvrir la page, ajouter les médias, tout se règle dans **⚙ Réglages** (onglets Diaporama, Écran, Horaires, Cantine, Flash info, Anniversaires, Tableur).
+- **Régie** : ouvrir la page, ajouter les médias, tout se règle dans **⚙ Réglages** (onglets Diaporama, Écran, Horaires, Cantine, Flash info, Anniversaires, Tableur, Suivi). Au tout premier lancement, un **assistant** pose quelques questions (ordinateur de la TV ou non, diapos automatiques, tableur, heures de diffusion, code) ; il se relance depuis Réglages › Diaporama › « Assistant de configuration ».
+- **🚨 Message d'urgence** (Réglages › Diaporama, en haut) : exercice, mise à l'abri, évacuation, information importante ou message libre, en plein écran rouge devant tout le reste. Il rallume l'écran en veille, met le diaporama en pause (reprise automatique à la fin), peut émettre un bip et s'arrête à la main ou après 15 min à 2 h. Depuis n'importe quel poste : remplir une ligne de l'onglet « Urgence » du tableur partagé, relu **chaque minute** par la TV (toutes les 2 min en veille) ; effacer la ligne pour l'arrêter. Le bip suppose que le navigateur autorise le son sans clic (mode kiosque ci-dessous avec `--autoplay-policy=no-user-gesture-required`).
 - **Diffusion** : bouton **📺 Lancer la diffusion** (ou touche `T`). Pour un PC branché à la TV, activer « Lancer la lecture à l'ouverture » et « Ouvrir directement en mode diffusion », ou ouvrir `vitrine.html?tv`.
 - Les médias et réglages sont stockés dans le navigateur. **Réglages › Diaporama › Sauvegarde complète** les met tous dans un seul fichier `.rosatv` (diapos, photos, vidéos, affiches, réglages, menus, flash infos, anniversaires) ; **Restaurer…** remet tout en place sur le même poste ou sur un autre (« Réglages seuls » donne un petit fichier `.json` sans les médias). La page rappelle la date de la dernière sauvegarde complète.
 - **Code de verrouillage** (Réglages › Diaporama) : un code de 4 à 8 chiffres à taper pour quitter la diffusion, mettre en pause, changer de diapo ou utiliser la régie. Lancer la diffusion reste possible sans code. La régie se reverrouille au lancement de la diffusion et après 15 minutes sans utilisation (2 minutes en diffusion) ; 5 erreurs bloquent la saisie une minute. Le code n'est gardé que sur l'ordinateur (empreinte, pas le code lui-même) et n'entre pas dans les sauvegardes.
 - **Affiches** : bouton **🎨 Créer une affiche** (titre, texte, ligne du bas, pictogramme, image facultative, 7 jeux de couleurs, 3 dispositions). Le texte s'ajuste tout seul à la taille de l'écran. ✎ sur la vignette pour la durée, les dates et les créneaux.
-- **Diapos automatiques** (Réglages › Diaporama) : menu du jour, météo détaillée, Ligue 1, anniversaires du jour, compte à rebours, prochains bus, agenda du collège, affiches du tableur, galerie photos. Elles se mettent à jour seules et sont sautées quand elles n'ont rien à montrer.
+- **Diapos automatiques** (Réglages › Diaporama) : menu du jour, météo détaillée, Ligue 1, anniversaires du jour, compte à rebours, prochains bus, agenda du collège, affiches du tableur, galerie photos, **vie scolaire** (absences, cours déplacés, changements de salle du jour, et du lendemain à partir de midi), **tableau des scores** (un classement animé par concours : défis entre classes, UNSS…). Elles se mettent à jour seules et sont sautées quand elles n'ont rien à montrer.
 - **Anniversaires** : saisie élève par élève ou import d'une liste (copier-coller depuis un tableur ou fichier CSV : `nom ; classe ; jj/mm/aaaa`). Encadré « Joyeux anniversaire » à l'écran ; les anniversaires du week-end sont fêtés le vendredi (ou le lundi, au choix).
 - **Services en ligne, sans clé ni inscription** :
   - météo : [Open-Meteo](https://open-meteo.com) (actuel, heure par heure, 5 jours) — rafraîchie toutes les 15 min, gardée en mémoire si internet coupe ;
@@ -20,22 +21,31 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège : ph
 - **Horaires** :
   - veille automatique en mode diffusion (écran noir hors des heures de cours, le week-end, pendant les vacances et les jours fériés ; une touche ou la souris rallume 10 min) ;
   - créneaux horaires (accueil, récrés, midi…) : chaque diapo peut être réservée à certains créneaux, et un créneau « exclusif » ne montre que ses diapos.
+- **Menu enrichi** : pictogrammes automatiques (🌱 végétarien, 🍃 bio, 👩‍🍳 fait maison, 🚜 produit local, label rouge, pêche durable) quand ces mots figurent dans un plat ou dans la colonne « Pictos » du tableur (où l'on note aussi « porc » / « sans porc »), et ligne « ⚠️ Allergènes » d'après la colonne « Allergènes ».
+- **Messages automatiques du bandeau** (Réglages › Flash info) : conseils météo de la journée de cours (☔ pluie probable et à quelle heure, 🧣 froid du matin, 💧 chaleur, 🧢 UV, 💨 vent fort, ❄️ neige) et vie scolaire du jour ; chacun se désactive.
+- **Décor des fêtes** (Réglages › Écran) : petites animations discrètes selon la date (Noël, nouvel an, Chandeleur, carnaval, printemps, Pâques, fête de la musique, vacances d'été, rentrée, Halloween), avec un mot dans le bandeau ; « Désactivé » ou essai de chaque thème.
+- **Suivi** (Réglages › Suivi) : **planning de diffusion** (choisir un jour et une heure pour voir quelles diapos passeront, en tenant compte des dates, créneaux, veille et contenus du tableur), **statistiques** (passages et temps d'antenne de chaque diapo sur 1, 7 ou 30 jours, export CSV pour un tableur) et **journal des incidents** (ouvertures et relances de la page, coupures internet, services en panne puis rétablis, diapos bloquées, veille, messages d'urgence). Comptés en mode diffusion, sur l'ordinateur de la TV.
 - **Comptes à rebours** (Réglages › Flash info) : jours de cours avant les vacances et événements saisis (brevet…), dans le bandeau et en diapo.
 - **Tableur partagé** (Réglages › Tableur) : un Google Sheets rempli à plusieurs, relu par la TV toutes les 10 minutes. Modèle : [`modele-tableur-vitrine.xlsx`](modele-tableur-vitrine.xlsx) (l'ouvrir dans Google Drive puis « Fichier › Enregistrer au format Google Sheets »), à partager « Tous les utilisateurs disposant du lien » en lecture. Onglets reconnus :
 
   | Onglet | Colonnes (obligatoires en gras) |
   |---|---|
   | Flash info | **Message**, Du, Au |
-  | Menus | **Date**, Entrée, **Plat**, Accompagnement, Fromage, Dessert |
+  | Menus | **Date**, Entrée, **Plat**, Accompagnement, Fromage, Dessert, Pictos, Allergènes |
   | Anniversaires | Prénom, **Nom**, Classe, **Date de naissance** |
   | Agenda | **Date**, Heure, Fin, **Événement**, Lieu |
   | Affiches | **Titre**, Texte, Ligne du bas, Pictogramme, Couleur, Image, Disposition, Du, Au |
   | Galerie | **Image**, Légende, Du, Au |
+  | Vie scolaire | **Date**, Heure, Classe, **Information**, Salle |
+  | Scores | Concours, **Équipe**, **Points**, Détail |
+  | Urgence | **Message d'urgence**, Titre, Type (exercice, abri, évacuation, info), Jusqu'à (heure de fin) — à laisser vide en temps normal |
 
   Les données saisies dans la page restent affichées en plus ; un menu du tableur passe avant celui saisi dans la page pour le même jour.
 - **Affiches du tableur** : chaque ligne de l'onglet « Affiches » devient une affiche, mise en page comme celles du bouton 🎨 (couleur : rose, bleu, vert, jaune, ardoise, blanc ou nuit ; disposition de l'image : droite, haut ou fond ; Du / Au pour la période d'affichage). La diapo « Affiches du tableur » les montre l'une après l'autre (12 s chacune, réglable avec ✎).
 - **Galerie photos** : une photo par ligne de l'onglet « Galerie » (ou plusieurs liens dans la même case), en plein écran avec sa légende. La diapo en montre 8 par passage (réglable) et reprend la suite au passage suivant. Une image introuvable est sautée.
 - **Liens d'images acceptés** (affiches et galerie) : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien de partage Dropbox, fichier d'un dépôt GitHub, ou adresse directe d'une image (.jpg, .png…). Les photos ne sont pas copiées : la TV les télécharge à chaque passage (pensez à des photos de taille raisonnable).
+
+  ⚠️ **Vie scolaire** : le tableur et la TV sont visibles de tous ; préférez « Pas de cours de mathématiques » à « M. X absent ».
 
   ⚠️ **Droit à l'image** : ne publiez que des photos d'élèves dont les familles ont donné leur accord (autorisation de diffusion), et aucun document confidentiel : toute personne qui a le lien du tableur ou d'une photo peut la voir.
 - **Agenda** : diapo « Agenda du collège » (7, 14 ou 31 jours) et événements du jour dans le flash info. Sources : l'onglet « Agenda » du tableur et, en option, un calendrier iCal (voir plus bas).

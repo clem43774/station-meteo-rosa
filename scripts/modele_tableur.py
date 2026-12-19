@@ -7,6 +7,7 @@ Usage : python3 scripts/modele_tableur.py
 """
 import os
 from openpyxl import Workbook
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'modele-tableur-vitrine.xlsx')
@@ -15,9 +16,9 @@ ONGLETS = [
         ['Portes ouvertes du collège samedi 16 janvier de 9 h à 12 h', '04/01/2027', '16/01/2027'],
         ["Pensez à rendre l'autorisation de sortie pour le musée", '', ''],
     ]),
-    ('Menus', ['Date', 'Entrée', 'Plat', 'Accompagnement', 'Fromage', 'Dessert'], [13, 26, 30, 24, 18, 24], [
-        ['04/01/2027', 'Carottes râpées', 'Poulet rôti', 'Haricots verts', 'Yaourt', 'Pomme'],
-        ['05/01/2027', 'Potage de légumes', 'Lasagnes', '', 'Emmental', 'Galette des rois'],
+    ('Menus', ['Date', 'Entrée', 'Plat', 'Accompagnement', 'Fromage', 'Dessert', 'Pictos', 'Allergènes'], [13, 26, 30, 24, 18, 24, 22, 26], [
+        ['04/01/2027', 'Carottes râpées bio', 'Poulet rôti', 'Haricots verts', 'Yaourt', 'Pomme', 'local', 'Lait'],
+        ['05/01/2027', 'Potage de légumes', 'Lasagnes végétariennes', '', 'Emmental', 'Galette des rois maison', 'végétarien, fait maison', 'Gluten, lait, œuf, fruits à coque'],
     ]),
     ('Anniversaires', ['Prénom', 'Nom', 'Classe', 'Date de naissance'], [16, 16, 10, 18], [
         ['Léa', 'M.', '4eB', '12/03/2013'],
@@ -35,7 +36,26 @@ ONGLETS = [
     ('Galerie', ['Image', 'Légende', 'Du', 'Au'], [60, 36, 13, 13], [
         ['(collez ici le lien de partage Google Drive de la photo)', 'Cross du collège', '', ''],
     ]),
+    ('Vie scolaire', ['Date', 'Heure', 'Classe', 'Information', 'Salle'], [13, 12, 10, 50, 12], [
+        ['04/01/2027', '8h-10h', '5eB', 'Pas de cours de mathématiques', ''],
+        ['04/01/2027', '14h', '4eA', "Cours d'anglais déplacé", 'B12'],
+    ]),
+    ('Scores', ['Concours', 'Équipe', 'Points', 'Détail'], [22, 18, 10, 30], [
+        ['Défi lecture', '5eB', 1250, ''],
+        ['Défi lecture', '4eC', 1410, 'meilleure progression'],
+        ['Défi lecture', '6eA', 980, ''],
+    ]),
+    # vide exprès : une ligne remplie = message plein écran sur la TV en moins d'une minute
+    ('Urgence', ["Message d'urgence", 'Titre', 'Type', "Jusqu'à"], [60, 24, 16, 14], []),
 ]
+NOTES = {
+    'Urgence': "Écrire une ligne ici affiche un message d'urgence en plein écran sur la TV "
+               "(en moins d'une minute, même en veille). Effacer la ligne pour l'arrêter.\n"
+               "Type : exercice, abri (mise à l'abri), évacuation ou info.\n"
+               "Jusqu'à : heure de fin facultative (ex. 10:30).",
+    'Vie scolaire': "Absences, cours déplacés, changements de salle. Affiché le jour même "
+                    "(et la veille à partir de midi sur la diapo). Évitez les noms des professeurs.",
+}
 
 wb = Workbook()
 wb.remove(wb.active)
@@ -51,9 +71,11 @@ for nom, entetes, largeurs, exemples in ONGLETS:
         c.fill = PatternFill('solid', fgColor='A3164F')
         c.alignment = Alignment(vertical='center')
     ws.freeze_panes = 'A2'
+    if nom in NOTES:
+        ws['A1'].comment = Comment(NOTES[nom], 'Vitrine TV', width=320, height=140)
     # dates saisies comme du texte jj/mm/aaaa : lues pareil quelle que soit la langue du tableur
     for col, titre in enumerate(entetes):
-        if titre in ('Date', 'Du', 'Au', 'Date de naissance', 'Heure', 'Fin'):
+        if titre in ('Date', 'Du', 'Au', 'Date de naissance', 'Heure', 'Fin', "Jusqu'à"):
             for r in range(2, 400):
                 ws.cell(row=r, column=col + 1).number_format = '@'
 wb.save(SORTIE)

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261219-2303-f34499">
+<meta name="vitrine-version" content="20261220-0029-10c9c9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Diffusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -545,6 +545,88 @@
   @keyframes lockShake{ 25%{ transform:translateX(-9px); } 75%{ transform:translateX(9px); } }
   .lock-set .field.num{ width:120px; }
 
+
+  /* Message d'urgence */
+  .urgent{ position:absolute; top:0; left:0; right:0; bottom:0; z-index:45; display:none; align-items:center; justify-content:center; padding:5em 5em; text-align:center; color:#fff; font-size:var(--u); background:#9b1111; animation:urgPulse 2.2s ease-in-out infinite; }
+  .urgent.show{ display:flex; }
+  .urgent::before,.urgent::after{ content:''; position:absolute; left:0; right:0; height:2.2em; background:repeating-linear-gradient(-45deg,#ffd400 0 2em,#151515 2em 4em); }
+  .urgent::before{ top:0; } .urgent::after{ bottom:0; }
+  @keyframes urgPulse{ 50%{ background:#c62020; } }
+  .urg-inner{ display:flex; flex-direction:column; align-items:center; gap:.4em; max-width:100%; }
+  .urg-icon{ font-size:7em; line-height:1.1; }
+  .urg-title{ font-family:var(--font-display); font-size:6.5em; line-height:1.05; text-transform:uppercase; letter-spacing:.02em; text-shadow:0 .06em .2em rgba(0,0,0,.4); }
+  .urg-text{ font-size:3.2em; font-weight:700; line-height:1.3; max-width:28em; white-space:pre-line; }
+  .urg-time{ font-size:1.5em; opacity:.85; margin-top:.6em; }
+  .btn-urgent{ background:#c62828; border-color:#c62828; color:#fff; font-weight:700; }
+  .btn-urgent:hover{ background:#e53935; }
+  /* Décor des fêtes */
+  .decor{ position:absolute; top:0; left:0; right:0; bottom:var(--bar-h); z-index:6; pointer-events:none; overflow:hidden; display:none; }
+  .frame.bar-top .decor{ top:var(--bar-h); bottom:0; }
+  .decor.on{ display:block; }
+  .decor span{ position:absolute; top:calc(var(--u) * -4); opacity:.6; line-height:1; animation:decorFall linear infinite; will-change:transform; }
+  @keyframes decorFall{ from{ transform:translate(0, 0) rotate(0deg); } to{ transform:translate(var(--dx, 0), calc(var(--u) * 62)) rotate(300deg); } }
+  /* Vie scolaire */
+  .vs-slide{ display:flex; flex-direction:column; gap:.8em; padding:2em 3em 1.6em; background:radial-gradient(ellipse at 15% 0%, #1d3b6b 0%, #0b1220 60%, #07090f 100%); }
+  .vs-list{ flex:1; min-height:0; display:flex; flex-direction:column; gap:.2em; }
+  .vs-day{ font-size:1.7em; font-weight:800; color:var(--accent); margin:.4em 0 .1em; }
+  .vs-row{ display:grid; grid-template-columns:7.5em 6em minmax(0,1fr) auto; gap:1em; align-items:center; font-size:1.55em; padding:.4em .6em; border-bottom:1px solid rgba(255,255,255,.1); }
+  .vs-time{ font-variant-numeric:tabular-nums; opacity:.85; }
+  .vs-cls{ font-weight:800; background:rgba(255,255,255,.13); border-radius:.4em; text-align:center; padding:.1em .3em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vs-info{ font-weight:600; }
+  .vs-room{ font-weight:800; color:#7ee08a; text-align:right; white-space:nowrap; }
+  /* Menu : pictogrammes et allergènes */
+  .cs-extra{ display:flex; flex-direction:column; align-items:center; gap:.8em; margin-top:1.4em; max-width:90em; }
+  .cs-tags{ display:flex; gap:.7em; flex-wrap:wrap; justify-content:center; }
+  .cs-tag{ font-size:1.45em; font-weight:700; padding:.3em .9em; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); }
+  .cs-allerg{ font-size:1.25em; opacity:.85; text-align:center; }
+  /* Tableau des scores */
+  .sc-slide{ display:flex; flex-direction:column; gap:1em; padding:2em 3em 1.6em; background:radial-gradient(ellipse at 50% 0%, #4a3410 0%, #14100a 55%, #08090d 100%); }
+  .sc-list{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:.35em; }
+  .sc-row{ display:grid; grid-template-columns:3em minmax(0,16em) minmax(0,1fr) 6.5em; gap:.8em; align-items:center; font-size:1.5em; height:2.35em; padding:0 .5em; border-radius:.5em; background:rgba(255,255,255,.04); }
+  .sc-row.top1{ background:rgba(232,163,61,.18); } .sc-row.top2{ background:rgba(200,200,210,.12); } .sc-row.top3{ background:rgba(205,127,50,.13); }
+  .sc-rank{ text-align:center; font-weight:800; font-size:1.15em; }
+  .sc-name{ font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sc-name small{ font-weight:500; opacity:.7; margin-left:.6em; font-size:.75em; }
+  .sc-bar{ height:.9em; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .sc-bar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent), #ffd479); transform-origin:left center; }
+  .page.on .sc-bar i{ animation:scGrow 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes scGrow{ from{ transform:scaleX(0); } }
+  .sc-pts{ text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
+  .thumb-icon.viesco{ background:linear-gradient(135deg,#1d3b6b,#07090f); }
+  .thumb-icon.scores{ background:linear-gradient(135deg,#6b4a12,#100c06); }
+  .frame[data-slide="viesco"] .canteen-card,.frame[data-slide="viesco"] .culture-card,.frame[data-slide="viesco"] .birthday-card,.frame[data-slide="scores"] .canteen-card,.frame[data-slide="scores"] .culture-card,.frame[data-slide="scores"] .birthday-card{ display:none; }
+  /* Suivi : planning, statistiques, journal */
+  .pl-item{ display:flex; gap:8px; align-items:center; font-size:13px; padding:4px 6px; border-radius:6px; }
+  .pl-item:nth-child(odd){ background:rgba(255,255,255,.03); }
+  .pl-item.off{ opacity:.5; }
+  .pl-ok{ width:16px; text-align:center; font-weight:800; color:#6ee7a8; }
+  .pl-item.off .pl-ok{ color:var(--danger); }
+  .pl-item.maybe .pl-ok{ color:var(--accent); }
+  .pl-nm{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pl-why{ margin-left:auto; color:var(--dim); font-size:12px; white-space:nowrap; }
+  .st-table{ display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 14px; font-size:13px; }
+  .st-table .h{ color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .st-table .nm{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .st-table .nm.gone{ color:var(--dim); }
+  .st-table .n{ text-align:right; font-variant-numeric:tabular-nums; }
+  .st-log{ max-height:280px; overflow:auto; font-size:12px; display:flex; flex-direction:column; gap:3px; }
+  .st-log > div{ display:flex; gap:10px; }
+  .st-log time{ color:var(--dim); font-family:var(--font-mono); white-space:nowrap; }
+  /* Assistant */
+  .wiz{ width:min(620px,100%); }
+  .wiz-step{ font-size:12px; color:var(--dim); }
+  .wiz-body{ min-height:280px; display:flex; flex-direction:column; gap:12px; }
+  .wiz-lead{ margin:0; font-size:14px; }
+  .wiz-body a{ color:var(--accent); }
+  .wiz-choices{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .wiz-choice{ display:flex; flex-direction:column; gap:6px; text-align:left; padding:14px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; font:inherit; }
+  .wiz-choice small{ color:var(--dim); font-size:12px; line-height:1.4; }
+  .wiz-choice.on{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .wiz-checks{ display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:13px; }
+  .wiz-checks label{ display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .wiz-sum{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+  .wiz .modal-foot > span{ display:flex; gap:8px; }
+
   /* ================= MODE DIFFUSION (TV) ================= */
   body.tv .topbar,body.tv .toolbar,body.tv .playlist,body.tv .drawer{ display:none; }
   body.tv .main{ padding:0; gap:0; }
@@ -561,7 +643,8 @@
   }
   @media (prefers-reduced-motion:reduce){
     .layer,.idle{ transition:none; }
-    .swap,.alert-card,.page.on .gal-img{ animation:none; }
+    .swap,.alert-card,.page.on .gal-img,.urgent,.page.on .sc-bar i{ animation:none; }
+    .decor{ display:none !important; }
   }
 </style>
 </head>
@@ -652,7 +735,9 @@
             <button class="btn btn-accent" id="emptyAddBtn" type="button">＋ Ajouter des médias</button>
           </div>
 
+          <div class="decor" id="decor" aria-hidden="true"></div>
           <div class="canteen-overlay" id="canteenOverlay"></div>
+          <div class="urgent" id="urgent" role="alert"></div>
           <div class="drop-hint">Déposez vos fichiers pour les ajouter au diaporama</div>
         </div>
 
@@ -699,11 +784,31 @@
           <button class="tab" type="button" data-tab="flash">Flash info</button>
           <button class="tab" type="button" data-tab="birthday">Anniversaires</button>
           <button class="tab" type="button" data-tab="sheet">Tableur</button>
+          <button class="tab" type="button" data-tab="stats">Suivi</button>
         </div>
         <div class="panes">
 
           <!-- ========== DIAPORAMA ========== -->
           <div class="pane active" data-pane="show">
+            <div class="section urgent-set">
+              <h3>🚨 Message d'urgence</h3>
+              <p class="hint">S'affiche aussitôt en plein écran, devant tout, et rallume la TV si elle est en veille. Depuis un autre poste : écrivez le message dans l'onglet « Urgence » du tableur partagé (relu chaque minute).</p>
+              <div class="row"><label for="urgKind">Type</label><select class="field" id="urgKind"><option value="exercice">🔔 Exercice</option><option value="abri">⚠️ Mise à l'abri</option><option value="evacuation">🚨 Évacuation</option><option value="info" selected>📢 Information importante</option><option value="libre">✏️ Message libre</option></select></div>
+              <div class="row"><label for="urgTitle">Titre</label><input class="field" id="urgTitle" type="text" maxlength="80" autocomplete="off"></div>
+              <label class="lbl" for="urgText">Consigne</label>
+              <textarea class="field plain" id="urgText" rows="3" maxlength="400"></textarea>
+              <div class="row"><label for="urgDur">Arrêt automatique</label><select class="field" id="urgDur" data-bind="urgent.minutes"><option value="15">après 15 minutes</option><option value="30">après 30 minutes</option><option value="60">après 1 heure</option><option value="120">après 2 heures</option><option value="0">jamais (arrêt à la main)</option></select></div>
+              <div class="row"><label for="urgSound">Bip sonore à l'affichage</label><label class="switch"><input type="checkbox" id="urgSound" data-bind="urgent.sound"><span></span></label></div>
+              <div class="btn-row"><button class="btn btn-sm btn-urgent" type="button" id="urgGo">🚨 Afficher maintenant</button><button class="btn btn-sm" type="button" id="urgStop">■ Arrêter</button></div>
+              <p class="hint" id="urgState"></p>
+            </div>
+
+            <div class="section">
+              <h3>Assistant de configuration</h3>
+              <p class="hint">Quelques questions pour (re)configurer l'écran : diapos, tableur, heures de diffusion, code de verrouillage.</p>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="wizardBtn">🧭 Lancer l'assistant</button></div>
+            </div>
+
             <div class="section">
               <h3>Lecture</h3>
               <div class="row"><label for="sDuration">Durée d'une photo (par défaut)</label><input class="field num" id="sDuration" type="number" min="1" max="600" data-bind="defaultDuration" data-min="1" data-max="600"><span class="unit">s</span></div>
@@ -772,6 +877,16 @@
                 <span class="sp-icon">📸</span>
                 <span class="sp-text">Galerie photos<small>Les photos de l'onglet « Galerie » du tableur partagé.</small></span>
                 <button class="btn btn-sm" type="button" data-special="gallery">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">📢</span>
+                <span class="sp-text">Vie scolaire<small>Absences, cours déplacés, changements de salle du jour (onglet « Vie scolaire » du tableur).</small></span>
+                <button class="btn btn-sm" type="button" data-special="viesco">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🏆</span>
+                <span class="sp-text">Tableau des scores<small>Défis entre classes, UNSS, concours… (onglet « Scores » du tableur), un classement par concours.</small></span>
+                <button class="btn btn-sm" type="button" data-special="scores">Ajouter</button>
               </div>
               <div class="row"><label for="sGalPer">Photos de la galerie à chaque passage</label><input class="field num" id="sGalPer" type="number" min="1" max="50" data-bind="gallery.perPass" data-min="1" data-max="50"></div>
               <p class="hint">La galerie reprend là où elle s'était arrêtée au passage suivant. La durée de chaque photo ou affiche se règle avec ✎ sur la vignette.</p>
@@ -901,6 +1016,13 @@
               <div class="btn-row"><button class="btn btn-sm" type="button" id="alertTestBtn">🧪 Tester l'affichage</button></div>
             </div>
 
+            <div class="section">
+              <h3>Décor des fêtes</h3>
+              <p class="hint">Petites animations discrètes selon la période : Noël, nouvel an, Chandeleur, carnaval, printemps, Pâques, fête de la musique, vacances d'été, rentrée, Halloween.</p>
+              <div class="row"><label for="sDecor">Décor</label><select class="field" id="sDecor" data-bind="decor"><option value="auto">Automatique selon la date</option><option value="off">Désactivé</option><option value="noel">Essayer : Noël</option><option value="nouvelan">Essayer : nouvel an</option><option value="chandeleur">Essayer : Chandeleur</option><option value="carnaval">Essayer : carnaval</option><option value="printemps">Essayer : printemps</option><option value="paques">Essayer : Pâques</option><option value="musique">Essayer : fête de la musique</option><option value="ete">Essayer : vacances d'été</option><option value="rentree">Essayer : rentrée</option><option value="halloween">Essayer : Halloween</option></select></div>
+              <p class="hint" id="decorNow"></p>
+            </div>
+
             <div class="btn-row">
               <button class="btn btn-sm" type="button" id="resetPosBtn">↺ Replacer les encadrés</button>
               <button class="btn btn-sm" type="button" id="resetSizeBtn">↺ Tailles par défaut</button>
@@ -919,6 +1041,7 @@
               <div class="days" id="days"></div>
               <div class="row"><span class="save-status" id="canteenStatus">Enregistrement automatique.</span><button class="btn btn-sm btn-ghost btn-danger" type="button" id="weekClear">Vider la semaine</button></div>
               <p class="hint ok" id="sheetNoteMenus" hidden></p>
+              <p class="hint">Pictogrammes automatiques : écrivez « bio », « végétarien », « fait maison » ou « local » dans un plat. Les allergènes et les mentions « porc / sans porc » se mettent dans le tableur partagé (colonnes « Pictos » et « Allergènes » de l'onglet Menus).</p>
             </div>
             <div class="section">
               <h3>Semaines déjà remplies</h3>
@@ -957,7 +1080,7 @@
           <div class="pane" data-pane="sheet">
             <div class="section">
               <h3>Tableur partagé (Google Sheets)</h3>
-              <p class="hint">Plusieurs personnes peuvent remplir les flash info, les menus, les anniversaires, l'agenda, les affiches et la galerie photos dans un même tableur Google : la TV le relit toute seule toutes les 10 minutes, sans toucher à cet ordinateur. Ce qui est saisi dans cette page reste affiché en plus.</p>
+              <p class="hint">Plusieurs personnes peuvent remplir les flash info, les menus, les anniversaires, l'agenda, la vie scolaire, les affiches, la galerie photos, les scores et même un message d'urgence dans un même tableur Google : la TV le relit toute seule toutes les 10 minutes, sans toucher à cet ordinateur. Ce qui est saisi dans cette page reste affiché en plus.</p>
               <ol class="steps">
                 <li>Téléchargez le <a id="sheetModel" target="_blank" rel="noopener">modèle de tableur</a>, ouvrez-le dans Google Drive puis « Fichier › Enregistrer au format Google Sheets » (ou créez vous-même les onglets décrits plus bas).</li>
                 <li>Bouton « Partager » › Accès général : <b>Tous les utilisateurs disposant du lien</b>, rôle <b>Lecteur</b>. Pour modifier, ajoutez vos collègues comme éditeurs.</li>
@@ -970,11 +1093,14 @@
                 <table>
                   <tr><th>Onglet</th><th>Colonnes (première ligne)</th></tr>
                   <tr><td>Flash info</td><td><b>Message</b> · Du · Au <small>(dates facultatives : le message ne passe qu'entre ces dates)</small></td></tr>
-                  <tr><td>Menus</td><td><b>Date</b> · Entrée · <b>Plat</b> · Accompagnement · Fromage · Dessert</td></tr>
+                  <tr><td>Menus</td><td><b>Date</b> · Entrée · <b>Plat</b> · Accompagnement · Fromage · Dessert · Pictos · Allergènes <small>(pictos : bio, végétarien, fait maison, local, porc, sans porc…)</small></td></tr>
                   <tr><td>Anniversaires</td><td>Prénom · <b>Nom</b> · Classe · <b>Date de naissance</b> <small>(jj/mm/aaaa ou jj/mm)</small></td></tr>
                   <tr><td>Agenda</td><td><b>Date</b> · Heure · Fin · <b>Événement</b> · Lieu</td></tr>
                   <tr><td>Affiches</td><td><b>Titre</b> · Texte · Ligne du bas · Pictogramme · Couleur · Image · Disposition · Du · Au <small>(couleur : rose, bleu, vert, jaune, ardoise, blanc ou nuit ; disposition : droite, haut ou fond ; une ligne sans titre peut n'avoir que du texte)</small></td></tr>
                   <tr><td>Galerie</td><td><b>Image</b> · Légende · Du · Au <small>(un lien par ligne, ou plusieurs liens dans la même case)</small></td></tr>
+                  <tr><td>Vie scolaire</td><td><b>Date</b> · Heure · Classe · <b>Information</b> · Salle <small>(ex. : 5eB · 8h-10h · Pas de cours de mathématiques)</small></td></tr>
+                  <tr><td>Scores</td><td>Concours · <b>Équipe</b> · <b>Points</b> · Détail <small>(une page de classement par concours)</small></td></tr>
+                  <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter)</small></td></tr>
                 </table>
                 <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
                 <p class="hint warn">Droit à l'image : ne mettez que des photos d'élèves dont les familles ont donné leur accord. Les liens sont lisibles par toute personne qui les connaît : pas de documents confidentiels.</p>
@@ -987,6 +1113,30 @@
               <div class="row"><label for="agDays">La diapo montre</label><select class="field" id="agDays" data-bind="agenda.days"><option value="7">les 7 prochains jours</option><option value="14">les 14 prochains jours</option><option value="31">le mois à venir</option></select></div>
               <div id="agPreview"></div>
               <p class="hint">Un calendrier Google Agenda ou de l'ENT peut aussi être repris : voir « Agenda iCal » dans le README du dépôt (les événements deviennent alors publics).</p>
+            </div>
+          </div>
+
+          <!-- ========== SUIVI : planning, statistiques, journal ========== -->
+          <div class="pane" data-pane="stats">
+            <div class="section">
+              <h3>Planning de diffusion</h3>
+              <p class="hint">Choisissez un jour et une heure pour voir quelles diapos passeront à ce moment-là (dates, créneaux, veille, contenus du tableur).</p>
+              <div class="row"><input class="field" type="date" id="plDate"><input class="field" type="time" id="plTime"><button class="btn btn-sm" type="button" id="plNow">Maintenant</button></div>
+              <div class="chips" id="plSlots"></div>
+              <div id="plResult"></div>
+            </div>
+            <div class="section">
+              <h3>Statistiques de diffusion</h3>
+              <div class="row"><label for="stPeriod">Période</label><select class="field" id="stPeriod"><option value="1">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="30">30 derniers jours</option></select></div>
+              <p class="hint" id="stSummary"></p>
+              <div class="st-table" id="stTable"></div>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="stCsv">⬇ Exporter (tableur CSV)</button><button class="btn btn-sm btn-ghost btn-danger" type="button" id="stClear">Effacer</button></div>
+              <p class="hint">Comptées en mode diffusion, sur cet ordinateur seulement (40 derniers jours).</p>
+            </div>
+            <div class="section">
+              <h3>Journal des incidents</h3>
+              <p class="hint">Ouvertures et relances de la page, coupures internet, services en panne puis rétablis, diapos bloquées, veille, messages d'urgence.</p>
+              <div class="st-log" id="stLog"></div>
             </div>
           </div>
 
@@ -1025,6 +1175,12 @@
               <p class="hint" id="cdNow"></p>
               <div class="msg-list" id="cdEvents"></div>
               <div class="btn-row"><button class="btn btn-sm" type="button" id="cdAdd">＋ Ajouter un événement</button></div>
+            </div>
+            <div class="section">
+              <h3>Messages automatiques dans le bandeau</h3>
+              <div class="row"><label for="sTips">Conseils météo (parapluie, froid, chaleur, vent…)</label><label class="switch"><input type="checkbox" id="sTips" data-bind="weatherTips"><span></span></label></div>
+              <div class="row"><label for="sViesco">Vie scolaire du jour (onglet « Vie scolaire » du tableur)</label><label class="switch"><input type="checkbox" id="sViesco" data-bind="viesco.ticker"><span></span></label></div>
+              <p class="hint">Les conseils météo suivent les prévisions de la journée de cours (pluie probable, froid du matin, chaleur, UV, vent fort, neige).</p>
             </div>
           </div>
 
@@ -1077,6 +1233,17 @@
     <div class="modal-foot">
       <button class="btn btn-sm" type="button" id="posterCancel">Annuler</button>
       <button class="btn btn-accent btn-sm" type="button" id="posterSave">Ajouter au diaporama</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="wizard">
+  <div class="modal wiz" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+    <div class="modal-head"><h2 id="wizTitle">Bienvenue</h2><span class="wiz-step" id="wizStep"></span></div>
+    <div class="wiz-body" id="wizBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-sm btn-ghost" type="button" id="wizSkip">Passer l'assistant</button>
+      <span><button class="btn btn-sm" type="button" id="wizPrev">◀ Retour</button><button class="btn btn-sm" type="button" id="wizTv" hidden>📺 Terminer et lancer la diffusion</button><button class="btn btn-sm btn-accent" type="button" id="wizNext">Suivant ▶</button></span>
     </div>
   </div>
 </div>
@@ -1138,10 +1305,12 @@
     agenda:   ['Agenda du collège', 12],
     // durée de CHAQUE affiche / photo
     sheetposters:['Affiches du tableur', 12],
-    gallery:  ['Galerie photos', 8]
+    gallery:  ['Galerie photos', 8],
+    scores:   ['Tableau des scores', 12],
+    viesco:   ['Vie scolaire', 12]
   };
   // diapos faites de plusieurs pages qui se succèdent
-  const PAGED = { sheetposters:true, gallery:true };
+  const PAGED = { sheetposters:true, gallery:true, scores:true };
 
   // [français, anglais, espagnol, allemand]
   const VOCAB = [
@@ -1903,6 +2072,10 @@
     sheet: { url:'' },
     agenda: { ticker:true, days:7 },
     gallery: { perPass:8 },
+    urgent: { sound:true, minutes:60 },
+    viesco: { ticker:true },
+    weatherTips: true,
+    decor: 'auto',
     autoReload: true
   };
 
@@ -1949,8 +2122,10 @@
     return s;
   }
 
+  var hadSettings = false;
   let S = (function loadSettings(){
     const saved = store.json(SETTINGS_KEY, null);
+    hadSettings = !!saved;
     return saved ? merge(DEFAULTS, saved) : migrateOldSettings();
   })();
   const saveSettings = debounce(() => store.setJson(SETTINGS_KEY, S), 250);
@@ -2101,6 +2276,8 @@
     }
     if (item.type === 'agenda' && !agendaUpcoming(S.agenda.days).length) return { ok:false, why:'Aucun événement à venir' };
     if (item.type === 'sheetposters' && !sheetPostersNow().length) return { ok:false, why: sheetRows('posters').length ? 'Aucune affiche en cours' : 'Onglet « Affiches » vide' };
+    if (item.type === 'viesco' && !viescoDays().length) return { ok:false, why: sheetRows('viesco').length ? 'Rien à signaler aujourd\'hui' : 'Onglet « Vie scolaire » vide' };
+    if (item.type === 'scores' && !scoreBoards().length) return { ok:false, why:'Onglet « Scores » vide' };
     if (item.type === 'gallery' && !galleryNow().length) return { ok:false, why: sheetRows('gallery').length ? 'Photos inaccessibles' : 'Onglet « Galerie » vide' };
     if (item.type === 'weather' && !wx) return { ok:false, why:'Météo indisponible' };
     if (item.type === 'ligue1' && !L1.standings.length) return { ok:false, why: L1.error ? 'Ligue 1 indisponible' : 'Chargement…' };
@@ -2189,6 +2366,7 @@
     updateSpecialButtons();
     if (type === 'ligue1') refreshLigue1(true);
     if (type === 'weather' && !wx) updateWeather();
+    if ((type === 'viesco' || type === 'scores') && !sheetRows(type).length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'viesco' ? 'Vie scolaire' : 'Scores') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
     if ((type === 'sheetposters' || type === 'gallery') && !sheetRows(type === 'gallery' ? 'gallery' : 'posters').length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'gallery' ? 'Galerie' : 'Affiches') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
     if (type === 'birthday' && !allBirthdays().length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
     if (wasEmpty && S.autoPlay) play();
@@ -2307,7 +2485,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2673,6 +2851,7 @@
         setTimeout(() => old.forEach(destroyLayer), 650);
       });
       startSlideClock(item, layer);
+      statShown(item);
     });
   }
 
@@ -2683,6 +2862,7 @@
     else if (type === 'countdown') renderCountdownSlide(layer);
     else if (type === 'bus') renderBusSlide(layer);
     else if (type === 'agenda') renderAgendaSlide(layer);
+    else if (type === 'viesco') renderViescoSlide(layer);
     else renderLigue1Slide(layer);
   }
   // Met à jour la diapo affichée quand ses données changent
@@ -2750,6 +2930,7 @@
   window.addEventListener('keydown', unlockSound, true);
 
   function play(){
+    if (urgentShown()){ URG.resume = true; updateNowPlaying(); return; }
     if (!playlist.length){ showNothing(); return; }
     player.playing = true;
     const idx = currentIndex();
@@ -3042,6 +3223,7 @@
     }
     if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
     if (path === 'defaultDuration') renderPlaylist();
+    onSettingChangedV7(path);
   }
 
   $('applyDurationBtn').addEventListener('click', () => {
@@ -3079,6 +3261,9 @@
     if (name === 'hours'){ renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
     if (name === 'show'){ renderBusStops(); renderUpdateInfo(); }
     if (name === 'sheet'){ renderSheetStatus(); renderAgendaPreview(); }
+    if (name === 'stats'){ renderPlanning(); renderStats(); }
+    if (name === 'show'){ renderUrgentStatus(); urgentPreset(); }
+    if (name === 'screen') renderDecor();
     if (name === 'flash' || name === 'canteen' || name === 'birthday') renderSheetNotes();
   }
   $('settingsBtn').addEventListener('click', () => { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
@@ -3169,6 +3354,7 @@
       updateCalendar(false);
       refreshCountdown(true);
     }
+    try{ everyMinuteV7(now); }catch(e){ console.error(e); }
     updateSleep();
     checkSlots();
     computeAlerts();
@@ -3257,6 +3443,7 @@
     computeForecastAlerts();
     refreshVisibleSlide('weather');
     if (had !== !!wx){ renderPlaylist(); recheckIdle(); }
+    refreshAutoTicker();
   }
 
   function wxToday(){
@@ -3456,7 +3643,8 @@
     if (!dayHasContent(day)) return null;
     return {
       date: capFirst(now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' })),
-      courses: [['Entrée', trimStr(day.entree), '🥗'], ['Plat', trimStr(day.plat), '🍲'], ['Dessert', trimStr(day.dessert), '🍰']].filter((c) => c[1])
+      courses: [['Entrée', trimStr(day.entree), '🥗'], ['Plat', trimStr(day.plat), '🍲'], ['Dessert', trimStr(day.dessert), '🍰']].filter((c) => c[1]),
+      tags: menuTags(day), allerg: trimStr(day.allerg)
     };
   }
 
@@ -3474,6 +3662,8 @@
 
     const grid = el('div', 'cs-courses');
     wrap.appendChild(grid);
+    const extra = canteenExtras(menu);
+    if (extra) wrap.appendChild(extra);
     const course = (c) => {
       const box = el('div', 'cs-course');
       box.appendChild(el('div', 'cs-icon', c[2]));
@@ -3632,7 +3822,7 @@
   let messages = store.json(FLASH_KEY, []);
   if (!Array.isArray(messages)) messages = [];
   messages = messages.map((m) => (typeof m === 'string' ? m : ''));
-  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean).concat(sheetFlash(), agendaTicker(), countdownMessages());
+  const flashMessages = () => messages.map((m) => m.trim()).filter(Boolean).concat(sheetFlash(), viescoTicker(), agendaTicker(), countdownMessages(), weatherTips(), decorMessages());
   const saveMessages = debounce(() => { store.setJson(FLASH_KEY, messages); applySettings(); buildTicker(); }, 400);
 
   function renderMessages(focusIndex){
@@ -4313,6 +4503,8 @@
     sheet:   { name:'Tableur partagé — Google Sheets', ok:null, msg:'Aucun tableur relié (onglet « Tableur »).', at:null }
   };
   function svcSet(key, ok, msg){
+    const was = SVC[key].ok;
+    if (was !== null && ok !== null && was !== ok) statLog('svc', SVC[key].name + (ok ? ' : rétabli' : ' : en panne (' + msg + ')'));
     SVC[key].ok = ok;
     SVC[key].msg = msg;
     SVC[key].at = new Date();
@@ -4612,7 +4804,7 @@
       else if (st.asleep) info.textContent = '🌙 En ce moment : veille' + (st.why ? ' (' + st.why + ')' : '') + '. Reprise ' + wakeLabel(st) + '.';
       else info.textContent = '📺 En ce moment : diffusion. Mise en veille à ' + hmLabel(st.at) + '.';
     }
-    const want = S.sleep.on && st.asleep && isTv() && Date.now() >= sleepWakeUntil;
+    const want = S.sleep.on && st.asleep && isTv() && Date.now() >= sleepWakeUntil && !urgentShown();
     if (want){
       $('sleepText').textContent = 'Veille' + (st.why ? ' — ' + st.why : '') + (st.wakeIso ? ' · reprise ' + wakeLabel(st) : '');
       $('sleepText').style.top = (8 + Math.random() * 80).toFixed(1) + '%';  // le texte bouge : pas de marquage de l'écran
@@ -4620,6 +4812,7 @@
     }
     if (want === sleeping) return;
     sleeping = want;
+    statLog('sleep', sleeping ? 'Mise en veille' + (st.why ? ' (' + st.why + ')' : '') : 'Fin de la veille');
     body.classList.toggle('sleeping', sleeping);
     if (sleeping){
       sleepResume = player.playing;
@@ -5305,17 +5498,23 @@
     flash:     { names:['Flash info', 'Flash', 'Messages'], label:'Flash info',
                  cols:{ text:['message', 'texte', 'info', 'flash info', 'flash'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['text'] },
     menus:     { names:['Menus', 'Menu', 'Cantine'], label:'Menus',
-                 cols:{ date:['date', 'jour'], entree:['entree', 'entrees'], plat:['plat', 'plat principal', 'plats'], accomp:['accompagnement', 'garniture', 'legumes'], laitage:['fromage', 'laitage', 'produit laitier'], dessert:['dessert', 'desserts'] }, need:['date', 'plat'] },
+                 cols:{ date:['date', 'jour'], entree:['entree', 'entrees'], plat:['plat', 'plat principal', 'plats'], accomp:['accompagnement', 'garniture', 'legumes'], laitage:['fromage', 'laitage', 'produit laitier'], dessert:['dessert', 'desserts'], labels:['pictos', 'pictogrammes', 'labels', 'label', 'mentions', 'infos'], allerg:['allergenes', 'allergene', 'allergies'] }, need:['date', 'plat'] },
     birthdays: { names:['Anniversaires', 'Anniversaire'], label:'Anniversaires',
                  cols:{ first:['prenom'], name:['nom', 'eleve', 'nom et prenom', 'prenom et nom', 'prenom nom'], cls:['classe'], date:['date de naissance', 'naissance', 'ne le', 'nee le', 'ne e le', 'anniversaire', 'date'] }, need:['date'] },
     agenda:    { names:['Agenda', 'Evenements', 'Événements'], label:'Agenda',
                  cols:{ date:['date', 'jour'], time:['heure', 'horaire', 'debut', 'heure de debut'], end:['fin', 'heure de fin'], title:['evenement', 'evenements', 'titre', 'quoi', 'objet', 'intitule'], place:['lieu', 'salle', 'ou'] }, need:['date', 'title'] },
     posters:   { names:['Affiches', 'Affiche'], label:'Affiches',
                  cols:{ title:['titre', 'title'], text:['texte', 'description', 'contenu'], foot:['ligne du bas', 'bas', 'pied', 'infos', 'informations'], emoji:['pictogramme', 'emoji', 'icone', 'picto'], theme:['couleur', 'couleurs', 'theme'], img:['image', 'lien image', 'photo', 'illustration', 'lien'], layout:['disposition', 'mise en page', 'position image'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['title'] },
+    viesco:    { names:['Vie scolaire', 'Vie Scolaire', 'Absences'], label:'Vie scolaire',
+                 cols:{ date:['date', 'jour'], time:['heure', 'heures', 'horaire', 'horaires', 'creneau'], cls:['classe', 'classes', 'niveau', 'groupe'], info:['information', 'informations', 'info', 'infos', 'message', 'absence', 'absences', 'changement', 'motif', 'detail'], room:['salle', 'nouvelle salle', 'lieu'] }, need:['date', 'info'] },
+    scores:    { names:['Scores', 'Classement', 'Classements'], label:'Scores',
+                 cols:{ board:['concours', 'categorie', 'defi', 'epreuve', 'tableau', 'competition'], team:['equipe', 'equipes', 'classe', 'nom', 'participant', 'groupe'], points:['points', 'point', 'score', 'scores', 'pts', 'total'], detail:['detail', 'details', 'commentaire'] }, need:['team', 'points'] },
+    urgent:    { names:['Urgence'], label:'Urgence',
+                 cols:{ msg:['message d urgence', 'urgence', 'message urgent', 'alerte'], title:['titre'], kind:['type'], until:['jusqu a', 'fin', 'heure de fin'] }, need:['msg'] },
     gallery:   { names:['Galerie', 'Galerie photos', 'Photos'], label:'Galerie',
                  cols:{ img:['image', 'images', 'photo', 'photos', 'lien', 'liens', 'lien image', 'url'], caption:['legende', 'legendes', 'titre', 'texte', 'description'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['img'] }
   };
-  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)' };
+  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', urgent:' message(s) en cours' };
   // couleurs écrites dans le tableur → thèmes d'affiche
   const THEME_WORDS = [['nuit', ['nuit', 'marine', 'noir', 'sombre']], ['rose', ['rose', 'framboise', 'rouge', 'college']], ['ocean', ['ocean', 'bleu', 'mer']],
     ['foret', ['foret', 'vert']], ['soleil', ['soleil', 'jaune', 'orange']], ['ardoise', ['ardoise', 'gris', 'tableau']], ['blanc', ['blanc', 'clair']]];
@@ -5426,11 +5625,20 @@
         const date = dayToIso(parseDay(get(r, 'date')));
         const plat = [get(r, 'plat'), get(r, 'accomp')].filter(Boolean).join(', ');
         const dessert = [get(r, 'laitage'), get(r, 'dessert')].filter(Boolean).join(' · ');
-        if (date && (get(r, 'entree') || plat || dessert)) out.push({ date, entree:get(r, 'entree'), plat, dessert });
+        if (date && (get(r, 'entree') || plat || dessert)) out.push({ date, entree:get(r, 'entree'), plat, dessert, labels:get(r, 'labels'), allerg:get(r, 'allerg') });
       } else if (key === 'birthdays'){
         const x = parseDay(get(r, 'date'));
         const name = [get(r, 'first'), get(r, 'name')].filter(Boolean).join(' ');
         if (x && name) out.push({ id:'sh-' + fold(name).replace(/\W+/g, '') + x.d + '-' + x.m, name, cls:get(r, 'cls'), d:x.d, m:x.m });
+      } else if (key === 'viesco'){
+        const date = dayToIso(parseDay(get(r, 'date'))), info = get(r, 'info');
+        if (date && info) out.push({ date, time:get(r, 'time'), cls:get(r, 'cls'), info, room:get(r, 'room') });
+      } else if (key === 'scores'){
+        const team = get(r, 'team'), pts = parseFloat(get(r, 'points').replace(/\s|\u00a0|\u202f/g, '').replace(',', '.'));
+        if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team, points:pts, detail:get(r, 'detail') });
+      } else if (key === 'urgent'){
+        const msg = get(r, 'msg');
+        if (msg) out.push({ msg, title:get(r, 'title'), kind:urgentKind(get(r, 'kind') || get(r, 'title')), until:parseUntil(get(r, 'until')), at:Date.now() });
       } else if (key === 'posters'){
         const title = get(r, 'title'), text = get(r, 'text');
         if (!title && !text) return;
@@ -5499,6 +5707,7 @@
       const tabs = {};
       let first = null;
       try{ first = await fetchText(gvizUrl(id, '~ onglet absent ~'), 20000); }catch(e){ first = null; }
+      SHEET.first = first;
       const got = {};
       await Promise.all(Object.keys(SHEET_TABS).map(async (k) => {
         try{ got[k] = await loadSheetTab(id, k, first); }catch(err){ got[k] = err; }
@@ -5571,6 +5780,7 @@
     refreshVisibleSlide('birthday');
     const cur = playlist[currentIndex()];
     if (cur && cur.type === 'canteen' && !player.idle) showSlide(currentIndex(), player.playing);
+    onSheetChangedV7();
   }
   function sheetFlash(){
     const today = isoDate(new Date());
@@ -5714,7 +5924,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261219-2303-f34499';
+  const VERSION = '20261220-0029-10c9c9';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
@@ -5734,6 +5944,7 @@
   }
   function reloadAllowed(atTransition){
     if (!RELOAD.why) return false;
+    if (urgentShown() && !RELOAD.hard) return false;
     const someone = Date.now() - lastInput < (RELOAD.hard ? 2 : 10) * 60e3;
     if (someone || drawer.classList.contains('open') || document.querySelector('.modal-backdrop.show')) return false;
     if (RELOAD.hard) return true;
@@ -5747,6 +5958,7 @@
     try{
       sessionStorage.setItem(RESUME_KEY, JSON.stringify({ at:Date.now(), tv:isTv(), playing:player.playing || sleepResume, id: next >= 0 ? playlist[next].id : null, why:RELOAD.why }));
     }catch(e){ /* rien */ }
+    statLog('reload', 'Relance automatique : ' + RELOAD.why);
     location.reload();
     return true;
   }
@@ -5791,6 +6003,8 @@
   function watchdog(){
     const now = Date.now();
     lockTick();
+    urgentTick();
+    statTick();
     // diapo qui ne passe plus (minuteur perdu, vidéo figée…) : on force la suivante
     if (player.token !== WD.token || !player.playing || player.idle || sleeping || canteenOverlay.classList.contains('show')){ WD.token = player.token; WD.at = now; }
     else {
@@ -5801,6 +6015,7 @@
         WD.at = now;
         WD.stuck.push(now);
         console.warn('Diapo bloquée, passage forcé à la suivante');
+        statLog('stuck', 'Diapo bloquée, passée : ' + (item ? item.name : '?'));
         try{ advance(1); }catch(e){ WD.errors.push(now); }
       }
     }
@@ -5836,6 +6051,7 @@
   function imgBad(url){ return !!(url && IMG_BAD[url] && Date.now() < IMG_BAD[url]); }
   function perPage(item){ return item.duration || SPECIALS[item.type][1]; }
   function pagedCount(type){
+    if (type === 'scores') return scoreBoards().length || 1;
     if (type === 'gallery') return Math.min(galleryNow().length, S.gallery.perPass) || 1;
     return sheetPostersNow().length || 1;
   }
@@ -5874,9 +6090,9 @@
   const cssUrl = (u) => 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")';
 
   async function renderPagedSlide(layer, item){
-    const gallery = item.type === 'gallery';
-    let list = gallery ? galleryPass() : sheetPostersNow();
-    const imgs = await Promise.all(list.map((p) => (p.img && !imgBad(p.img) ? loadImg(p.img, 10000) : Promise.resolve(null))));
+    const gallery = item.type === 'gallery', scores = item.type === 'scores';
+    let list = gallery ? galleryPass() : scores ? scoreBoards() : sheetPostersNow();
+    const imgs = await Promise.all(list.map((p) => (!scores && p.img && !imgBad(p.img) ? loadImg(p.img, 10000) : Promise.resolve(null))));
     let pages = list.map((p, i) => ({ p, im: imgs[i] }));
     if (gallery) pages = pages.filter((x) => x.im);
     item._pages = Math.max(1, pages.length);
@@ -5886,8 +6102,8 @@
     if (!pages.length){
       layer._empty = true;
       const m = el('div', 'gal-msg');
-      m.appendChild(el('div', null, gallery ? '📸' : '📌'));
-      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : 'Aucune affiche en cours dans le tableur.'));
+      m.appendChild(el('div', null, gallery ? '📸' : scores ? '🏆' : '📌'));
+      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : scores ? 'Aucun score dans le tableur.' : 'Aucune affiche en cours dans le tableur.'));
       wrap.appendChild(m);
       return;
     }
@@ -5902,6 +6118,8 @@
         x.im.className = 'gal-img';
         pg.appendChild(x.im);
         if (x.p.caption) pg.appendChild(el('div', 'gal-cap', x.p.caption));
+      } else if (scores){
+        pg.appendChild(scoreNode(x.p));
       } else {
         pg.appendChild(posterNode(x.p, x.im ? x.p.img : null));
       }
@@ -5910,7 +6128,7 @@
     });
     let count = null;
     if (nodes.length > 1){ count = el('div', 'page-count', '1 / ' + nodes.length); wrap.appendChild(count); }
-    if (!gallery) fitPosters(layer);
+    if (!gallery && !scores) fitPosters(layer);
     // page affichée = temps écoulé dans la diapo ÷ durée d'une page
     let cur = 0;
     const iv = setInterval(() => {
@@ -5920,7 +6138,7 @@
       if (k === cur) return;
       nodes[cur].classList.remove('on');
       nodes[k].classList.add('on');
-      if (!gallery) fitPoster(nodes[k].firstChild);
+      if (!gallery && !scores) fitPoster(nodes[k].firstChild);
       if (count) count.textContent = (k + 1) + ' / ' + nodes.length;
       cur = k;
     }, 250);
@@ -6194,6 +6412,7 @@
         await dbTx(['blobs'], 'readwrite', (t) => { t.objectStore('blobs').put({ id:x.id, blob:blobs[x.id] }); });
       }
       writeSettings(head);
+      statLog('restore', 'Sauvegarde complète restaurée (' + metas.length + ' diapos)');
       store.setJson(BACKUP_KEY, { at: Date.parse(head.exportedAt) || Date.now(), size: total, n: metas.length });
       progress.set('Restauration terminée : la page redémarre…');
       setTimeout(() => location.reload(), 600);
@@ -6227,6 +6446,760 @@
     }
   });
 
+
+  /* =====================================================================
+     MESSAGE D'URGENCE (plein écran, devant tout, rallume la TV en veille)
+     Lancé depuis la régie, ou depuis l'onglet « Urgence » du tableur (relu chaque minute).
+     ===================================================================== */
+  var URGENT_KEY = 'rosaTvUrgent';
+  // [pictogramme, titre, consigne] proposés (modifiables)
+  var URGENT_PRESETS = {
+    exercice:   ['🔔', 'Exercice en cours', 'Suivez les consignes des adultes, dans le calme.'],
+    abri:       ['⚠️', 'Mise à l\'abri', 'Restez dans votre salle et suivez les consignes des adultes.'],
+    evacuation: ['🚨', 'Évacuation', 'Quittez le bâtiment dans le calme en suivant les adultes, jusqu\'au point de rassemblement.'],
+    info:       ['📢', 'Information importante', ''],
+    libre:      ['🚨', 'Message important', '']
+  };
+  var URG = { local: store.json(URGENT_KEY, null), sheet:null, sig:'', resume:false, next:0, busy:false };
+  if (URG.local && !(URG.local.title || URG.local.text || URG.local.kind)) URG.local = null;
+
+  // comme fold(), mais déclarée (utilisable dès le chargement : le menu du jour est calculé très tôt)
+  function foldText(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function urgentShown(){ return !!(URG && URG.sig); }
+  function urgentKind(s){
+    const f = foldText(s);
+    if (/exercice/.test(f)) return 'exercice';
+    if (/abri|confinement/.test(f)) return 'abri';
+    if (/evacu/.test(f)) return 'evacuation';
+    if (/info/.test(f)) return 'info';
+    return 'libre';
+  }
+  // « 10:30 », « 20/12/2026 10:30 », « 20/12/2026 » → fin en millisecondes (0 = sans fin)
+  function parseUntil(s){
+    s = String(s || '').trim();
+    if (!s) return 0;
+    const day = parseDay(s), hm = parseHM(s.replace(/^.*?\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?/, ''));
+    const iso = day ? dayToIso(day) : isoDate(new Date());
+    const d = isoToDate(iso);
+    if (hm){ d.setHours(+hm.slice(0, 2), +hm.slice(3, 5), 0, 0); }
+    else if (day) d.setHours(23, 59, 59, 0);
+    else return 0;
+    return d.getTime();
+  }
+  function urgentNow(){
+    const now = Date.now();
+    const l = URG.local;
+    if (l && (!l.until || now < l.until)) return Object.assign({ src:'regie' }, l);
+    const r = (URG.sheet || []).find((x) => !x.until || now < x.until);
+    return r ? { src:'sheet', kind:r.kind, title:r.title, text:r.msg, at:r.at, until:r.until } : null;
+  }
+  // texte aussi grand que possible dans le cadre
+  function fitInto(inner, box, lo, hi){
+    if (!inner || !box.clientHeight) return;
+    for (let i = 0; i < 10; i++){
+      const mid = (lo + hi) / 2;
+      inner.style.fontSize = mid + 'em';
+      if (inner.offsetHeight <= box.clientHeight * 0.9 && inner.scrollWidth <= box.clientWidth) lo = mid; else hi = mid;
+    }
+    inner.style.fontSize = lo + 'em';
+  }
+  function urgentBeep(){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC();
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      [0, 0.45, 0.9].forEach((t) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square';
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, ac.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.2, ac.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t + 0.3);
+        o.connect(g); g.connect(ac.destination);
+        o.start(ac.currentTime + t);
+        o.stop(ac.currentTime + t + 0.32);
+      });
+      setTimeout(() => { ac.close().catch(() => {}); }, 2500);
+    }catch(e){ /* pas de son possible : tant pis */ }
+  }
+  function renderUrgent(){
+    const u = urgentNow();
+    const sig = u ? JSON.stringify([u.kind, u.title, u.text, u.src]) : '';
+    if (sig === URG.sig) return;
+    const was = !!URG.sig;
+    URG.sig = sig;
+    const box = $('urgent');
+    box.innerHTML = '';
+    box.classList.toggle('show', !!u);
+    body.classList.toggle('urgent-on', !!u);
+    if (u){
+      const p = URGENT_PRESETS[u.kind] || URGENT_PRESETS.libre;
+      const title = u.title || p[1], text = u.text || p[2];
+      const inner = el('div', 'urg-inner');
+      inner.appendChild(el('div', 'urg-icon', p[0]));
+      inner.appendChild(el('div', 'urg-title', title));
+      if (text) inner.appendChild(el('div', 'urg-text', text));
+      inner.appendChild(el('div', 'urg-time', 'Message affiché à ' + new Date(u.at || Date.now()).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })));
+      box.appendChild(inner);
+      requestAnimationFrame(() => fitInto(inner, box, 0.3, 1.6));
+      if (!was){
+        URG.resume = URG.resume || player.playing || sleepResume;
+        pause();
+        updateSleep();   // rallume l'écran si la TV était en veille
+        requestWakeLock();
+        if (S.urgent.sound) urgentBeep();
+        statLog('urgent', 'Message d\'urgence affiché : ' + title + (u.src === 'sheet' ? ' (tableur)' : ''));
+      }
+    } else if (was){
+      statLog('urgent', 'Fin du message d\'urgence');
+      const resume = URG.resume;
+      URG.resume = false;
+      updateSleep();
+      if (resume && !sleeping) play();
+    }
+    renderUrgentStatus();
+  }
+  function renderUrgentStatus(){
+    const st = $('urgState');
+    if (!st) return;
+    const u = urgentNow();
+    const hm = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    if (!u){ st.textContent = 'Aucun message en cours.'; st.className = 'hint'; }
+    else if (u.src === 'sheet'){ st.textContent = '🚨 Message en cours, venu du tableur partagé' + (u.until ? ' (jusqu\'à ' + hm(u.until) + ')' : '') + ' : effacez la ligne de l\'onglet « Urgence » pour l\'arrêter.'; st.className = 'hint warn'; }
+    else { st.textContent = '🚨 Message en cours depuis ' + hm(u.at) + (u.until ? ', arrêt automatique à ' + hm(u.until) : ', jusqu\'à ce que vous l\'arrêtiez') + '.'; st.className = 'hint warn'; }
+    $('urgStop').disabled = !(URG.local && u && u.src === 'regie');
+  }
+  // onglet « Urgence » : relu chaque minute (toutes les 2 minutes pendant la veille)
+  async function pollUrgent(force){
+    const id = sheetId(S.sheet.url);
+    if (!id){ if (URG.sheet && URG.sheet.length){ URG.sheet = null; renderUrgent(); } return; }
+    if (URG.busy || (!force && Date.now() < URG.next)) return;
+    URG.next = Date.now() + (sleeping ? 120 : 60) * 1e3;
+    URG.busy = true;
+    try{
+      const txt = await fetchText(gvizUrl(id, SHEET_TABS.urgent.names[0]), 15000);
+      if (/^\s*</.test(txt)) throw new Error('non partagé');
+      // onglet absent : Google renvoie le 1er onglet, qui n'a pas de colonne « Message d'urgence »
+      URG.sheet = (SHEET.first && txt === SHEET.first) ? [] : (sheetRowsFrom('urgent', parseCsv(txt)) || []);
+    }catch(e){ /* on garde le dernier état connu */ }
+    finally{ URG.busy = false; }
+    renderUrgent();
+  }
+  function urgentTick(){ pollUrgent(false); renderUrgent(); }
+
+  function urgentPreset(){
+    const p = URGENT_PRESETS[$('urgKind').value] || URGENT_PRESETS.libre;
+    $('urgTitle').placeholder = p[1];
+    $('urgText').placeholder = p[2] || 'Consigne (facultative)';
+  }
+  $('urgKind').addEventListener('change', urgentPreset);
+  $('urgGo').addEventListener('click', () => {
+    const kind = $('urgKind').value, min = S.urgent.minutes;
+    const p = URGENT_PRESETS[kind] || URGENT_PRESETS.libre;
+    URG.local = { kind, title: $('urgTitle').value.trim() || p[1], text: $('urgText').value.trim() || p[2], at: Date.now(), until: min ? Date.now() + min * 60e3 : 0 };
+    store.setJson(URGENT_KEY, URG.local);
+    renderUrgent();
+    toast('Message d\'urgence affiché sur l\'écran.', { timeout:5000 });
+  });
+  $('urgStop').addEventListener('click', () => {
+    URG.local = null;
+    try{ localStorage.removeItem(URGENT_KEY); }catch(e){ /* rien */ }
+    renderUrgent();
+    const u = urgentNow();
+    toast(u ? 'Un message du tableur partagé reste affiché : effacez sa ligne dans l\'onglet « Urgence ».' : 'Message d\'urgence arrêté.', { timeout:7000 });
+  });
+
+  /* =====================================================================
+     VIE SCOLAIRE : absences, cours déplacés, changements de salle (tableur)
+     ===================================================================== */
+  function viescoOn(iso){ return sheetRows('viesco').filter((r) => r.date === iso); }
+  // aujourd'hui, et à partir de midi le prochain jour de cours
+  function viescoDays(){
+    const now = new Date(), today = isoDate(now), out = [];
+    const t = viescoOn(today);
+    if (t.length) out.push({ iso:today, label:'Aujourd\'hui', rows:t });
+    if (now.getHours() >= 12){
+      const nd = nextSchoolDay(isoAdd(today, 1)), r = viescoOn(nd);
+      if (r.length) out.push({ iso:nd, label: nd === isoAdd(today, 1) ? 'Demain' : capFirst(frLong(nd)), rows:r });
+    }
+    return out;
+  }
+  const roomLabel = (r) => (/^salle/i.test(r) ? r : 'salle ' + r);
+  function viescoLine(r){
+    return (r.cls ? r.cls + ' : ' : '') + r.info + (r.time ? ' (' + r.time + ')' : '') + (r.room ? ' → ' + roomLabel(r.room) : '');
+  }
+  function viescoTicker(){
+    if (!S.viesco.ticker) return [];
+    return viescoOn(isoDate(new Date())).map((r) => '📢 ' + viescoLine(r));
+  }
+  function renderViescoSlide(container){
+    container.innerHTML = '';
+    const wrap = el('div', 'slide-html vs-slide');
+    container.appendChild(wrap);
+    const head = el('div', 'l1-head');
+    head.appendChild(el('div', 'l1-title', '📢 Vie scolaire'));
+    head.appendChild(el('div', 'l1-updated', capFirst(frLong(isoDate(new Date())))));
+    wrap.appendChild(head);
+    const days = viescoDays();
+    if (!days.length){ wrap.appendChild(el('div', 'l1-empty', 'Rien à signaler aujourd\'hui.')); return; }
+    const list = el('div', 'vs-list');
+    let shown = 0, total = 0;
+    days.forEach((d) => {
+      total += d.rows.length;
+      if (shown >= 11) return;
+      if (days.length > 1 || d.label !== 'Aujourd\'hui') list.appendChild(el('div', 'vs-day', d.label));
+      d.rows.slice(0, 11 - shown).forEach((r) => {
+        const row = el('div', 'vs-row');
+        row.appendChild(el('span', 'vs-time', r.time || 'Journée'));
+        row.appendChild(el('span', 'vs-cls', r.cls || 'Tous'));
+        row.appendChild(el('span', 'vs-info', r.info));
+        row.appendChild(el('span', 'vs-room', r.room ? roomLabel(r.room) : ''));
+        list.appendChild(row);
+        shown++;
+      });
+    });
+    wrap.appendChild(list);
+    if (total > shown) wrap.appendChild(el('div', 'ag-more', '+ ' + (total - shown) + ' autre(s) information(s) : voir la vie scolaire'));
+  }
+
+  /* =====================================================================
+     MENU ENRICHI : pictogrammes et allergènes
+     ===================================================================== */
+  var MENU_TAGS = [['🌱', 'Végétarien', /vegetarien|\bvege\b|veggie/], ['🍃', 'Bio', /\bbio\b|biologique/], ['👩‍🍳', 'Fait maison', /fait maison|\bmaison\b/],
+    ['🚜', 'Produit local', /\blocal(e|es|aux)?\b|circuit court|producteur/], ['🏅', 'Label rouge', /label rouge/], ['🐟', 'Pêche durable', /peche durable|\bmsc\b/]];
+  function menuTags(day){
+    if (!MENU_TAGS) return [];   // appel avant le chargement du module
+    const all = foldText([day.labels, day.entree, day.plat, day.dessert].join(' '));
+    const out = MENU_TAGS.filter((t) => t[2].test(all)).map((t) => t[0] + ' ' + t[1]);
+    const lab = foldText(day.labels);
+    if (/sans porc/.test(lab)) out.push('🍽️ Sans porc');
+    else if (/\bporc\b/.test(lab)) out.push('🐖 Contient du porc');
+    return out;
+  }
+  function canteenExtras(menu){
+    if (!menu || (!menu.tags.length && !menu.allerg)) return null;
+    const box = el('div', 'cs-extra');
+    if (menu.tags.length){
+      const tags = el('div', 'cs-tags');
+      menu.tags.forEach((t) => tags.appendChild(el('span', 'cs-tag', t)));
+      box.appendChild(tags);
+    }
+    if (menu.allerg) box.appendChild(el('div', 'cs-allerg', '⚠️ Allergènes : ' + menu.allerg));
+    return box;
+  }
+
+  /* =====================================================================
+     CONSEILS MÉTÉO AUTOMATIQUES (dans le flash info)
+     ===================================================================== */
+  function weatherTips(){
+    if (!S.weatherTips || !wx) return [];
+    const now = new Date(), out = [], td = wxToday();
+    const h0 = now.getHours(), endH = parseInt(endFor(isoDate(now)), 10) || 18;
+    const hours = (wx.hours || []).filter((h) => { const d = new Date(h.time); return isoDate(d) === isoDate(now) && d.getHours() >= h0 && d.getHours() < endH; });
+    const rain = hours.find((h) => h.prob !== null && h.prob >= 60);
+    if (rain){
+      const hh = new Date(rain.time).getHours();
+      out.push(hh <= h0 ? '☔ Pluie en ce moment ou très bientôt : pensez au parapluie ou à la capuche.' : '☔ Pluie probable vers ' + hh + ' h : pensez au parapluie.');
+    }
+    if (td){
+      if (td.snow !== null && td.snow >= 0.5) out.push('❄️ Neige annoncée aujourd\'hui : prudence sur le trajet.');
+      if (td.max !== null && td.max >= 30) out.push('💧 Chaleur aujourd\'hui (jusqu\'à ' + Math.round(td.max) + ' °C) : buvez de l\'eau régulièrement.');
+      else if (td.uv !== null && td.uv >= 6) out.push('🧢 Soleil fort (UV ' + Math.round(td.uv) + ') : casquette et crème solaire.');
+      if (td.min !== null && td.min <= 2 && h0 < 12) out.push('🧣 Froid ce matin (' + Math.round(td.min) + ' °C) : couvrez-vous bien.');
+      else if (wx.current && wx.current.feels !== null && wx.current.feels <= 0) out.push('🧣 Il fait froid (ressenti ' + Math.round(wx.current.feels) + ' °C) : couvrez-vous bien.');
+      if (td.gust !== null && td.gust >= 60) out.push('💨 Vent fort aujourd\'hui (rafales à ' + Math.round(td.gust) + ' km/h) : attention en sortant.');
+    }
+    return out.slice(0, 3);
+  }
+  var AUTO_SIG = '';
+  // messages automatiques du bandeau (conseils, vie scolaire, fêtes) : on reconstruit s'ils changent
+  function refreshAutoTicker(){
+    const sig = weatherTips().concat(viescoTicker(), decorMessages()).join('|');
+    if (sig === AUTO_SIG) return;
+    AUTO_SIG = sig;
+    applySettings();
+    buildTicker();
+  }
+
+  /* =====================================================================
+     DÉCOR DES FÊTES (animations discrètes selon la date)
+     ===================================================================== */
+  // [nom, motifs, nombre]
+  var DECOR_THEMES = {
+    noel:       ['Noël', ['❄️', '❄', '✨', '❅', '⭐'], 18],
+    nouvelan:   ['Nouvel an', ['🎉', '🎊', '✨', '🥳'], 14],
+    chandeleur: ['Chandeleur', ['🥞', '✨'], 8],
+    carnaval:   ['Carnaval', ['🎭', '🎊', '🎉'], 12],
+    printemps:  ['Printemps', ['🌸', '🌷', '🦋'], 10],
+    paques:     ['Pâques', ['🥚', '🐣', '🌷'], 10],
+    musique:    ['Fête de la musique', ['🎵', '🎶', '🎸'], 12],
+    ete:        ['Vacances d\'été', ['☀️', '🏖️', '🎓', '🌴'], 10],
+    rentree:    ['Rentrée', ['✏️', '📚', '🎒', '📐'], 10],
+    halloween:  ['Halloween', ['🎃', '🦇', '🍂', '👻'], 12]
+  };
+  var DECOR = { key:null };
+  function easterIso(y){
+    const f = feries(y);
+    const k = Object.keys(f).find((x) => f[x] === 'Lundi de Pâques');
+    return k ? isoAdd(k, -1) : '';
+  }
+  function decorTheme(d){
+    if (!DECOR_THEMES || S.decor === 'off') return '';   // appel avant le chargement du module
+    if (DECOR_THEMES[S.decor]) return S.decor;
+    d = d || new Date();
+    const md = (d.getMonth() + 1) * 100 + d.getDate(), iso = isoDate(d);
+    if (md >= 1201) return 'noel';
+    if (md <= 107) return 'nouvelan';
+    if (md === 202) return 'chandeleur';
+    const e = easterIso(d.getFullYear());
+    if (e){
+      const diff = Math.round((isoToDate(iso) - isoToDate(e)) / 864e5);
+      if (diff >= -49 && diff <= -47) return 'carnaval';   // du dimanche au mardi gras
+      if (diff >= -3 && diff <= 1) return 'paques';
+    }
+    if (md >= 320 && md <= 326) return 'printemps';
+    if (md === 621) return 'musique';
+    if (md >= 625 && md <= 710) return 'ete';
+    if (md >= 901 && md <= 910) return 'rentree';
+    if (md >= 1025 && md <= 1102) return 'halloween';
+    return '';
+  }
+  function decorMessages(){
+    const k = decorTheme(), d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    if (k === 'noel' && md >= 1215) return ['🎄 Joyeuses fêtes de fin d\'année !'];
+    if (k === 'nouvelan') return ['🎉 Bonne année ' + d.getFullYear() + ' !'];
+    if (k === 'halloween' && md === 1031) return ['🎃 Joyeux Halloween !'];
+    return [];
+  }
+  function renderDecor(){
+    const k = decorTheme();
+    const info = $('decorNow');
+    if (info) info.textContent = k ? 'En ce moment : ' + DECOR_THEMES[k][0] + '.' : 'Aucun décor en ce moment' + (S.decor === 'off' ? ' (désactivé).' : ' : prochaine période selon la date.');
+    if (k === DECOR.key) return;
+    DECOR.key = k;
+    const box = $('decor');
+    box.innerHTML = '';
+    box.classList.toggle('on', !!k);
+    if (!k) return;
+    const t = DECOR_THEMES[k];
+    for (let i = 0; i < t[2]; i++){
+      const s = el('span', null, t[1][i % t[1].length]);
+      s.style.left = (Math.random() * 97).toFixed(1) + '%';
+      s.style.fontSize = 'calc(var(--u) * ' + (1.3 + Math.random() * 1.5).toFixed(2) + ')';
+      s.style.animationDuration = (10 + Math.random() * 10).toFixed(1) + 's';
+      s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+      s.style.setProperty('--dx', 'calc(var(--u) * ' + ((Math.random() - 0.5) * 14).toFixed(1) + ')');
+      box.appendChild(s);
+    }
+  }
+
+  /* =====================================================================
+     TABLEAU DES SCORES (onglet « Scores » du tableur) : une page par concours
+     ===================================================================== */
+  function scoreBoards(){
+    const map = {}, order = [];
+    sheetRows('scores').forEach((r) => {
+      const b = r.board || 'Classement';
+      if (!map[b]){ map[b] = []; order.push(b); }
+      map[b].push(r);
+    });
+    return order.map((b) => ({ title:b, rows: map[b].slice().sort((x, y) => y.points - x.points) }));
+  }
+  const fmtPts = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits:2 }) + ' pt' + (Math.abs(n) >= 2 ? 's' : '');
+  function scoreNode(bd){
+    const w = el('div', 'slide-html sc-slide');
+    const head = el('div', 'l1-head');
+    head.appendChild(el('div', 'l1-title', '🏆 ' + bd.title));
+    head.appendChild(el('div', 'l1-updated', bd.rows.length + ' participant' + (bd.rows.length > 1 ? 's' : '')));
+    w.appendChild(head);
+    const list = el('div', 'sc-list');
+    const max = Math.max(0, ...bd.rows.map((r) => r.points)) || 1;
+    let rank = 0, prev = null;
+    bd.rows.slice(0, 10).forEach((r, i) => {
+      if (r.points !== prev){ rank = i + 1; prev = r.points; }
+      const row = el('div', 'sc-row' + (rank <= 3 ? ' top' + rank : ''));
+      row.appendChild(el('span', 'sc-rank', rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank + 'e'));
+      const nm = el('span', 'sc-name', r.team);
+      if (r.detail) nm.appendChild(el('small', null, r.detail));
+      row.appendChild(nm);
+      const bar = el('span', 'sc-bar'), fill = el('i');
+      fill.style.width = Math.max(2, Math.max(0, r.points) / max * 100).toFixed(1) + '%';
+      fill.style.animationDelay = (0.25 + i * 0.09).toFixed(2) + 's';
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el('span', 'sc-pts', fmtPts(r.points)));
+      list.appendChild(row);
+    });
+    w.appendChild(list);
+    if (bd.rows.length > 10) w.appendChild(el('div', 'ag-more', '+ ' + (bd.rows.length - 10) + ' autre(s)'));
+    return w;
+  }
+
+  /* =====================================================================
+     STATISTIQUES DE DIFFUSION ET JOURNAL DES INCIDENTS
+     (comptées en mode diffusion, sur cet ordinateur)
+     ===================================================================== */
+  var STATS_KEY = 'rosaTvStats';
+  var STATS = store.json(STATS_KEY, null);
+  if (!STATS || typeof STATS !== 'object' || !STATS.days || !Array.isArray(STATS.log)) STATS = { days:{}, log:[] };
+  var STAT_T = 0;
+  function statDay(){
+    const k = isoDate(new Date());
+    if (!STATS.days[k]) STATS.days[k] = { items:{}, onair:0, sleep:0 };
+    return STATS.days[k];
+  }
+  function statItem(item){
+    const d = statDay();
+    const s = d.items[item.id] || (d.items[item.id] = { n:0, s:0, name:item.name, type:item.type });
+    s.name = item.name;
+    return s;
+  }
+  function statShown(item){ if (isTv() && player.playing && !sleeping) statItem(item).n++; }
+  function saveStats(){
+    const keys = Object.keys(STATS.days).sort();
+    while (keys.length > 40) delete STATS.days[keys.shift()];
+    if (STATS.log.length > 300) STATS.log.splice(0, STATS.log.length - 300);
+    store.setJson(STATS_KEY, STATS);
+  }
+  // appelée chaque seconde
+  function statTick(){
+    if (!isTv()) return;
+    const d = statDay();
+    if (sleeping) d.sleep++;
+    else if (player.playing && !player.idle && !urgentShown()){
+      const it = playlist[currentIndex()];
+      if (it){ statItem(it).s++; d.onair++; }
+    }
+    if (++STAT_T % 60 === 0) saveStats();
+  }
+  function statLog(kind, msg){
+    if (!STATS) return;
+    STATS.log.push({ t:Date.now(), k:kind, m:msg });
+    saveStats();
+    if (document.querySelector('.pane.active[data-pane="stats"]')) renderStats();
+  }
+  window.addEventListener('pagehide', () => { try{ saveStats(); }catch(e){ /* rien */ } });
+  window.addEventListener('offline', () => statLog('net', 'Connexion internet perdue'));
+  window.addEventListener('online', () => statLog('net', 'Connexion internet rétablie'));
+
+  function fmtDur(sec){
+    sec = Math.round(sec);
+    if (sec < 60) return sec + ' s';
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    return h ? h + ' h ' + pad2(m) + ' min' : m + ' min';
+  }
+  function statsFor(days){
+    const from = isoAdd(isoDate(new Date()), -(days - 1));
+    const agg = {}, tot = { onair:0, sleep:0, n:0 };
+    Object.keys(STATS.days).filter((k) => k >= from).forEach((k) => {
+      const d = STATS.days[k];
+      tot.onair += d.onair || 0;
+      tot.sleep += d.sleep || 0;
+      Object.keys(d.items || {}).forEach((id) => {
+        const s = d.items[id];
+        const a = agg[id] || (agg[id] = { id, n:0, s:0, name:s.name, type:s.type });
+        a.n += s.n || 0; a.s += s.s || 0; a.name = s.name || a.name;
+        tot.n += s.n || 0;
+      });
+    });
+    return { rows: Object.keys(agg).map((k) => agg[k]).sort((a, b) => b.s - a.s || b.n - a.n), tot };
+  }
+  var LOG_ICON = { start:'▶️', reload:'🔄', stuck:'⏭️', svc:'📡', net:'🌐', sleep:'🌙', urgent:'🚨', restore:'💾' };
+  function renderStats(){
+    const days = +$('stPeriod').value || 7;
+    const { rows, tot } = statsFor(days);
+    $('stSummary').textContent = 'Temps d\'antenne : ' + fmtDur(tot.onair) + ' · en veille : ' + fmtDur(tot.sleep) + ' · ' + tot.n.toLocaleString('fr-FR') + ' passage(s) de diapos.';
+    const t = $('stTable');
+    t.innerHTML = '';
+    if (!rows.length){ t.appendChild(el('p', 'hint', 'Rien de compté pour le moment : les statistiques se remplissent en mode diffusion.')); }
+    else {
+      ['Diapo', 'Passages', 'Temps d\'antenne'].forEach((h) => t.appendChild(el('span', 'h', h)));
+      rows.slice(0, 40).forEach((r) => {
+        const still = playlist.some((p) => p.id === r.id);
+        t.appendChild(el('span', 'nm' + (still ? '' : ' gone'), (TYPE_ICON[r.type] || '📄') + ' ' + r.name + (still ? '' : ' (supprimée)')));
+        t.appendChild(el('span', 'n', r.n.toLocaleString('fr-FR')));
+        t.appendChild(el('span', 'n', fmtDur(r.s)));
+      });
+    }
+    const log = $('stLog');
+    log.innerHTML = '';
+    const items = STATS.log.slice(-80).reverse();
+    if (!items.length) log.appendChild(el('p', 'hint', 'Aucun événement enregistré.'));
+    items.forEach((e) => {
+      const row = el('div');
+      const d = new Date(e.t);
+      row.appendChild(el('time', null, pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes())));
+      row.appendChild(el('span', null, (LOG_ICON[e.k] || '•') + ' ' + e.m));
+      log.appendChild(row);
+    });
+  }
+  $('stPeriod').addEventListener('change', renderStats);
+  $('stCsv').addEventListener('click', () => {
+    const days = +$('stPeriod').value || 7;
+    const { rows } = statsFor(days);
+    const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+    const lines = ['Diapo;Type;Passages;Secondes d\'antenne'].concat(rows.map((r) => [q(r.name), q(r.type), r.n, r.s].join(';')));
+    lines.push('', 'Date;Heure;Événement');
+    STATS.log.forEach((e) => { const d = new Date(e.t); lines.push([isoDate(d), pad2(d.getHours()) + ':' + pad2(d.getMinutes()), q(e.m)].join(';')); });
+    saveFile(new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv' }), 'rosa-tv-statistiques-' + isoDate(new Date()) + '.csv');
+  });
+  $('stClear').addEventListener('click', () => {
+    if (!confirm('Effacer les statistiques et le journal de cet ordinateur ?')) return;
+    STATS = { days:{}, log:[] };
+    saveStats();
+    renderStats();
+  });
+
+  /* =====================================================================
+     PLANNING DE DIFFUSION : qu'est-ce qui passe tel jour à telle heure ?
+     ===================================================================== */
+  function menuOn(iso){
+    const sm = sheetMenu(iso);
+    if (dayHasContent(sm)) return true;
+    const d = isoToDate(iso), w = canteenWeeks[isoDate(mondayOf(d))];
+    return !!(w && dayHasContent(w[WEEKDAY_KEY[d.getDay()]]));
+  }
+  function planStatus(item, when){
+    const iso = isoDate(when), t = item.type;
+    if (item.enabled === false) return { ok:false, why:'Masquée' };
+    if (item.from && iso < item.from) return { ok:false, why:'À partir du ' + frDate(item.from) };
+    if (item.to && iso > item.to) return { ok:false, why:'Terminée le ' + frDate(item.to) };
+    const act = activeSlots(when), ids = itemSlots(item);
+    if (ids.length && !act.some((s) => ids.indexOf(s.id) !== -1)) return { ok:false, why: ids.map(slotName).join(', ') + ' seulement' };
+    if (!ids.length){
+      const excl = act.find((s) => s.exclusive && playlist.some((p) => p.enabled !== false && itemSlots(p).indexOf(s.id) !== -1));
+      if (excl) return { ok:false, why:'Pas pendant « ' + excl.name + ' »' };
+    }
+    if (t === 'canteen') return menuOn(iso) ? { ok:true, why:'' } : { ok:false, why:'Pas de menu ce jour-là' };
+    if (t === 'viesco'){ const n = viescoOn(iso).length; return n ? { ok:true, why:n + ' information(s)' } : { ok:false, why:'Rien de prévu dans le tableur' }; }
+    if (t === 'sheetposters'){ const n = sheetRows('posters').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:n + ' affiche(s)' } : { ok:false, why:'Aucune affiche ce jour-là' }; }
+    if (t === 'gallery'){ const n = sheetRows('gallery').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:Math.min(n, S.gallery.perPass) + ' photo(s) par passage' } : { ok:false, why:'Aucune photo ce jour-là' }; }
+    if (t === 'birthday'){ const n = birthdaysOn(when).length; return n ? { ok:true, why:n + ' anniversaire(s)' } : { ok:false, why:'Pas d\'anniversaire ce jour-là' }; }
+    if (t === 'scores') return scoreBoards().length ? { ok:true, why:'' } : { ok:false, why:'Onglet « Scores » vide' };
+    if (t === 'weather' || t === 'ligue1' || t === 'bus' || t === 'countdown' || t === 'agenda') return { ok:true, maybe:true, why:'si les données sont disponibles' };
+    return { ok:true, why:'' };
+  }
+  function planWhen(){
+    const d = $('plDate').value || isoDate(new Date()), t = $('plTime').value || nowHM();
+    const w = isoToDate(d);
+    w.setHours(+t.slice(0, 2), +t.slice(3, 5), 0, 0);
+    return w;
+  }
+  function renderPlanning(){
+    if (!$('plDate').value) $('plDate').value = isoDate(new Date());
+    if (!$('plTime').value) $('plTime').value = nowHM();
+    const when = planWhen();
+    const chips = $('plSlots');
+    chips.innerHTML = '';
+    const act = activeSlots(when);
+    S.slots.filter((s) => s && s.from).forEach((s) => {
+      const b = el('button', 'week-chip' + (act.includes(s) ? ' current' : ''), s.name + ' · ' + hmLabel(s.from));
+      b.title = 'Voir ce qui passe à ' + hmLabel(s.from);
+      b.type = 'button';
+      b.addEventListener('click', () => { $('plTime').value = s.from; renderPlanning(); });
+      chips.appendChild(b);
+    });
+    const box = $('plResult');
+    box.innerHTML = '';
+    const st = sleepState(when);
+    if (S.sleep.on && st.asleep) box.appendChild(el('p', 'hint warn', '🌙 La TV est en veille à ce moment-là' + (st.why ? ' (' + st.why + ')' : '') + ' : rien n\'est diffusé.'));
+    box.appendChild(el('p', 'hint', capFirst(frLong(isoDate(when))) + ' à ' + hmLabel(nowHM(when)) + (act.length ? ' · créneau : ' + act.map((s) => s.name + (s.exclusive ? ' (exclusif)' : '')).join(', ') : ' · hors créneau')));
+    if (!playlist.length){ box.appendChild(el('p', 'hint', 'La playlist est vide.')); return; }
+    let total = 0, n = 0, video = false;
+    playlist.forEach((item) => {
+      const s = planStatus(item, when);
+      const row = el('div', 'pl-item' + (s.ok ? (s.maybe ? ' maybe' : '') : ' off'));
+      row.appendChild(el('span', 'pl-ok', s.ok ? (s.maybe ? '~' : '✓') : '✕'));
+      row.appendChild(el('span', 'pl-nm', (TYPE_ICON[item.type] || '📄') + ' ' + item.name));
+      if (s.why) row.appendChild(el('span', 'pl-why', s.why));
+      box.appendChild(row);
+      if (s.ok){ n++; if (item.type === 'video') video = true; else total += durationOf(item); }
+    });
+    const m = Math.floor(total / 60), sec = Math.round(total % 60);
+    box.appendChild(el('p', 'hint', n ? n + ' diapo(s) à l\'écran · un tour ≈ ' + (m ? m + ' min ' : '') + sec + ' s' + (video ? ' + vidéos' : '') + '. ~ = passe si ses données sont disponibles (météo, bus…).' : 'Aucune diapo ne passe à ce moment-là : l\'écran d\'attente (horloge) s\'affiche.'));
+  }
+  ['plDate', 'plTime'].forEach((id) => $(id).addEventListener('change', renderPlanning));
+  $('plNow').addEventListener('click', () => { $('plDate').value = isoDate(new Date()); $('plTime').value = nowHM(); renderPlanning(); });
+
+  /* =====================================================================
+     ASSISTANT DE PREMIER LANCEMENT
+     ===================================================================== */
+  var WIZ_KEY = 'rosaTvWizardDone';
+  var WIZ_SPECIALS = [
+    ['canteen', 'Menu du jour'], ['weather', 'Météo détaillée'], ['countdown', 'Compte à rebours des vacances'], ['birthday', 'Anniversaires du jour'],
+    ['agenda', 'Agenda du collège'], ['viesco', 'Vie scolaire (absences, salles)'], ['bus', 'Prochains bus'], ['sheetposters', 'Affiches du tableur'],
+    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1']
+  ];
+  var W = null;
+  const wizard = $('wizard');
+  function openWizard(){
+    const present = (t) => playlist.some((p) => p.type === t);
+    W = {
+      step:0, tv: S.startInTv || !localStorage.getItem(SETTINGS_KEY),
+      specials: WIZ_SPECIALS.map((s) => s[0]).filter((t) => present(t) || (!playlist.length && ['canteen', 'weather', 'countdown', 'birthday', 'agenda'].indexOf(t) !== -1)),
+      sheet: S.sheet.url, start:S.sleep.start, end:S.sleep.end, wedShort:S.sleep.wedShort, wedEnd:S.sleep.wedEnd, holidays:S.sleep.holidays, sleep:S.sleep.on,
+      pin:'', pin2:'', bus:false
+    };
+    closeDrawer();
+    wizard.classList.add('show');
+    renderWizard();
+  }
+  function wizSteps(){ return W.tv ? ['hello', 'specials', 'sheet', 'hours', 'lock', 'end'] : ['hello', 'specials', 'sheet', 'lock', 'end']; }
+  function wizRow(label, input){ const r = el('div', 'row'); const l = el('label', null, label); r.appendChild(l); r.appendChild(input); return r; }
+  function wizInput(type, val, on){ const i = el('input', 'field' + (type === 'time' ? '' : '')); i.type = type; if (type === 'checkbox') i.checked = !!val; else i.value = val || ''; i.addEventListener(type === 'checkbox' ? 'change' : 'input', () => on(type === 'checkbox' ? i.checked : i.value)); return i; }
+  function wizSwitch(val, on){ const lb = el('label', 'switch'); const i = wizInput('checkbox', val, on); lb.appendChild(i); lb.appendChild(el('span')); return lb; }
+  function renderWizard(){
+    const steps = wizSteps(), name = steps[W.step], b = $('wizBody');
+    b.innerHTML = '';
+    $('wizStep').textContent = 'Étape ' + (W.step + 1) + ' sur ' + steps.length;
+    $('wizPrev').hidden = W.step === 0;
+    $('wizNext').textContent = name === 'end' ? 'Terminer' : 'Suivant ▶';
+    $('wizTv').hidden = !(name === 'end' && W.tv);
+    const p = (t, cls) => b.appendChild(el('p', cls || 'hint', t));
+    if (name === 'hello'){
+      $('wizTitle').textContent = 'Bienvenue sur Rosa TV 👋';
+      p('Quelques questions pour préparer l\'écran en deux minutes. Tout reste modifiable ensuite dans ⚙ Réglages.', 'wiz-lead');
+      p('Cet ordinateur est-il celui qui est branché à la TV ?');
+      const ch = el('div', 'wiz-choices');
+      [[true, '📺 Oui, il est branché à la TV', 'La diffusion démarre toute seule à l\'ouverture de la page, et l\'écran se met en veille hors des heures de cours.'],
+       [false, '🖥️ Non, je prépare depuis un autre poste', 'Pour créer des affiches, tester, faire une sauvegarde à recopier sur la TV.']].forEach((c) => {
+        const bt = el('button', 'wiz-choice' + (W.tv === c[0] ? ' on' : ''));
+        bt.type = 'button';
+        bt.appendChild(el('b', null, c[1]));
+        bt.appendChild(el('small', null, c[2]));
+        bt.addEventListener('click', () => { W.tv = c[0]; renderWizard(); });
+        ch.appendChild(bt);
+      });
+      b.appendChild(ch);
+    } else if (name === 'specials'){
+      $('wizTitle').textContent = 'Que montrer à l\'écran ?';
+      p('Ces diapos se remplissent toutes seules et sont sautées quand elles n\'ont rien à montrer. Vos photos, vidéos et affiches s\'ajoutent ensuite avec « ＋ Ajouter des médias » et « 🎨 Créer une affiche ».');
+      const grid = el('div', 'wiz-checks');
+      WIZ_SPECIALS.forEach((s) => {
+        const lb = el('label');
+        const cb = el('input');
+        cb.type = 'checkbox';
+        cb.checked = W.specials.indexOf(s[0]) !== -1;
+        cb.addEventListener('change', () => { W.specials = W.specials.filter((x) => x !== s[0]); if (cb.checked) W.specials.push(s[0]); });
+        lb.appendChild(cb);
+        lb.appendChild(document.createTextNode(' ' + (TYPE_ICON[s[0]] || '') + ' ' + s[1]));
+        grid.appendChild(lb);
+      });
+      b.appendChild(grid);
+    } else if (name === 'sheet'){
+      $('wizTitle').textContent = 'Un tableur partagé ? (facultatif)';
+      p('Avec un Google Sheets partagé, vos collègues remplissent menus, flash info, vie scolaire, affiches, photos, scores… sans toucher à la TV. Téléchargez le modèle, ouvrez-le dans Google Drive (« Enregistrer au format Google Sheets »), partagez-le « Tous les utilisateurs disposant du lien », puis collez son lien ici. Vous pourrez aussi le faire plus tard.');
+      const a = el('a', null, '⬇ Télécharger le modèle de tableur');
+      a.href = CONFIG.sheetModel; a.target = '_blank'; a.rel = 'noopener';
+      b.appendChild(a);
+      const i = wizInput('url', W.sheet, (v) => { W.sheet = v.trim(); });
+      i.placeholder = 'https://docs.google.com/spreadsheets/d/…';
+      i.style.flex = '1';
+      b.appendChild(wizRow('Lien du tableur', i));
+    } else if (name === 'hours'){
+      $('wizTitle').textContent = 'Heures de diffusion';
+      p('En dehors de ces heures, le week-end, pendant les vacances (zone C) et les jours fériés, l\'écran devient noir : une touche ou la souris le rallume 10 minutes.');
+      b.appendChild(wizRow('Veille automatique', wizSwitch(W.sleep, (v) => { W.sleep = v; })));
+      b.appendChild(wizRow('Allumage', wizInput('time', W.start, (v) => { if (v) W.start = v; })));
+      b.appendChild(wizRow('Extinction', wizInput('time', W.end, (v) => { if (v) W.end = v; })));
+      b.appendChild(wizRow('Le mercredi, extinction plus tôt', wizSwitch(W.wedShort, (v) => { W.wedShort = v; })));
+      b.appendChild(wizRow('Extinction du mercredi', wizInput('time', W.wedEnd, (v) => { if (v) W.wedEnd = v; })));
+      b.appendChild(wizRow('En veille pendant les vacances et jours fériés', wizSwitch(W.holidays, (v) => { W.holidays = v; })));
+    } else if (name === 'lock'){
+      $('wizTitle').textContent = 'Un code de verrouillage ? (facultatif)';
+      p(LOCK.conf ? 'Un code est déjà enregistré sur cet ordinateur. Laissez vide pour le garder.' : 'Pour éviter que des élèves arrêtent la diffusion ou touchent aux réglages : 4 à 8 chiffres, demandés pour quitter la diffusion et pour la régie. Laissez vide pour ne pas en mettre.');
+      const i1 = wizInput('password', W.pin, (v) => { W.pin = v.replace(/\D/g, '').slice(0, 8); });
+      const i2 = wizInput('password', W.pin2, (v) => { W.pin2 = v.replace(/\D/g, '').slice(0, 8); });
+      [i1, i2].forEach((i) => { i.inputMode = 'numeric'; i.maxLength = 8; i.autocomplete = 'new-password'; i.classList.add('num'); });
+      b.appendChild(wizRow('Code', i1));
+      b.appendChild(wizRow('Retapez le code', i2));
+    } else {
+      $('wizTitle').textContent = 'C\'est prêt !';
+      const ul = el('ul', 'wiz-sum');
+      const li = (t) => ul.appendChild(el('li', null, t));
+      li(W.tv ? '📺 Cet ordinateur diffuse sur la TV : lecture et mode diffusion au démarrage.' : '🖥️ Poste de préparation : la page s\'ouvre sur la régie.');
+      li(W.specials.length ? '✓ Diapos : ' + W.specials.map((t) => (WIZ_SPECIALS.find((s) => s[0] === t) || [t, t])[1]).join(', ') + '.' : 'Aucune diapo automatique.');
+      li(W.sheet ? '✓ Tableur partagé relié.' : 'Pas de tableur partagé pour le moment.');
+      if (W.tv) li(W.sleep ? '🌙 Diffusion de ' + hmLabel(W.start) + ' à ' + hmLabel(W.end) + (W.wedShort ? ' (mercredi : ' + hmLabel(W.wedEnd) + ')' : '') + '.' : 'Pas de veille automatique.');
+      li(W.pin ? '🔒 Code de verrouillage enregistré.' : LOCK.conf ? '🔒 Code de verrouillage inchangé.' : 'Pas de code de verrouillage.');
+      b.appendChild(ul);
+      if (W.specials.indexOf('bus') !== -1){
+        const r = wizRow('Choisir l\'arrêt de bus juste après', wizSwitch(W.bus, (v) => { W.bus = v; }));
+        b.appendChild(r);
+      }
+      p('Pensez à la « Sauvegarde complète » (Réglages › Diaporama) une fois vos photos et affiches ajoutées.');
+    }
+  }
+  function wizCheck(){
+    const name = wizSteps()[W.step];
+    if (name === 'sheet' && W.sheet && !sheetId(W.sheet)){ toast('Ce lien n\'est pas celui d\'un Google Sheets : dans le tableur, « Partager » puis « Copier le lien ».', { type:'error', timeout:7000 }); return false; }
+    if (name === 'hours' && W.start >= W.end){ toast('L\'heure d\'extinction doit être après l\'heure d\'allumage.', { type:'error' }); return false; }
+    if (name === 'lock' && (W.pin || W.pin2)){
+      if (!/^\d{4,8}$/.test(W.pin)){ toast('Le code doit faire de 4 à 8 chiffres.', { type:'error' }); return false; }
+      if (W.pin !== W.pin2){ toast('Les deux codes tapés sont différents.', { type:'error' }); return false; }
+    }
+    return true;
+  }
+  function closeWizard(done){
+    wizard.classList.remove('show');
+    if (done) try{ localStorage.setItem(WIZ_KEY, '1'); }catch(e){ /* rien */ }
+  }
+  async function finishWizard(startTv){
+    const w = W;
+    closeWizard(true);
+    S.startInTv = w.tv;
+    if (w.tv) S.autoPlay = true;
+    if (w.tv){
+      S.sleep.on = w.sleep; S.sleep.start = w.start; S.sleep.end = w.end;
+      S.sleep.wedShort = w.wedShort; S.sleep.wedEnd = w.wedEnd; S.sleep.holidays = w.holidays;
+    }
+    store.setJson(SETTINGS_KEY, S);
+    syncControls();
+    applySettings();
+    updateSleep();
+    for (const s of WIZ_SPECIALS){
+      const has = playlist.some((p) => p.type === s[0]), want = w.specials.indexOf(s[0]) !== -1;
+      if (want && !has) await addSpecial(s[0]);
+      else if (!want && has) removeItems(playlist.filter((p) => p.type === s[0]).map((p) => p.id));
+    }
+    if (w.sheet !== S.sheet.url){ $('sheetUrl').value = w.sheet; $('sheetUrl').dispatchEvent(new Event('change')); }
+    if (w.pin){ $('lockNew').value = w.pin; $('lockNew2').value = w.pin; $('lockSave').click(); }
+    toast('Configuration terminée. Tout se modifie dans ⚙ Réglages.', { timeout:6000 });
+    if (startTv) enterTv();
+    else if (w.bus && w.specials.indexOf('bus') !== -1){
+      openDrawer('show');
+      setTimeout(() => { $('busQuery').scrollIntoView({ block:'center' }); $('busQuery').focus(); }, 80);
+    }
+  }
+  $('wizNext').addEventListener('click', () => {
+    if (!wizCheck()) return;
+    if (W.step >= wizSteps().length - 1) finishWizard(false);
+    else { W.step++; renderWizard(); }
+  });
+  $('wizPrev').addEventListener('click', () => { if (W.step > 0){ W.step--; renderWizard(); } });
+  $('wizSkip').addEventListener('click', () => closeWizard(true));
+  $('wizTv').addEventListener('click', () => finishWizard(true));
+  $('wizardBtn').addEventListener('click', openWizard);
+  wizard.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.stopPropagation(); closeWizard(false); } });
+
+  /* ---------- branchements sur le reste de la page ---------- */
+  function everyMinuteV7(){
+    renderDecor();
+    refreshAutoTicker();
+    refreshVisibleSlide('viesco');
+  }
+  function onSheetChangedV7(){
+    URG.sheet = sheetRows('urgent');
+    renderUrgent();
+    AUTO_SIG = '';
+    refreshAutoTicker();
+    refreshVisibleSlide('viesco');
+  }
+  function onSettingChangedV7(path){
+    if (path === 'decor'){ renderDecor(); refreshAutoTicker(); }
+    if (path === 'weatherTips' || path === 'viesco.ticker'){ refreshAutoTicker(); }
+  }
 
   /* =====================================================================
      CLAVIER
@@ -6344,6 +7317,15 @@
     updateSleep();
     if (!sleeping){ updateBus(false); refreshLigue1(false); updateSheet(false); }
     if (resumeInfo) console.info('Page relancée automatiquement : ' + resumeInfo.why);
+    statLog('start', resumeInfo ? 'Page relancée automatiquement (' + resumeInfo.why + ')' : 'Ouverture de la page' + (isTv() ? ' en mode diffusion' : ''));
+    urgentPreset();
+    renderDecor();
+    renderUrgent();
+    pollUrgent(true);
+    // tout premier lancement : l'assistant
+    let fresh = false;
+    try{ fresh = !localStorage.getItem(WIZ_KEY) && !hadSettings; }catch(e){ fresh = false; }
+    if (fresh && !playlist.length && !isTv() && !isLocked()) openWizard();
   }
 
   init();
