@@ -52,7 +52,7 @@ NOTES = {
     'Urgence': "Écrire une ligne ici affiche un message d'urgence en plein écran sur la TV "
                "(en moins d'une minute, même en veille). Effacer la ligne pour l'arrêter.\n"
                "Type : exercice, abri (mise à l'abri), évacuation ou info.\n"
-               "Jusqu'à : heure de fin facultative (ex. 10:30).",
+               "Jusqu'à : heure de fin facultative (ex. 10:30) ; sans heure de fin, le message s'arrête seul au bout de 12 h.",
     'Vie scolaire': "Absences, cours déplacés, changements de salle. Affiché le jour même "
                     "(et la veille à partir de midi sur la diapo). Évitez les noms des professeurs.",
 }

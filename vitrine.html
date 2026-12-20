@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261220-0029-10c9c9">
+<meta name="vitrine-version" content="20261220-0118-7e184b">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Diffusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -563,6 +563,7 @@
   .decor{ position:absolute; top:0; left:0; right:0; bottom:var(--bar-h); z-index:6; pointer-events:none; overflow:hidden; display:none; }
   .frame.bar-top .decor{ top:var(--bar-h); bottom:0; }
   .decor.on{ display:block; }
+  body.sleeping .decor{ display:none; }   /* pas d'animation sous l'écran de veille */
   .decor span{ position:absolute; top:calc(var(--u) * -4); opacity:.6; line-height:1; animation:decorFall linear infinite; will-change:transform; }
   @keyframes decorFall{ from{ transform:translate(0, 0) rotate(0deg); } to{ transform:translate(var(--dx, 0), calc(var(--u) * 62)) rotate(300deg); } }
   /* Vie scolaire */
@@ -792,7 +793,7 @@
           <div class="pane active" data-pane="show">
             <div class="section urgent-set">
               <h3>🚨 Message d'urgence</h3>
-              <p class="hint">S'affiche aussitôt en plein écran, devant tout, et rallume la TV si elle est en veille. Depuis un autre poste : écrivez le message dans l'onglet « Urgence » du tableur partagé (relu chaque minute).</p>
+              <p class="hint">S'affiche aussitôt en plein écran, devant tout, et rallume la TV si elle est en veille. Depuis un autre poste : écrivez le message dans l'onglet « Urgence » du tableur partagé (relu chaque minute ; effacez la ligne pour l'arrêter, sinon il s'arrête seul à l'heure de la colonne « Jusqu'à » ou au bout de 12 h).</p>
               <div class="row"><label for="urgKind">Type</label><select class="field" id="urgKind"><option value="exercice">🔔 Exercice</option><option value="abri">⚠️ Mise à l'abri</option><option value="evacuation">🚨 Évacuation</option><option value="info" selected>📢 Information importante</option><option value="libre">✏️ Message libre</option></select></div>
               <div class="row"><label for="urgTitle">Titre</label><input class="field" id="urgTitle" type="text" maxlength="80" autocomplete="off"></div>
               <label class="lbl" for="urgText">Consigne</label>
@@ -1100,7 +1101,7 @@
                   <tr><td>Galerie</td><td><b>Image</b> · Légende · Du · Au <small>(un lien par ligne, ou plusieurs liens dans la même case)</small></td></tr>
                   <tr><td>Vie scolaire</td><td><b>Date</b> · Heure · Classe · <b>Information</b> · Salle <small>(ex. : 5eB · 8h-10h · Pas de cours de mathématiques)</small></td></tr>
                   <tr><td>Scores</td><td>Concours · <b>Équipe</b> · <b>Points</b> · Détail <small>(une page de classement par concours)</small></td></tr>
-                  <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter)</small></td></tr>
+                  <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter ; sans heure de fin, arrêt seul au bout de 12 h)</small></td></tr>
                 </table>
                 <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
                 <p class="hint warn">Droit à l'image : ne mettez que des photos d'élèves dont les familles ont donné leur accord. Les liens sont lisibles par toute personne qui les connaît : pas de documents confidentiels.</p>
@@ -5634,11 +5635,13 @@
         const date = dayToIso(parseDay(get(r, 'date'))), info = get(r, 'info');
         if (date && info) out.push({ date, time:get(r, 'time'), cls:get(r, 'cls'), info, room:get(r, 'room') });
       } else if (key === 'scores'){
-        const team = get(r, 'team'), pts = parseFloat(get(r, 'points').replace(/\s|\u00a0|\u202f/g, '').replace(',', '.'));
+        const team = get(r, 'team'), raw = get(r, 'points').replace(/\s|\u00a0|\u202f/g, '');
+        // « 1 250 », « 700,5 », et « 1,250 » (séparateur de milliers à l'anglaise)
+        const pts = parseFloat(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.'));
         if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team, points:pts, detail:get(r, 'detail') });
       } else if (key === 'urgent'){
         const msg = get(r, 'msg');
-        if (msg) out.push({ msg, title:get(r, 'title'), kind:urgentKind(get(r, 'kind') || get(r, 'title')), until:parseUntil(get(r, 'until')), at:Date.now() });
+        if (msg) out.push({ msg, title:get(r, 'title'), kind:urgentKind(get(r, 'kind') || get(r, 'title')), untilRaw:get(r, 'until') });
       } else if (key === 'posters'){
         const title = get(r, 'title'), text = get(r, 'text');
         if (!title && !text) return;
@@ -5924,7 +5927,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261220-0029-10c9c9';
+  const VERSION = '20261220-0118-7e184b';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
@@ -6460,7 +6463,9 @@
     info:       ['📢', 'Information importante', ''],
     libre:      ['🚨', 'Message important', '']
   };
-  var URG = { local: store.json(URGENT_KEY, null), sheet:null, sig:'', resume:false, next:0, busy:false };
+  var URGENT_SEEN_KEY = 'rosaTvUrgentSeen';
+  var URGENT_MAX_H = 12;   // une ligne du tableur sans heure de fin s'arrête seule au bout de 12 h
+  var URG = { local: store.json(URGENT_KEY, null), sheet:null, sig:'', resume:false, next:0, busy:false, seen: store.json(URGENT_SEEN_KEY, null) || {} };
   if (URG.local && !(URG.local.title || URG.local.text || URG.local.kind)) URG.local = null;
 
   // comme fold(), mais déclarée (utilisable dès le chargement : le menu du jour est calculé très tôt)
@@ -6474,17 +6479,31 @@
     if (/info/.test(f)) return 'info';
     return 'libre';
   }
-  // « 10:30 », « 20/12/2026 10:30 », « 20/12/2026 » → fin en millisecondes (0 = sans fin)
-  function parseUntil(s){
+  // « 10:30 », « 20/12/2026 10:30 », « 20/12/2026 » → fin en millisecondes (0 = illisible)
+  // une heure seule vaut pour le jour où la ligne est apparue (base), pas pour chaque jour suivant
+  function parseUntil(s, base){
     s = String(s || '').trim();
     if (!s) return 0;
     const day = parseDay(s), hm = parseHM(s.replace(/^.*?\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?/, ''));
-    const iso = day ? dayToIso(day) : isoDate(new Date());
+    const iso = day ? dayToIso(day) : isoDate(new Date(base || Date.now()));
     const d = isoToDate(iso);
     if (hm){ d.setHours(+hm.slice(0, 2), +hm.slice(3, 5), 0, 0); }
     else if (day) d.setHours(23, 59, 59, 0);
     else return 0;
     return d.getTime();
+  }
+  // lignes de l'onglet « Urgence » : on retient quand chacune est apparue (ligne effacée = oubliée)
+  function setUrgentSheet(rows){
+    const now = Date.now(), old = URG.seen || {}, seen = {};
+    URG.sheet = (rows || []).map((r) => {
+      const k = [r.msg, r.title, r.kind, r.untilRaw].join('|');
+      const first = old[k] || now;
+      seen[k] = first;
+      const until = (r.untilRaw && parseUntil(r.untilRaw, first)) || first + URGENT_MAX_H * 3600e3;
+      return Object.assign({}, r, { at:first, until });
+    });
+    URG.seen = seen;
+    store.setJson(URGENT_SEEN_KEY, seen);
   }
   function urgentNow(){
     const now = Date.now();
@@ -6566,7 +6585,7 @@
     const u = urgentNow();
     const hm = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
     if (!u){ st.textContent = 'Aucun message en cours.'; st.className = 'hint'; }
-    else if (u.src === 'sheet'){ st.textContent = '🚨 Message en cours, venu du tableur partagé' + (u.until ? ' (jusqu\'à ' + hm(u.until) + ')' : '') + ' : effacez la ligne de l\'onglet « Urgence » pour l\'arrêter.'; st.className = 'hint warn'; }
+    else if (u.src === 'sheet'){ st.textContent = '🚨 Message en cours, venu du tableur partagé (jusqu\'à ' + hm(u.until) + (isoDate(new Date(u.until)) !== isoDate(new Date()) ? ' demain' : '') + ') : effacez la ligne de l\'onglet « Urgence » pour l\'arrêter.'; st.className = 'hint warn'; }
     else { st.textContent = '🚨 Message en cours depuis ' + hm(u.at) + (u.until ? ', arrêt automatique à ' + hm(u.until) : ', jusqu\'à ce que vous l\'arrêtiez') + '.'; st.className = 'hint warn'; }
     $('urgStop').disabled = !(URG.local && u && u.src === 'regie');
   }
@@ -6581,7 +6600,7 @@
       const txt = await fetchText(gvizUrl(id, SHEET_TABS.urgent.names[0]), 15000);
       if (/^\s*</.test(txt)) throw new Error('non partagé');
       // onglet absent : Google renvoie le 1er onglet, qui n'a pas de colonne « Message d'urgence »
-      URG.sheet = (SHEET.first && txt === SHEET.first) ? [] : (sheetRowsFrom('urgent', parseCsv(txt)) || []);
+      setUrgentSheet((SHEET.first && txt === SHEET.first) ? [] : (sheetRowsFrom('urgent', parseCsv(txt)) || []));
     }catch(e){ /* on garde le dernier état connu */ }
     finally{ URG.busy = false; }
     renderUrgent();
@@ -6626,8 +6645,10 @@
     return out;
   }
   const roomLabel = (r) => (/^salle/i.test(r) ? r : 'salle ' + r);
+  // « 14:00:00 » (heure saisie comme heure dans Google Sheets) → « 14h », « 8:30 » → « 8h30 »
+  const prettyHM = (s) => String(s || '').replace(/\b(\d{1,2}):(\d{2})(?::\d{2})?\b/g, (m, h, mm) => +h + 'h' + (mm === '00' ? '' : mm));
   function viescoLine(r){
-    return (r.cls ? r.cls + ' : ' : '') + r.info + (r.time ? ' (' + r.time + ')' : '') + (r.room ? ' → ' + roomLabel(r.room) : '');
+    return (r.cls ? r.cls + ' : ' : '') + r.info + (r.time ? ' (' + prettyHM(r.time) + ')' : '') + (r.room ? ' → ' + roomLabel(r.room) : '');
   }
   function viescoTicker(){
     if (!S.viesco.ticker) return [];
@@ -6651,7 +6672,7 @@
       if (days.length > 1 || d.label !== 'Aujourd\'hui') list.appendChild(el('div', 'vs-day', d.label));
       d.rows.slice(0, 11 - shown).forEach((r) => {
         const row = el('div', 'vs-row');
-        row.appendChild(el('span', 'vs-time', r.time || 'Journée'));
+        row.appendChild(el('span', 'vs-time', prettyHM(r.time) || 'Journée'));
         row.appendChild(el('span', 'vs-cls', r.cls || 'Tous'));
         row.appendChild(el('span', 'vs-info', r.info));
         row.appendChild(el('span', 'vs-room', r.room ? roomLabel(r.room) : ''));
@@ -6696,6 +6717,7 @@
     if (!S.weatherTips || !wx) return [];
     const now = new Date(), out = [], td = wxToday();
     const h0 = now.getHours(), endH = parseInt(endFor(isoDate(now)), 10) || 18;
+    if (!isSchoolDay(isoDate(now)) || h0 >= endH) return [];   // pas de « parapluie » un samedi ou à 20 h
     const hours = (wx.hours || []).filter((h) => { const d = new Date(h.time); return isoDate(d) === isoDate(now) && d.getHours() >= h0 && d.getHours() < endH; });
     const rain = hours.find((h) => h.prob !== null && h.prob >= 60);
     if (rain){
@@ -7044,6 +7066,7 @@
     closeDrawer();
     wizard.classList.add('show');
     renderWizard();
+    setTimeout(() => { const f = wizard.querySelector('.wiz-choice.on') || $('wizNext'); if (f) f.focus(); }, 60);
   }
   function wizSteps(){ return W.tv ? ['hello', 'specials', 'sheet', 'hours', 'lock', 'end'] : ['hello', 'specials', 'sheet', 'lock', 'end']; }
   function wizRow(label, input){ const r = el('div', 'row'); const l = el('label', null, label); r.appendChild(l); r.appendChild(input); return r; }
@@ -7072,6 +7095,10 @@
         ch.appendChild(bt);
       });
       b.appendChild(ch);
+      const rs = el('button', 'btn btn-sm btn-ghost', '💾 J\'ai déjà une sauvegarde complète à restaurer');
+      rs.type = 'button';
+      rs.addEventListener('click', () => { closeWizard(true); $('importInput').click(); });
+      b.appendChild(rs);
     } else if (name === 'specials'){
       $('wizTitle').textContent = 'Que montrer à l\'écran ?';
       p('Ces diapos se remplissent toutes seules et sont sautées quand elles n\'ont rien à montrer. Vos photos, vidéos et affiches s\'ajoutent ensuite avec « ＋ Ajouter des médias » et « 🎨 Créer une affiche ».');
@@ -7181,7 +7208,6 @@
   $('wizSkip').addEventListener('click', () => closeWizard(true));
   $('wizTv').addEventListener('click', () => finishWizard(true));
   $('wizardBtn').addEventListener('click', openWizard);
-  wizard.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.stopPropagation(); closeWizard(false); } });
 
   /* ---------- branchements sur le reste de la page ---------- */
   function everyMinuteV7(){
@@ -7190,7 +7216,7 @@
     refreshVisibleSlide('viesco');
   }
   function onSheetChangedV7(){
-    URG.sheet = sheetRows('urgent');
+    setUrgentSheet(sheetRows('urgent'));
     renderUrgent();
     AUTO_SIG = '';
     refreshAutoTicker();
@@ -7209,6 +7235,7 @@
     const tag = t && t.tagName;
     if (sleeping){ e.preventDefault(); wakeFromSleep(); return; }
     if (lockModal.classList.contains('show')) return;
+    if (wizard.classList.contains('show')){ if (e.key === 'Escape'){ e.preventDefault(); closeWizard(false); } return; }
     if (itemModal.classList.contains('show')){ if (e.key === 'Escape') closeItemModal(); return; }
     if (posterModal.classList.contains('show')) return;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)){
