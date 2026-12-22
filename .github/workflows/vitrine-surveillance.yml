@@ -1,0 +1,27 @@
+name: Surveillance des données (vitrine TV)
+
+# Une fois par jour : si la vigilance, les vacances ou les bus n'ont pas pu être mis à
+# jour depuis 48 h, cette tâche échoue et GitHub envoie un e-mail. Elle ne modifie rien.
+
+on:
+  schedule:
+    - cron: '52 5 * * *'   # 6h52 ou 7h52 à Paris
+  workflow_dispatch:        # lancement manuel possible
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les horaires des bus publiés
+        run: |
+          git fetch --quiet --depth=1 origin donnees-bus && git show FETCH_HEAD:data/bus.json > /tmp/bus.json \
+            || echo "Branche donnees-bus absente : lancez la tâche « Horaires des bus » une fois."
+
+      - name: Vérifier la fraîcheur
+        run: python3 scripts/surveillance.py data/vitrine.json /tmp/bus.json
