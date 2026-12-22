@@ -13,6 +13,7 @@ Format de data/bus.json :
   lignes   [{id, n (numéro), c (couleur), t (couleur du texte)}]
   dest     [destinations]
   arrets   {arrid: [m, ligne, dest, m, ligne, dest, ...]}  m = minutes depuis base
+  zones    [{z (zdaid), n (nom), v (commune), a: [arrid, ...]}]  pour chercher un arrêt
 
 Usage : python3 scripts/horaires_bus.py [fichier_gtfs.zip]
 """
@@ -24,6 +25,7 @@ import os
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -65,6 +67,22 @@ def distance_km(lat1, lon1, lat2, lon2):
     a = (math.sin((lat2 - lat1) * p / 2) ** 2
          + math.cos(lat1 * p) * math.cos(lat2 * p) * math.sin((lon2 - lon1) * p / 2) ** 2)
     return 12742 * math.asin(math.sqrt(a))
+
+
+def noms_des_arrets(arrids):
+    """Nom, commune et zone de chaque arrêt (open data IDFM « arrets »)."""
+    zones = {}
+    for i in range(0, len(arrids), 50):
+        where = 'arrid in (%s)' % ','.join('"%s"' % a for a in arrids[i:i + 50])
+        url = ('https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/arrets/records'
+               '?select=arrid,arrname,arrtown,zdaid&limit=100&where=' + urllib.parse.quote(where))
+        req = urllib.request.Request(url, headers={'User-Agent': 'vitrine-college-rosa'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            for a in json.load(r)['results']:
+                if a.get('zdaid'):
+                    z = zones.setdefault(str(a['zdaid']), {'z': str(a['zdaid']), 'n': a['arrname'], 'v': a.get('arrtown') or '', 'a': []})
+                    z['a'].append(str(a['arrid']))
+    return sorted(zones.values(), key=lambda z: (z['v'], z['n']))
 
 
 def extraire(chemin_zip, aujourd_hui):
@@ -210,6 +228,10 @@ def main():
             donnees = extraire(chemin, aujourd_hui)
     if not donnees['arrets']:
         raise SystemExit('aucun départ trouvé : fichier GTFS inattendu, data/bus.json conservé')
+    try:
+        donnees['zones'] = noms_des_arrets(sorted(donnees['arrets'], key=int))
+    except Exception as e:  # facultatif : la page cherche d'abord sur le site d'IDFM
+        print('noms des arrêts : %s' % e)
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
     with open(SORTIE, 'w', encoding='utf-8') as f:
         json.dump(donnees, f, ensure_ascii=False, separators=(',', ':'))
