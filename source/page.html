@@ -2880,6 +2880,7 @@
   let wx = null;          // { at, current:{…}, days:[…], hours:[…] }
   let wxLastTry = 0;
   let wxFailed = false;
+  let wxRelay = false;    // données venant de la copie : le direct est réessayé plus souvent
   (function loadWeatherCache(){
     const c = store.json(WX_KEY, null);
     if (c && c.current && typeof c.current.temp === 'number' && Array.isArray(c.days) && Date.now() - c.at < 3 * 3600e3){
@@ -2905,7 +2906,8 @@
       catch(err){
         const r = await relayJson('meteo.json').catch(() => null);
         at = r ? Date.parse(r.maj) : 0;
-        if (!r || !(Date.now() - at < 6 * 3600e3)) throw err;
+        // jamais à la place de données plus récentes déjà reçues en direct
+        if (!r || !(Date.now() - at < 6 * 3600e3) || (wx && at < wx.at)) throw err;
         d = r.meteo; relay = true;
       }
       const c = (d && d.current) || {};
@@ -2936,6 +2938,7 @@
         if (h && h.temp !== null){ wx.current.temp = h.temp; wx.current.feels = null; if (h.code !== null) wx.current.code = h.code; if (h.isDay !== null) wx.current.isDay = h.isDay; }
       }
       wxFailed = false;
+      wxRelay = relay;
       store.setJson(WX_KEY, wx);
       svcSet('weather', true, Math.round(wx.current.temp) + ' °C, ' + wx.days.length + ' jours de prévisions reçus' + (relay ? ' par le relais GitHub, relevé de ' + hm(at) : ''));
     }catch(err){
@@ -2947,7 +2950,7 @@
     onWeatherData(had);
   }
   // relance automatique : toutes les 15 min, ou 5 min après un échec
-  function weatherDue(){ return Date.now() - wxLastTry >= (wxFailed || !wx ? 5 : 15) * 60e3 - 5000; }
+  function weatherDue(){ return Date.now() - wxLastTry >= (wxFailed || wxRelay || !wx ? 5 : 15) * 60e3 - 5000; }
 
   function onWeatherData(had){
     const c = wx && wx.current;
@@ -3671,7 +3674,8 @@
       let relay = null;
       const res = await Promise.all([fetchJson(CONFIG.espnStandings), fetchJson(CONFIG.espnScoreboard)]).catch(async (err) => {
         relay = await relayJson('ligue1.json').catch(() => null);
-        if (!relay || !relay.classement || !(Date.now() - Date.parse(relay.maj) < 48 * 3600e3)) throw err;
+        // jamais à la place de scores plus récents déjà reçus en direct
+        if (!relay || !relay.classement || !(Date.now() - Date.parse(relay.maj) < 48 * 3600e3) || (L1.standings.length && L1.updated && Date.parse(relay.maj) < +L1.updated)) throw err;
         return [relay.classement, relay.calendrier];
       });
       const standings = parseStandings(res[0]);
@@ -3697,6 +3701,7 @@
       if (relay) all.forEach((m) => { if (m.state === 'in') m.asOf = at; });
       L1.rounds = rounds;
       L1.updated = new Date(at);
+      L1.relay = !!relay;   // copie : le direct est réessayé toutes les 2 min
       L1.error = '';
       L1.lastLive = Date.now();
       saveL1Cache();
@@ -3745,7 +3750,7 @@
     if (!force && !playlist.some((p) => p.type === 'ligue1')) return Promise.resolve(); // diapo non utilisée : aucune requête
     const now = Date.now();
     let job = null;
-    if (force || now - L1.lastFull >= (L1.error || !L1.standings.length ? 5 : 15) * 60e3 - 5000) job = l1Full;
+    if (force || now - L1.lastFull >= (L1.relay ? 2 : L1.error || !L1.standings.length ? 5 : 15) * 60e3 - 5000) job = l1Full;
     else if (l1LiveMatches().length && now - L1.lastLive >= 55e3) job = l1Live;
     if (!job) return Promise.resolve();
     const sig = () => (L1.standings.length > 0) + '|' + !!L1.error;

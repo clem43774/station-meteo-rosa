@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const assert = require('assert');
-const ONLY = process.env.ONLY || 'AB';
+const ONLY = process.env.ONLY || 'ABC';
 const OUT = __dirname + '/.sortie/', F = __dirname + '/fichiers/';
 const PAGE = 'http://localhost:8765/vitrine.html';
 const NOW = '2026-12-22T21:40:00+01:00';
@@ -161,6 +161,43 @@ const svc = (page, re) => page.evaluate((src) => [...document.querySelectorAll('
     await only(fri, 'weekmenu');
     console.log('B. vendredi 14 h 30 :', await fri.textContent('.wm-slide .cs-head')); assert(/21 décembre/.test(await fri.textContent('.wm-slide .cs-head')));
     errors.push(...fri.errors);
+  }
+  if (ONLY.includes('C')){
+    // le direct passe toujours avant la copie, et la copie ne remplace jamais plus récent qu'elle
+    const src = JSON.parse(fs.readFileSync(F + 'relais-ligue1.json', 'utf8'));
+    const jour = Object.keys(src.jours).find((k) => src.jours[k].events.length);
+    const mk = (state, score) => { const d = JSON.parse(JSON.stringify(src)), ev = d.jours[jour].events[0], c = ev.competitions[0];
+      (ev.status || c.status).type = { state, name:'STATUS_FIRST_HALF' }; (ev.status || c.status).displayClock = "37'"; c.competitors.forEach((x) => { x.score = String(score); }); return d; };
+    const direct = mk('in', 3), copie = mk('in', 1); copie.maj = '2026-12-22T19:12:00Z';
+    const page = await open(browser, { time:NOW, relay:{ 'ligue1.json':copie } });
+    let up = true, calls = 0;
+    await page.context().route('**/site.api.espn.com/**', (r) => {
+      if (!up) return r.abort();
+      calls++;
+      const u = r.request().url(), m = /dates=(\d{8})/.exec(u);
+      r.fulfill({ headers:{ 'access-control-allow-origin':'*' }, json: /standings/.test(u) ? direct.classement : m ? (direct.jours[m[1]] || { events:[] }) : direct.calendrier });
+    });
+    const run = async (ms) => { for (let t = 0; t < ms; t += 5000){ await page.clock.runFor(5000); await page.waitForTimeout(40); } await page.waitForTimeout(300); };
+    const l1 = () => page.textContent('.l1-slide');
+    await add(page, 'ligue1'); await run(10000);
+    let t = await l1(); console.log('C. en direct :', /37'/.test(t), '| score 3 - 3 :', /3\s*-\s*3/.test(t)); assert(/37'/.test(t) && /3\s*-\s*3/.test(t));
+    const c0 = calls; await run(130000);
+    console.log('C. requêtes en 2 min 10 de match :', calls - c0); assert(calls - c0 >= 2);
+    up = false; await page.evaluate(() => document.getElementById('svcTestBtn').click()); await run(30000);
+    t = await l1(); console.log('C. coupure : score du direct gardé :', /3\s*-\s*3/.test(t), '|', await svc(page, /Ligue 1/));
+    assert(/3\s*-\s*3/.test(t) && !/à 20:12/.test(t));
+    errors.push(...page.errors);
+    // site bloqué à l'ouverture, puis autorisé : retour au direct en 2 minutes
+    const p2 = await open(browser, { time:NOW, relay:{ 'ligue1.json':copie } });
+    let ok = false;
+    await p2.context().route('**/site.api.espn.com/**', (r) => { if (!ok) return r.abort(); const u = r.request().url(), m = /dates=(\d{8})/.exec(u);
+      r.fulfill({ headers:{ 'access-control-allow-origin':'*' }, json: /standings/.test(u) ? direct.classement : m ? (direct.jours[m[1]] || { events:[] }) : direct.calendrier }); });
+    const run2 = async (ms) => { for (let x = 0; x < ms; x += 5000){ await p2.clock.runFor(5000); await p2.waitForTimeout(40); } await p2.waitForTimeout(300); };
+    await add(p2, 'ligue1'); await run2(15000);
+    t = await p2.textContent('.l1-slide'); assert(/à 20:12/.test(t));
+    ok = true; await run2(130000);
+    t = await p2.textContent('.l1-slide'); console.log('C. retour au direct :', /37'/.test(t), '|', await svc(p2, /Ligue 1/)); assert(/37'/.test(t) && !/relais/.test(await svc(p2, /Ligue 1/)));
+    errors.push(...p2.errors);
   }
   console.log('ERRORS:', errors.length ? errors : 'none');
   await browser.close();
