@@ -25,8 +25,8 @@ un_test() {
 export -f un_test
 choix=()
 # les plus longs d'abord ; les gros tests sont découpés en parties indépendantes
-t13=$(echo 13-*.js); t10=$(echo 10-*.js)
-for f in $t13:{B,C,A,D} $t10:{B,A,C} 0*.js 1[124-9]*.js; do
+t13=$(echo 13-*.js); t10=$(echo 10-*.js); t16=$(echo 16-*.js)
+for f in $t13:{B,C,A,D} $t10:{B,A,C} 0*.js $t16:{A,B,C} 1[1245]*.js; do
   if [ $# -eq 0 ]; then choix+=("$f"); else for p in "$@"; do [[ $f == "$p"* ]] && choix+=("$f"); done; fi
 done
 # plusieurs tests à la fois, sans saturer l'ordinateur (ils mesurent des durées)

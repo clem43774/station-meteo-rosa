@@ -2,7 +2,7 @@
 """Fabrique vitrine.html (un seul fichier, autonome) à partir de source/.
 
 - source/page.html : la page (HTML, styles, programme) ; c'est elle qu'on modifie ;
-- source/ressources/ : logo, police, lecteur de PDF (pdf.js), vocabulaire, capitales.
+- source/ressources/ : logo, police, lecteur de PDF (pdf.js), vocabulaire, capitales, quiz.
 
 Usage : python3 scripts/construire.py             fabrique vitrine.html
         python3 scripts/construire.py --verifier  vérifie que vitrine.html correspond à source/
@@ -49,6 +49,7 @@ def assembler():
         ('__PDFWORKER__', b64('pdf.worker.min.js', True)),
         ('/*__VOCAB__*/[]', tableau('vocabulaire.json')),
         ('/*__CAPITALS__*/[]', tableau('capitales.json')),
+        ('/*__QUIZ__*/[]', tableau('quiz.json')),
     ):
         if page.count(marque) != 1:
             sys.exit('source/page.html : « %s » attendu une fois, trouvé %d' % (marque, page.count(marque)))

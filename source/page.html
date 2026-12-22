@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="vitrine-version" content="__VERSION__">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROSA TV — Diffusion</title>
+<title>ROSA TV — Collège Rosa Luxemburg, Lisses</title>
 <style>
   @font-face{ font-family:'Archivo Black'; font-style:normal; font-weight:400 900; font-display:block; src:url(__POLICE__) format('woff2'); }
   :root{
@@ -90,6 +90,7 @@
   .idle img{ width:9em; height:9em; border-radius:1.2em; object-fit:cover; box-shadow:0 1em 3em rgba(0,0,0,.6); }
   .idle-time{ font-family:var(--font-display); font-size:8em; line-height:1; color:#fff; letter-spacing:.02em; }
   .idle-date{ font-size:2.2em; color:var(--accent); font-weight:600; }
+  .idle-school{ margin-top:.6em; font-size:1.6em; color:rgba(255,255,255,.7); }
 
   /* Message « liste vide » (régie uniquement) */
   .empty-state{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none; flex-direction:column; align-items:center; gap:12px; text-align:center; padding:22px 26px; max-width:420px; background:#14151a; border:1px solid var(--border); border-radius:12px; z-index:15; }
@@ -480,7 +481,7 @@
   .slot-row{ display:grid; grid-template-columns:minmax(0,1fr) 80px 80px auto auto; gap:6px; align-items:center; }
   .slot-row .field{ width:100%; }
   .slot-ex{ font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
-  .bus-live{margin-top:10px}.bus-live summary{cursor:pointer;font-weight:600}.bd-item .warn{color:#b45309;font-size:.85em}
+  .bus-live,.quiz-own{margin-top:10px}.bus-live summary,.quiz-own summary{cursor:pointer;font-weight:600}.bd-item .warn{color:#b45309;font-size:.85em}
     .bus-results{ display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; }
   /* Diapo compte à rebours */
   .cd-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3em; padding:4em; text-align:center; background:radial-gradient(ellipse at 50% 15%, #17405e 0%, #0c1a2b 55%, #07090f 100%); }
@@ -595,6 +596,48 @@
   @keyframes scGrow{ from{ transform:scaleX(0); } }
   .sc-pts{ text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
   .thumb-icon.viesco{ background:linear-gradient(135deg,#1d3b6b,#07090f); }
+  .thumb-icon.weekmenu{ background:linear-gradient(135deg,#3a2709,#14110b); }
+  .thumb-icon.quiz{ background:linear-gradient(135deg,#4a2470,#0d0a14); }
+  .frame[data-slide="weekmenu"] .canteen-card,.frame[data-slide="weekmenu"] .culture-card,.frame[data-slide="weekmenu"] .birthday-card,.frame[data-slide="quiz"] .canteen-card,.frame[data-slide="quiz"] .culture-card,.frame[data-slide="quiz"] .birthday-card{ display:none; }
+  .wm-slide{ gap:1.6em; padding:2em 3em; }
+  .wm-slide .cs-title{ font-size:3.2em; }
+  .wm-grid{ display:grid; grid-template-columns:repeat(var(--n,5), minmax(0,1fr)); gap:1.1em; width:100%; flex:1; min-height:0; max-height:32em; }
+  .wm-day{ display:flex; flex-direction:column; gap:.9em; min-height:0; padding:1.1em 1em; border-radius:1em; background:rgba(255,255,255,.06); border:.12em solid rgba(255,255,255,.12); overflow:hidden; }
+  .wm-day.today{ border-color:var(--accent); background:rgba(232,163,61,.16); }
+  .wm-day.past{ opacity:.5; }
+  .wm-grid.five .wm-dish{ font-size:1.5em; }
+  .wm-name{ font-family:var(--font-display); font-size:1.7em; color:var(--accent); text-align:center; }
+  .wm-dish{ display:flex; gap:.5em; align-items:flex-start; font-size:1.75em; line-height:1.22; font-weight:600; }
+  .wm-ic{ flex-shrink:0; }
+  .wm-tx{ min-width:0; overflow-wrap:break-word; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .quiz-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.1em; padding:2em 5em; background:radial-gradient(ellipse at 50% 0%, #4a2470 0%, #1c1030 50%, #0b0912 100%); }
+  .qz-head{ font-family:var(--font-display); font-size:2.6em; line-height:1; }
+  .qz-sub{ font-size:1.4em; font-weight:700; color:var(--accent); }
+  .qz-q{ font-size:3.1em; font-weight:800; line-height:1.18; text-align:center; max-width:27em; margin:.25em 0; }
+  .qz-q.long{ font-size:2.6em; }
+  .qz-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1em 1.4em; width:100%; max-width:78em; }
+  .qz-a{ display:flex; align-items:center; gap:.7em; min-height:2.9em; padding:.45em .9em; font-size:2em; font-weight:700; line-height:1.15; border-radius:.6em; background:rgba(255,255,255,.08); border:.09em solid rgba(255,255,255,.18); transition:opacity .5s, background .5s, border-color .5s; }
+  .qz-l{ flex-shrink:0; width:1.7em; height:1.7em; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.14); font-family:var(--font-display); font-size:.85em; }
+  .reveal .qz-a{ opacity:.35; }
+  .reveal .qz-a.good{ opacity:1; background:#1f7a4c; border-color:#58d899; }
+  .qz-foot{ position:relative; width:100%; max-width:78em; height:3.6em; display:grid; place-items:center; }
+  .qz-bar{ width:100%; height:.6em; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .qz-bar i{ display:block; height:100%; background:var(--accent); transform-origin:left; animation:qzWait 12s linear both; }
+  @keyframes qzWait{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
+  .qz-info{ position:absolute; font-size:1.75em; font-weight:600; text-align:center; opacity:0; transition:opacity .5s .2s; }
+  .reveal .qz-bar{ visibility:hidden; }
+  .reveal .qz-info{ opacity:1; }
+  /* l'alerte est en haut, au centre : les diapos à titre descendent d'autant */
+  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
+  .frame.has-alert .slide-html .l1-head{ min-height:0; }
+  /* gros caractères : les petits textes des diapos */
+  .frame.far .l1-row{ font-size:1.25em; line-height:1.15; } .frame.far .l1-row.hdr{ font-size:1em; } .frame.far .l1-match{ font-size:1.18em; line-height:1.15; }
+  .frame.far .l1-title{ font-size:2.1em; } .frame.far.has-alert .l1-slide{ gap:.4em; padding-bottom:.6em; } .frame.far.has-alert .l1-legend{ display:none; } .frame.far .l1-when{ font-size:.8em; }
+  .frame.far .l1-sec-title,.frame.far .l1-updated{ font-size:1.2em; } .frame.far .l1-legend{ font-size:1em; }
+  .frame.far .wxs-fact small,.frame.far .wxs-hour .p,.frame.far .wxs-day .r{ font-size:1em; } .frame.far .wxs-hour .h,.frame.far .wxs-day .d{ font-size:1.15em; } .frame.far .wxs-now-feel{ font-size:1.35em; }
+  .frame.far .ag-title small,.frame.far .sc-name small{ font-size:.82em; }
+  .frame.far .wm-dish{ font-size:2em; } .frame.far .wm-grid.five .wm-dish{ font-size:1.7em; } .frame.far .cs-allerg{ font-size:1.6em; }
+  .frame.far .bar-date,.frame.far .wx-place{ font-size:.92em; }
   .thumb-icon.scores{ background:linear-gradient(135deg,#6b4a12,#100c06); }
   .frame[data-slide="viesco"] .canteen-card,.frame[data-slide="viesco"] .culture-card,.frame[data-slide="viesco"] .birthday-card,.frame[data-slide="scores"] .canteen-card,.frame[data-slide="scores"] .culture-card,.frame[data-slide="scores"] .birthday-card{ display:none; }
   /* Suivi : planning, statistiques, journal */
@@ -681,6 +724,7 @@
             <img id="idleLogo" alt="">
             <div class="idle-time" id="idleTime">00:00</div>
             <div class="idle-date" id="idleDate"></div>
+            <div class="idle-school">Collège Rosa Luxemburg · Lisses</div>
           </div>
 
           <div class="cards" id="cards">
@@ -842,6 +886,22 @@
               <div class="row"><label for="sCanteenMode">Présentation du menu</label>
                 <select class="field" id="sCanteenMode" data-bind="canteenMode"><option value="full">Tout en même temps</option><option value="cycle">Entrée → Plat → Dessert</option></select></div>
               <div class="special">
+                <span class="sp-icon">🗓️</span>
+                <span class="sp-text">Menus de la semaine<small>Les menus du lundi au vendredi ; la semaine suivante dès le vendredi 14 h.</small></span>
+                <button class="btn btn-sm" type="button" data-special="weekmenu">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">❓</span>
+                <span class="sp-text">Quiz du jour<small>3 questions par jour, la réponse apparaît avant la fin. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="quiz">Ajouter</button>
+              </div>
+              <details class="quiz-own">
+                <summary>Quiz : ajouter vos propres questions</summary>
+                <p class="hint">Une par ligne, la bonne réponse en premier : <b>Question ; bonne réponse ; mauvaise ; mauvaise ; mauvaise</b>. L'ordre est mélangé à l'écran. Une question du collège passe chaque jour, avec deux de la réserve.</p>
+                <textarea class="field plain" id="sQuizOwn" rows="4" data-bind="quiz.own" placeholder="Combien de classes de 6e y a-t-il au collège ? ; 5 ; 4 ; 6 ; 7"></textarea>
+                <p class="hint" id="quizInfo"></p>
+              </details>
+              <div class="special">
                 <span class="sp-icon">🌤️</span>
                 <span class="sp-text">Météo détaillée<small>Maintenant, heure par heure et sur 5 jours.</small></span>
                 <button class="btn btn-sm" type="button" data-special="weather">Ajouter</button>
@@ -955,6 +1015,12 @@
 
           <!-- ========== ÉCRAN (widgets) ========== -->
           <div class="pane" data-pane="screen">
+            <div class="section">
+              <h3>Lecture de loin</h3>
+              <div class="row"><label for="sFar">Gros caractères (TV dans un hall, un couloir)</label><label class="switch"><input type="checkbox" id="sFar" data-bind="farRead"><span></span></label></div>
+              <p class="hint">Agrandit le bandeau, les encadrés et les petits textes des diapos.</p>
+            </div>
+
             <p class="hint">Astuce : sur l'aperçu, faites glisser les encadrés (logo, menu, coin culture, alerte) pour les placer où vous voulez.</p>
 
             <div class="section">
@@ -1293,6 +1359,8 @@
     sheetModel: 'https://github.com/clem43774/station-meteo-rosa/raw/main/modele-tableur-vitrine.xlsx',
     espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
     espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
+    // site publié : la page et une copie des données (scripts/relais.py), si un site est bloqué
+    siteUrl: 'https://clem43774.github.io/station-meteo-rosa/',
     // secours pour les navigateurs trop anciens pour ouvrir le lecteur de PDF intégré
     pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
     pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
@@ -1311,7 +1379,9 @@
     sheetposters:['Affiches du tableur', 12],
     gallery:  ['Galerie photos', 8],
     scores:   ['Tableau des scores', 12],
-    viesco:   ['Vie scolaire', 12]
+    viesco:   ['Vie scolaire', 12],
+    weekmenu: ['Menus de la semaine', 15],
+    quiz:     ['Quiz du jour', 20]
   };
   // diapos faites de plusieurs pages qui se succèdent
   const PAGED = { sheetposters:true, gallery:true, scores:true };
@@ -1320,6 +1390,8 @@
   const VOCAB = /*__VOCAB__*/[];
   // [ville, pays, fuseau horaire]
   const CAPITALS = /*__CAPITALS__*/[];
+  // [matière, question, bonne réponse, 3 mauvaises réponses, le saviez-vous]
+  const QUIZ = /*__QUIZ__*/[];
 
   const WEATHER_CODES = {
     0:['☀️','Ciel dégagé'], 1:['🌤️','Plutôt dégagé'], 2:['⛅','Partiellement nuageux'], 3:['☁️','Couvert'],
@@ -1354,7 +1426,13 @@
     for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function debounce(fn, ms){ let t = null; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
+  function debounce(fn, ms){
+    let t = null;
+    const d = function(){ clearTimeout(t); t = setTimeout(() => { t = null; fn(); }, ms); };
+    d.cancel = () => { clearTimeout(t); t = null; };
+    d.flush = () => { if (t){ d.cancel(); fn(); } };   // seulement si un enregistrement est en attente
+    return d;
+  }
   function swapAnim(node){ node.classList.remove('swap'); void node.offsetWidth; node.classList.add('swap'); }
 
   const store = {
@@ -1375,6 +1453,20 @@
       throw err;
     }
   }
+  // Relais : copie des données publiée à côté de la page. Renvoie { d, relay:true si copie }
+  function relayBase(){ return /^https?:$/.test(location.protocol) ? new URL('data/', location.href).href : CONFIG.siteUrl + 'data/'; }
+  async function relayJson(file){
+    const base = relayBase(), d = await fetchJsonOnce(base + file, null, 20000);
+    return JSON.parse(JSON.stringify(d).split('@relais/').join(base));
+  }
+  async function fetchOrRelay(url, file, timeoutMs){
+    try{ return { d: await fetchJson(url, null, timeoutMs), relay:false }; }
+    catch(err){
+      try{ return { d: await relayJson(file), relay:true }; }
+      catch(e){ throw err; }   // c'est la panne d'origine qui est expliquée
+    }
+  }
+  const hm = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
   async function fetchJsonOnce(url, options, timeoutMs){
     const ctrl = ('AbortController' in window) ? new AbortController() : null;
     const t = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 15000) : null;
@@ -1464,6 +1556,8 @@
     viesco: { ticker:true },
     weatherTips: true,
     decor: 'auto',
+    quiz: { own:'' },
+    farRead: false,
     autoReload: true
   };
 
@@ -1657,6 +1751,7 @@
     const sl = slotStatus(item);
     if (sl) return sl;
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
+    if (item.type === 'weekmenu' && weekMenu().days.length < 2) return { ok:false, why:'Moins de 2 menus cette semaine' };
     if (item.type === 'countdown' && !holidayCountdown() && !eventCountdowns().length) return { ok:false, why: calendar ? 'Rien à décompter' : 'Calendrier indisponible' };
     if (item.type === 'bus'){
       if (!S.bus.stops.length) return { ok:false, why:'Aucun arrêt choisi' };
@@ -1886,7 +1981,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2229,7 +2324,7 @@
     } else if (PAGED[item.type]){
       ready = renderPagedSlide(layer, item);
     } else {
-      renderHtmlSlide(item.type, layer);
+      if (item.type === 'quiz') renderQuizSlide(layer, item); else renderHtmlSlide(item.type, layer);
       ready = Promise.resolve();
     }
     mediaEl.appendChild(layer);
@@ -2264,6 +2359,7 @@
     else if (type === 'bus') renderBusSlide(layer);
     else if (type === 'agenda') renderAgendaSlide(layer);
     else if (type === 'viesco') renderViescoSlide(layer);
+    else if (type === 'weekmenu') renderWeekMenuSlide(layer);
     else renderLigue1Slide(layer);
   }
   // Met à jour la diapo affichée quand ses données changent
@@ -2554,9 +2650,11 @@
     frame.classList.toggle('bar-bottom', S.bar.pos !== 'top');
     frame.classList.toggle('bar-reserve', S.bar.mode !== 'overlay');
     frame.classList.toggle('bar-overlay', S.bar.mode === 'overlay');
-    frame.style.setProperty('--bar-s', (S.bar.size / 100).toFixed(2));
+    const far = S.farRead ? 1.3 : 1;   // « gros caractères »
+    frame.style.setProperty('--bar-s', (S.bar.size / 100 * (S.farRead ? 1.2 : 1)).toFixed(2));
 
     const tickerOn = w.flash.on && flashMessages().length > 0;
+    frame.classList.toggle('far', S.farRead);
     $('barClock').hidden = !w.clock.on;
     $('barWeather').hidden = !w.weather.on;
     frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn));
@@ -2566,12 +2664,14 @@
     $('cultureCard').classList.toggle('off', !w.culture.on || cultureSources().length === 0);
     $('alertCard').classList.toggle('off', !w.alert.on);
     $('birthdayCard').classList.toggle('off', !w.birthday.on);
-    ['logo', 'canteen', 'culture', 'alert', 'birthday'].forEach((k) => { $(CARD_IDS[k]).style.setProperty('--s', (w[k].size / 100).toFixed(2)); });
+    ['logo', 'canteen', 'culture', 'alert', 'birthday'].forEach((k) => { $(CARD_IDS[k]).style.setProperty('--s', (w[k].size / 100 * (k === 'logo' ? 1 : far)).toFixed(2)); });
 
     // grise les réglages des encadrés désactivés
     document.querySelectorAll('.section[data-widget]').forEach((sec) => {
       sec.classList.toggle('disabled', !w[sec.dataset.widget].on);
     });
+    frame.style.setProperty('--alert-s', (w.alert.size / 100 * far).toFixed(2));
+    if (!w.alert.on) frame.classList.remove('has-alert');
     applyPositions();
   }
 
@@ -2780,6 +2880,7 @@
   let wx = null;          // { at, current:{…}, days:[…], hours:[…] }
   let wxLastTry = 0;
   let wxFailed = false;
+  let wxRelay = false;    // données venant de la copie : le direct est réessayé plus souvent
   (function loadWeatherCache(){
     const c = store.json(WX_KEY, null);
     if (c && c.current && typeof c.current.temp === 'number' && Array.isArray(c.days) && Date.now() - c.at < 3 * 3600e3){
@@ -2800,12 +2901,20 @@
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max,wind_gusts_10m_max,snowfall_sum,sunrise,sunset' +
       '&timezone=Europe%2FParis&forecast_days=6';
     try{
-      const d = await fetchJson(url);
+      let d = null, at = Date.now(), relay = false;
+      try{ d = await fetchJson(url); }
+      catch(err){
+        const r = await relayJson('meteo.json').catch(() => null);
+        at = r ? Date.parse(r.maj) : 0;
+        // jamais à la place de données plus récentes déjà reçues en direct
+        if (!r || !(Date.now() - at < 6 * 3600e3) || (wx && at < wx.at)) throw err;
+        d = r.meteo; relay = true;
+      }
       const c = (d && d.current) || {};
       if (typeof c.temperature_2m !== 'number') throw new Error('réponse incomplète');
       const D = d.daily || {}, H = d.hourly || {};
       wx = {
-        at: Date.now(),
+        at,
         current: {
           temp: c.temperature_2m, feels: numOrNull(c.apparent_temperature), code: numOrNull(c.weather_code),
           wind: numOrNull(c.wind_speed_10m), gust: numOrNull(c.wind_gusts_10m),
@@ -2822,9 +2931,16 @@
           prob: arrAt(H.precipitation_probability, i), isDay: arrAt(H.is_day, i)
         }))
       };
+      // copie un peu ancienne : température prévue pour l'heure actuelle plutôt que celle du relevé
+      if (Date.now() - at > 40 * 60e3){
+        const n = new Date(), key = isoDate(n) + 'T' + pad2(n.getHours()) + ':00';
+        const h = wx.hours.find((x) => x.time === key);
+        if (h && h.temp !== null){ wx.current.temp = h.temp; wx.current.feels = null; if (h.code !== null) wx.current.code = h.code; if (h.isDay !== null) wx.current.isDay = h.isDay; }
+      }
       wxFailed = false;
+      wxRelay = relay;
       store.setJson(WX_KEY, wx);
-      svcSet('weather', true, Math.round(wx.current.temp) + ' °C, ' + wx.days.length + ' jours de prévisions reçus');
+      svcSet('weather', true, Math.round(wx.current.temp) + ' °C, ' + wx.days.length + ' jours de prévisions reçus' + (relay ? ' par le relais GitHub, relevé de ' + hm(at) : ''));
     }catch(err){
       wxFailed = true;
       svcSet('weather', false, errMsg(err) + (wx ? ' — dernières données gardées' : ''));
@@ -2834,7 +2950,7 @@
     onWeatherData(had);
   }
   // relance automatique : toutes les 15 min, ou 5 min après un échec
-  function weatherDue(){ return Date.now() - wxLastTry >= (wxFailed || !wx ? 5 : 15) * 60e3 - 5000; }
+  function weatherDue(){ return Date.now() - wxLastTry >= (wxFailed || wxRelay || !wx ? 5 : 15) * 60e3 - 5000; }
 
   function onWeatherData(had){
     const c = wx && wx.current;
@@ -3087,6 +3203,100 @@
     return () => clearInterval(timer);
   }
 
+  // Diapo « Menus de la semaine » (celle d'après dès le vendredi 14 h)
+  function weekMenu(when){
+    const now = when || new Date(), day = now.getDay();
+    const later = day === 6 || day === 0 || (day === 5 && now.getHours() >= 14);
+    let mon = mondayOf(now);
+    if (later) mon = addDays(mon, 7);
+    const week = canteenWeeks[isoDate(mon)], days = [];
+    for (let i = 0; i < 5; i++){
+      const d = addDays(mon, i), iso = isoDate(d), sm = sheetMenu(iso);
+      const m = dayHasContent(sm) ? sm : week && week[DAYS[i]];
+      if (dayHasContent(m)) days.push({ iso, date:d, menu:m });
+    }
+    return { mon, later, days };
+  }
+  function renderWeekMenuSlide(layer){
+    layer.innerHTML = '';
+    const W = weekMenu(), today = isoDate(new Date());
+    const wrap = el('div', 'slide-html canteen-slide wm-slide');
+    layer.appendChild(wrap);
+    const head = el('div', 'cs-head');
+    head.appendChild(el('div', 'cs-day', 'Semaine du ' + W.mon.toLocaleDateString('fr-FR', { day:'numeric', month:'long' }).replace(/^1 /, '1er ')));
+    head.appendChild(el('div', 'cs-title', '🍽️ ' + (W.later ? 'La semaine prochaine' : 'Menus de la semaine')));
+    wrap.appendChild(head);
+    const grid = el('div', 'wm-grid' + (W.days.length > 4 ? ' five' : ''));
+    grid.style.setProperty('--n', W.days.length);
+    W.days.forEach((d) => {
+      const c = el('div', 'wm-day' + (d.iso === today ? ' today' : d.iso < today ? ' past' : ''));
+      c.appendChild(el('div', 'wm-name', capFirst(d.date.toLocaleDateString('fr-FR', { weekday:'long' })) + ' ' + d.date.getDate()));
+      [['🥗', d.menu.entree], ['🍲', d.menu.plat], ['🍰', d.menu.dessert]].forEach((x) => {
+        if (!trimStr(x[1])) return;
+        const r = el('div', 'wm-dish');
+        r.appendChild(el('span', 'wm-ic', x[0]));
+        r.appendChild(el('span', 'wm-tx', trimStr(x[1])));
+        c.appendChild(r);
+      });
+      grid.appendChild(c);
+    });
+    wrap.appendChild(grid);
+  }
+
+  /* ---------- Quiz du jour : 3 questions par jour d'école, la réponse apparaît avant la fin de la diapo ---------- */
+  const QUIZ_PER_DAY = 3;
+  let quizPass = -1, quizAt = -Infinity;
+  // questions du collège : une par ligne, « Question ; bonne réponse ; mauvaise ; mauvaise… »
+  function ownQuiz(){
+    return String(S.quiz.own || '').split('\n').map((l) => l.split(';').map((x) => x.trim()).filter(Boolean))
+      .filter((p) => p.length >= 3).map((p) => ['Rosa', p[0], p[1]].concat(p.slice(2, 5)));
+  }
+  function quizToday(){
+    const t = new Date();
+    // numéro du jour d'école (le week-end garde les questions du vendredi)
+    const n = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2024, 0, 1)) / 864e5);
+    const day = Math.floor(n / 7) * 5 + Math.min(4, n % 7);
+    const own = ownQuiz(), list = [];
+    if (own.length) list.push(own[day % own.length]);
+    // pas 37 : premier avec le nombre de questions, les matières se mélangent et rien ne revient avant un tour complet
+    for (let i = 0; list.length < QUIZ_PER_DAY; i++) list.push(QUIZ[((day * QUIZ_PER_DAY + i) * 37) % QUIZ.length]);
+    return { day, list };
+  }
+  function renderQuizSlide(layer, item){
+    layer.innerHTML = '';
+    // une diapo redessinée aussitôt garde sa question : aucune n'est sautée
+    if (performance.now() - quizAt > 1200) quizPass++;
+    quizAt = performance.now();
+    const Q = quizToday(), k = quizPass % Q.list.length, q = Q.list[k];
+    const own = q[0] === 'Rosa';
+    const answers = own ? q.slice(2) : q.slice(2, 6);
+    // la bonne réponse change de place selon le jour
+    const at = (Q.day * 7 + k * 3) % answers.length, order = answers.slice(1);
+    order.splice(at, 0, answers[0]);
+    const wrap = el('div', 'slide-html quiz-slide');
+    wrap.appendChild(el('div', 'qz-head', '❓ Quiz du jour'));
+    wrap.appendChild(el('div', 'qz-sub', (own ? 'Question du collège' : q[0]) + ' · question ' + (k + 1) + ' sur ' + Q.list.length));
+    wrap.appendChild(el('div', 'qz-q' + (q[1].length > 70 ? ' long' : ''), q[1]));
+    const grid = el('div', 'qz-grid');
+    order.forEach((a, i) => {
+      const b = el('div', 'qz-a' + (a === answers[0] ? ' good' : ''));
+      b.appendChild(el('span', 'qz-l', 'ABCD'[i]));
+      b.appendChild(el('span', 'qz-t', a));
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    const foot = el('div', 'qz-foot'), bar = el('div', 'qz-bar'), fill = el('i');
+    bar.appendChild(fill);
+    foot.appendChild(bar);
+    foot.appendChild(el('div', 'qz-info', own ? 'Bonne réponse : ' + answers[0] : '💡 ' + q[6]));
+    wrap.appendChild(foot);
+    layer.appendChild(wrap);
+    const wait = Math.max(3, (item ? durationOf(item) : 20) * .6);
+    fill.style.animationDuration = wait + 's';
+    const t = setTimeout(() => wrap.classList.add('reveal'), wait * 1000);
+    layer._cleanup = () => clearTimeout(t);
+  }
+
   // Petit encadré : fait défiler entrée / plat / dessert
   function stepCanteenCard(){
     const card = $('canteenCard');
@@ -3128,7 +3338,8 @@
 
   /* ---------- Éditeur des menus ---------- */
   let editMonday = mondayOf(new Date());
-  let lastMenuOk = !!todayMenu();
+  const menuState = () => !!todayMenu() + '|' + (weekMenu().days.length > 1);
+  let lastMenuOk = menuState();
   const saveCanteen = debounce(() => {
     store.setJson(CANTEEN_KEY, canteenWeeks);
     const st = $('canteenStatus');
@@ -3137,8 +3348,9 @@
     renderWeekChips();
     rot.canteen.next = 0;
     rot.canteen.sig = '';
-    const menuOk = !!todayMenu();
+    const menuOk = menuState();
     if (menuOk !== lastMenuOk){ lastMenuOk = menuOk; renderPlaylist(); }
+    refreshVisibleSlide('weekmenu');
     const item = playlist[currentIndex()];
     if (item && item.type === 'canteen' && !itemStatus(item).ok && player.playing) advance(1);
     recheckIdle();
@@ -3459,7 +3671,13 @@
   async function l1Full(){
     L1.lastFull = Date.now();
     try{
-      const res = await Promise.all([fetchJson(CONFIG.espnStandings), fetchJson(CONFIG.espnScoreboard)]);
+      let relay = null;
+      const res = await Promise.all([fetchJson(CONFIG.espnStandings), fetchJson(CONFIG.espnScoreboard)]).catch(async (err) => {
+        relay = await relayJson('ligue1.json').catch(() => null);
+        // jamais à la place de scores plus récents déjà reçus en direct
+        if (!relay || !relay.classement || !(Date.now() - Date.parse(relay.maj) < 48 * 3600e3) || (L1.standings.length && L1.updated && Date.parse(relay.maj) < +L1.updated)) throw err;
+        return [relay.classement, relay.calendrier];
+      });
       const standings = parseStandings(res[0]);
       if (!standings.length) throw new Error('classement vide');
       const sb = res[1] || {};
@@ -3469,7 +3687,8 @@
       const plan = l1Plan(league && league.calendar);
       const want = [];
       plan.forEach((r) => r.dates.forEach((dt) => { if (want.indexOf(dt) === -1) want.push(dt); }));
-      const days = await Promise.all(want.map((dt) => fetchJson(CONFIG.espnScoreboard + '?dates=' + ymd(dt)).catch(() => null)));
+      const days = relay ? want.map((dt) => (relay.jours || {})[ymd(dt)] || null)
+        : await Promise.all(want.map((dt) => fetchJson(CONFIG.espnScoreboard + '?dates=' + ymd(dt)).catch(() => null)));
       days.forEach((d, i) => addEvents(events, d, want[i]));
       const all = Object.keys(events).map((k) => events[k]).sort((a, b) => a.t - b.t);
       // un match appartient à une journée s'il se joue entre la veille et le lendemain de ses dates
@@ -3477,13 +3696,17 @@
       let rounds = plan.map((r) => ({ title:r.title, matches: all.filter((m) => inRound(m, r)) })).filter((r) => r.matches.length);
       if (!plan.length && all.length) rounds = [{ title:'Matchs', matches:all }];
       L1.standings = standings;
+      const at = relay ? Date.parse(relay.maj) : Date.now();
+      // copie : on date le score d'un match en cours au lieu de le présenter comme du direct
+      if (relay) all.forEach((m) => { if (m.state === 'in') m.asOf = at; });
       L1.rounds = rounds;
-      L1.updated = new Date();
+      L1.updated = new Date(at);
+      L1.relay = !!relay;   // copie : le direct est réessayé toutes les 2 min
       L1.error = '';
       L1.lastLive = Date.now();
       saveL1Cache();
       const n = rounds.reduce((s, r) => s + r.matches.length, 0);
-      svcSet('ligue1', true, standings.length + ' équipes au classement, ' + n + ' matchs chargés');
+      svcSet('ligue1', true, standings.length + ' équipes au classement, ' + n + ' matchs chargés' + (relay ? ' par le relais GitHub (' + hm(at) + ')' : ''));
     }catch(err){
       L1.error = errMsg(err);
       svcSet('ligue1', false, L1.error + (L1.standings.length ? ' — dernières données gardées' : ''));
@@ -3527,7 +3750,7 @@
     if (!force && !playlist.some((p) => p.type === 'ligue1')) return Promise.resolve(); // diapo non utilisée : aucune requête
     const now = Date.now();
     let job = null;
-    if (force || now - L1.lastFull >= (L1.error || !L1.standings.length ? 5 : 15) * 60e3 - 5000) job = l1Full;
+    if (force || now - L1.lastFull >= (L1.relay ? 2 : L1.error || !L1.standings.length ? 5 : 15) * 60e3 - 5000) job = l1Full;
     else if (l1LiveMatches().length && now - L1.lastLive >= 55e3) job = l1Live;
     if (!job) return Promise.resolve();
     const sig = () => (L1.standings.length > 0) + '|' + !!L1.error;
@@ -3553,6 +3776,7 @@
     if (n.indexOf('CANCEL') !== -1) return ['Annulé', false];
     if (n.indexOf('SUSPENDED') !== -1 || n.indexOf('ABANDONED') !== -1) return ['Interrompu', false];
     if (m.state === 'in'){
+      if (m.asOf) return ['à ' + hm(m.asOf), true];
       if (n.indexOf('HALFTIME') !== -1 || n === 'STATUS_HALF_TIME') return ['Mi-temps', true];
       return ['● ' + (m.clock || 'En direct'), true];
     }
@@ -3576,7 +3800,7 @@
     const live = L1.rounds.some((r) => r.matches.some((m) => m.state === 'in'));
     const head = el('div', 'l1-head');
     head.appendChild(el('div', 'l1-title', '⚽ Ligue 1' + (L1.season ? ' ' + L1.season : '')));
-    head.appendChild(el('div', 'l1-updated', L1.updated ? (live ? '🔴 Matchs en cours · ' : '') + 'Mis à jour à ' + L1.updated.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : ''));
+    head.appendChild(el('div', 'l1-updated', L1.updated ? (live ? '🔴 Matchs en cours · ' : '') + 'Mis à jour ' + (isoDate(L1.updated) === isoDate(new Date()) ? '' : L1.updated.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric' }) + ' ') + 'à ' + hm(L1.updated) : ''));
     wrap.appendChild(head);
 
     if (!L1.standings.length){
@@ -3941,6 +4165,13 @@
     if (!navigator.onLine) return 'pas de connexion internet';
     return 'connexion impossible (internet coupé ou site bloqué par le filtrage du réseau)';
   }
+  function renderQuizInfo(){
+    const lines = String(S.quiz.own || '').split('\n').filter((l) => l.trim()).length, ok = ownQuiz().length;
+    $('quizInfo').textContent = lines ? ok + ' question(s) reconnue(s)' + (ok < lines ? ' · ' + (lines - ok) + ' ligne(s) incomplète(s) : il faut au moins une bonne et une mauvaise réponse' : '') : '';
+  }
+  $('sQuizOwn').addEventListener('change', () => setTimeout(renderQuizInfo, 0));
+  $('sQuizOwn').addEventListener('keydown', (e) => e.stopPropagation());
+  renderQuizInfo();
   $('svcTestBtn').addEventListener('click', async () => {
     const btn = $('svcTestBtn');
     btn.disabled = true;
@@ -4388,7 +4619,7 @@
     if (force ? age < 5 * 60e3 : (age < 3 * 3600e3 || Date.now() < PLAN.next)) return false;
     try{
       await ensureArrids();
-      const d = await fetchJson(CONFIG.busUrl, null, 30000);
+      const d = (await fetchOrRelay(CONFIG.busUrl, 'bus.json', 30000)).d;
       if (!d || !d.arrets || !Array.isArray(d.lignes) || !Array.isArray(d.dest) || !isFinite(d.base)) throw new Error('réponse inattendue');
       const deps = {}, from = Date.now() - 3600e3;
       let newLines = false;
@@ -4572,9 +4803,16 @@
     box.innerHTML = '';
     if (q.length < 2){ box.appendChild(el('p', 'hint', 'Tapez au moins 2 lettres (nom de l\'arrêt ou de la commune).')); return; }
     box.appendChild(el('p', 'hint', 'Recherche…'));
+    // site d'IDFM bloqué : recherche dans les arrêts proches du collège, fournis avec les horaires
+    const nearby = async () => {
+      const d = (await fetchOrRelay(CONFIG.busUrl, 'bus.json', 30000)).d, out = [];
+      ((d && d.zones) || []).filter((z) => fold(z.n + ' ' + z.v).indexOf(fold(q)) !== -1)
+        .forEach((z) => (z.a || []).forEach((a) => out.push({ arrid:a, arrname:z.n, arrtown:z.v, zdaid:z.z, arrtype:'bus' })));
+      return { results:out };
+    };
     try{
       const where = 'search(arrname,"' + q + '") or arrtown="' + capFirst(q.toLowerCase()) + '"';
-      const d = await fetchJson(CONFIG.idfmData + '/arrets/records?select=arrid,arrname,arrtown,zdaid,arrtype&limit=100&where=' + encodeURIComponent(where));
+      const d = await fetchJson(CONFIG.idfmData + '/arrets/records?select=arrid,arrname,arrtown,zdaid,arrtype&limit=100&where=' + encodeURIComponent(where)).catch((err) => nearby().catch(() => { throw err; }));
       const byZ = {};
       ((d && d.results) || []).forEach((r) => {
         if (!r.zdaid) return;
@@ -4644,7 +4882,7 @@
   let alertTestTimer = null;
   async function updateAlerts(){
     try{
-      const d = await fetchJson(CONFIG.dataUrl);
+      const got = await fetchOrRelay(CONFIG.dataUrl, 'vitrine.json'), d = got.d;
       const v = d && d.vigilance;
       if (!v || !Array.isArray(v.periodes)) throw new Error('réponse incomplète');
       const generated = Date.parse(v.maj || d.genere) || 0;   // maj : dernière lecture réussie chez Météo-France
@@ -4659,7 +4897,7 @@
       onIcalData(d);
       const age = (Date.now() - generated) / 3600e3;
       if (age > 36) svcSet('alerts', false, 'dernière lecture réussie le ' + new Date(generated).toLocaleDateString('fr-FR') + ' : tâche GitHub arrêtée ou flux Météo-France indisponible');
-      else svcSet('alerts', true, alerts.length ? alerts.length + ' vigilance(s) en cours ou à venir' : "Pas de vigilance orange ou rouge sur l'Essonne");
+      else svcSet('alerts', true, (alerts.length ? alerts.length + ' vigilance(s) en cours ou à venir' : "Pas de vigilance orange ou rouge sur l'Essonne") + (got.relay ? ' (relais GitHub)' : ''));
     }catch(e){
       svcSet('alerts', false, errMsg(e) + (S.w.alert.forecast ? " — les alertes d'après les prévisions restent actives" : ''));
     }
@@ -4693,6 +4931,8 @@
       : alerts.concat(fcAlerts);
     const card = $('alertCard');
     card.classList.toggle('empty', list.length === 0);
+    // déplacée à la main : elle n'est plus forcément au-dessus du titre
+    frame.classList.toggle('has-alert', list.length > 0 && S.w.alert.on && !S.pos.alert);
     if (!list.length) return;
     const a = list[rot.alert.i++ % list.length];
     card.classList.toggle('orange', a.level === 'orange');
@@ -5766,6 +6006,8 @@
     return { app:'rosa-tv', version:2, exportedAt:new Date().toISOString(), settings:S, canteenWeeks, flashMessages:messages, birthdays };
   }
   function writeSettings(data){
+    // une saisie en attente ne doit pas écraser ce qu'on restaure
+    [saveSettings, saveCanteen, saveMessages].forEach((f) => f.cancel());
     if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
     if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
     if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
@@ -6342,7 +6584,10 @@
     saveStats();
     if (document.querySelector('.pane.active[data-pane="stats"]')) renderStats();
   }
-  window.addEventListener('pagehide', () => { try{ saveStats(); }catch(e){ /* rien */ } });
+  // page fermée ou rechargée juste après une saisie : on enregistre tout de suite
+  window.addEventListener('pagehide', () => {
+    [saveSettings, saveCanteen, saveMessages, saveStats].forEach((f) => { try{ if (f.flush) f.flush(); else f(); }catch(e){ /* rien */ } });
+  });
   window.addEventListener('offline', () => statLog('net', 'Connexion internet perdue'));
   window.addEventListener('online', () => statLog('net', 'Connexion internet rétablie'));
 
@@ -6435,6 +6680,7 @@
       if (excl) return { ok:false, why:'Pas pendant « ' + excl.name + ' »' };
     }
     if (t === 'canteen') return menuOn(iso) ? { ok:true, why:'' } : { ok:false, why:'Pas de menu ce jour-là' };
+    if (t === 'weekmenu') return weekMenu(when).days.length > 1 ? { ok:true, why:'' } : { ok:false, why:'Moins de 2 menus cette semaine-là' };
     if (t === 'viesco'){ const n = viescoOn(iso).length; return n ? { ok:true, why:n + ' information(s)' } : { ok:false, why:'Rien de prévu dans le tableur' }; }
     if (t === 'sheetposters'){ const n = sheetRows('posters').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:n + ' affiche(s)' } : { ok:false, why:'Aucune affiche ce jour-là' }; }
     if (t === 'gallery'){ const n = sheetRows('gallery').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:Math.min(n, S.gallery.perPass) + ' photo(s) par passage' } : { ok:false, why:'Aucune photo ce jour-là' }; }
@@ -6492,7 +6738,7 @@
   var WIZ_SPECIALS = [
     ['canteen', 'Menu du jour'], ['weather', 'Météo détaillée'], ['countdown', 'Compte à rebours des vacances'], ['birthday', 'Anniversaires du jour'],
     ['agenda', 'Agenda du collège'], ['viesco', 'Vie scolaire (absences, salles)'], ['bus', 'Prochains bus'], ['sheetposters', 'Affiches du tableur'],
-    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1']
+    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1'], ['weekmenu', 'Menus de la semaine'], ['quiz', 'Quiz du jour']
   ];
   var W = null;
   const wizard = $('wizard');
@@ -6523,7 +6769,7 @@
     const p = (t, cls) => b.appendChild(el('p', cls || 'hint', t));
     if (name === 'hello'){
       $('wizTitle').textContent = 'Bienvenue sur Rosa TV 👋';
-      p('Quelques questions pour préparer l\'écran en deux minutes. Tout reste modifiable ensuite dans ⚙ Réglages.', 'wiz-lead');
+      p('Collège Rosa Luxemburg, Lisses. Quelques questions pour préparer l\'écran en deux minutes. Tout reste modifiable ensuite dans ⚙ Réglages.', 'wiz-lead');
       p('Cet ordinateur est-il celui qui est branché à la TV ?');
       const ch = el('div', 'wiz-choices');
       [[true, '📺 Oui, il est branché à la TV', 'La diffusion démarre toute seule à l\'ouverture de la page, et l\'écran se met en veille hors des heures de cours.'],

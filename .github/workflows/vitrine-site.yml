@@ -1,0 +1,60 @@
+name: Site de la vitrine TV (GitHub Pages)
+
+# Publie la page et une copie des données (météo, Ligue 1, vigilance, bus) à la même
+# adresse : au collège, un seul site est à autoriser (clem43774.github.io).
+# À activer une fois : Settings › Pages › Source : « GitHub Actions ».
+# Tant que ce n'est pas fait, la tâche s'arrête sans erreur.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '12,42 4-18 * * 1-5'   # toutes les 30 minutes en journée
+    - cron: '12 6,12,18 * * 0,6'
+  workflow_dispatch:                # lancement manuel possible
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: vitrine-site
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+    steps:
+      - name: GitHub Pages est-il activé ?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$mode" = workflow ]; then
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Site non publié. Settings › Pages › Source : choisissez « GitHub Actions »."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.pages.outputs.pret == 'oui'
+
+      - name: Préparer la page et le relais des données
+        if: steps.pages.outputs.pret == 'oui'
+        run: |
+          git fetch --quiet --depth=1 origin donnees-bus && git show FETCH_HEAD:data/bus.json > /tmp/bus.json \
+            || echo "Horaires des bus pas encore publiés."
+          python3 scripts/relais.py _site /tmp/bus.json
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.pret == 'oui'
+        with:
+          path: _site
+
+      - uses: actions/deploy-pages@v4
+        if: steps.pages.outputs.pret == 'oui'
