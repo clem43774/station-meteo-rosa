@@ -12,7 +12,9 @@
 Lancé par .github/workflows/vitrine-donnees.yml. Seul l'agenda utilise des
 bibliothèques externes (icalendar, recurring-ical-events), installées par la tâche.
 Le fichier n'est réécrit que si son contenu change, ou une fois par jour
-(pour que la page sache que les données sont fraîches).
+(pour que la page sache que les données sont fraîches). « maj » donne, pour la
+vigilance et le calendrier, la date de la dernière lecture réussie : si une source
+ne répond plus, cette date vieillit, même si le fichier est réécrit.
 """
 import json
 import os
@@ -182,8 +184,15 @@ def agenda(maintenant):
     return sortie[:300]
 
 
+def sans_dates(doc):
+    """Le contenu sans les dates de lecture, pour savoir si quelque chose a vraiment changé."""
+    return {k: {c: x for c, x in v.items() if c != 'maj'} if isinstance(v, dict) else v
+            for k, v in doc.items() if k != 'genere'}
+
+
 def main():
     maintenant = datetime.now(timezone.utc)
+    horodatage = maintenant.strftime('%Y-%m-%dT%H:%M:%SZ')
     ancien = {}
     if os.path.exists(SORTIE):
         try:
@@ -192,19 +201,22 @@ def main():
         except (OSError, ValueError):
             ancien = {}
 
+    for cle in ('vigilance', 'calendrier'):  # fichiers d'avant l'ajout de « maj »
+        if cle in ancien and ancien.get('genere'):
+            ancien[cle].setdefault('maj', ancien['genere'])
     nouveau = {
         'vigilance': ancien.get('vigilance', {'departement': DEPARTEMENT['nom'], 'periodes': []}),
         'calendrier': ancien.get('calendrier', {'academie': ACADEMIE, 'periodes': []}),
     }
     erreurs = []
     try:
-        nouveau['vigilance'] = {'departement': DEPARTEMENT['nom'], 'source': 'Météo-France via MeteoAlarm', 'periodes': vigilance(maintenant)}
+        nouveau['vigilance'] = {'departement': DEPARTEMENT['nom'], 'source': 'Météo-France via MeteoAlarm', 'maj': horodatage, 'periodes': vigilance(maintenant)}
     except Exception as e:  # on garde les dernières données connues
         erreurs.append('vigilance : %s' % e)
     try:
         periodes = calendrier(maintenant)
         if periodes:
-            nouveau['calendrier'] = {'academie': ACADEMIE, 'zone': 'C', 'periodes': periodes}
+            nouveau['calendrier'] = {'academie': ACADEMIE, 'zone': 'C', 'maj': horodatage, 'periodes': periodes}
     except Exception as e:
         erreurs.append('calendrier : %s' % e)
     try:
@@ -217,12 +229,12 @@ def main():
             nouveau['agenda'] = ancien['agenda']
     nouveau['erreurs'] = erreurs
 
-    meme_contenu = {k: v for k, v in ancien.items() if k != 'genere'} == nouveau
+    meme_contenu = sans_dates(ancien) == sans_dates(nouveau)
     meme_jour = str(ancien.get('genere', ''))[:10] == maintenant.strftime('%Y-%m-%d')
     if meme_contenu and meme_jour:
         print('Rien de nouveau.')
         return 0
-    nouveau = {'genere': maintenant.strftime('%Y-%m-%dT%H:%M:%SZ'), **nouveau}
+    nouveau = {'genere': horodatage, **nouveau}
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
     with open(SORTIE, 'w', encoding='utf-8') as f:
         json.dump(nouveau, f, ensure_ascii=False, indent=1)

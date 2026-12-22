@@ -51,6 +51,9 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège : ph
 - **Agenda** : diapo « Agenda du collège » (7, 14 ou 31 jours) et événements du jour dans le flash info. Sources : l'onglet « Agenda » du tableur et, en option, un calendrier iCal (voir plus bas).
 - **Réglages › Diaporama › État des services** affiche un voyant par service et un bouton « Tester maintenant » pour vérifier depuis le réseau du collège.
 
+- **Sans internet** : le lecteur de PDF et la police sont intégrés à la page. Ouverte depuis une adresse web (GitHub Pages), la page garde une copie d'elle-même (`sw.js`) et s'ouvre donc même si la connexion est coupée au démarrage ; photos, vidéos, affiches et réglages sont déjà sur l'ordinateur. En ligne, la version publiée passe toujours en premier.
+- **Pastille « ⚠ … en panne »** en haut de la régie quand un service ne répond plus depuis 5 minutes ; un clic ouvre l'état des services.
+
 ### Tâches GitHub automatiques
 
 Elles tournent depuis la branche `main` (onglet **Actions** du dépôt, bouton « Run workflow » pour un lancement immédiat) :
@@ -59,6 +62,7 @@ Elles tournent depuis la branche `main` (onglet **Actions** du dépôt, bouton �
 |---|---|---|
 | `vitrine-donnees.yml` | toutes les 30 min | `data/vitrine.json` : vigilance Météo-France de l'Essonne + vacances zone C + agenda iCal (si le secret `AGENDA_ICAL` existe) |
 | `vitrine-bus.yml` | 2 fois par jour | `data/bus.json` sur la branche `donnees-bus` : horaires prévus des bus autour du collège |
+| `vitrine-surveillance.yml` | 1 fois par jour | rien : elle échoue (et GitHub envoie un e-mail) si la vigilance, les vacances ou les bus n'ont pas pu être mis à jour depuis 48 h |
 
 ### Agenda iCal (facultatif)
 
@@ -78,6 +82,16 @@ Pour reprendre un Google Agenda ou le calendrier de l'ENT : copiez son adresse a
   ```
 
   Placé dans le dossier « Démarrage » de Windows (touches Windows + R, `shell:startup`), il relance aussi la diffusion après une coupure de courant. Alt + F4 pour quitter le mode kiosque.
+
+### Modifier la page
+
+`vitrine.html` est **fabriqué** : ne le modifiez pas directement.
+
+1. Modifier `source/page.html` (HTML, styles et programme ; textes et images de base dans `source/ressources/`).
+2. `python3 scripts/construire.py` fabrique `vitrine.html` et change son numéro de version (`--verifier` contrôle que les deux correspondent).
+3. `tests/lancer.sh` ouvre la page dans un vrai navigateur et vérifie tout (`tests/lancer.sh 07` : seulement les bus). Résultats détaillés et captures d'écran dans `tests/.sortie/`.
+
+Logiciels intégrés : [pdf.js](https://mozilla.github.io/pdf.js/) (Mozilla, licence Apache 2.0) et la police Archivo Black (licence OFL) ; textes des licences dans `source/ressources/`.
 
 ### Code de verrouillage oublié
 
