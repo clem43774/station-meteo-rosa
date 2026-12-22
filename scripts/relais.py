@@ -110,7 +110,7 @@ def main(args):
     sortie = args[0]
     dossier = os.path.join(sortie, 'data')
     os.makedirs(dossier, exist_ok=True)
-    for f in ('vitrine.html', 'sw.js'):
+    for f in ('vitrine.html', 'sw.js', 'fiche-vitrine.pdf'):
         shutil.copy(os.path.join(RACINE, f), sortie)
     shutil.copy(os.path.join(RACINE, 'data', 'vitrine.json'), dossier)
     if len(args) > 1 and os.path.exists(args[1]) and os.path.getsize(args[1]):

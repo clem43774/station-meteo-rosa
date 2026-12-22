@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>La TV du collège : mode d'emploi en une page</title>
+<!-- PDF : chromium --headless --no-sandbox --no-pdf-header-footer --print-to-pdf=fiche-vitrine.pdf source/fiche-vitrine.html -->
+<style>
+@page{ size:A4; margin:0 }
+*{ box-sizing:border-box }
+body{ margin:0; width:210mm; height:297mm; padding:12mm 14mm 10mm; font:10.6pt/1.4 "Liberation Sans",Arial,Helvetica,sans-serif; color:#1b1b1f; display:flex; flex-direction:column; gap:4.6mm }
+h1{ font-size:23pt; line-height:1.1; margin:0; color:#a3164f }
+h1 + p{ margin:1.5mm 0 0; font-size:11.2pt }
+h2{ font-size:13.5pt; margin:0 0 1.5mm; color:#a3164f }
+.lien{ border:.5mm solid #a3164f; border-radius:2mm; padding:3mm 4mm; line-height:2 }
+.lien span{ display:inline-block; border-bottom:.3mm dotted #555; }
+ol{ margin:0; padding-left:5.5mm } li{ margin:.6mm 0 }
+table{ width:100%; border-collapse:collapse; margin:2mm 0 0; font-size:9.3pt }
+th{ background:#a3164f; color:#fff; text-align:left; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+th,td{ padding:1.3mm 2mm; border:.25mm solid #b9b9c2; vertical-align:top }
+.note{ margin:1.5mm 0 0; font-size:9.6pt; color:#44444c }
+.urg{ border:.8mm solid #c21a1a; border-radius:2mm; padding:3.5mm 4mm } .urg h2{ color:#c21a1a }
+.urg th{ background:#c21a1a }
+.deux{ display:grid; grid-template-columns:1fr 1fr; gap:6mm }
+ul{ margin:0; padding-left:5mm } footer{ margin-top:auto; font-size:9pt; color:#55555e; border-top:.25mm solid #b9b9c2; padding-top:2mm }
+</style></head><body>
+<header><h1>La TV du collège, mode d'emploi</h1>
+<p>Tout se remplit dans <b>un tableur Google partagé</b>, depuis n'importe quel ordinateur. La TV le relit toutes les 10 minutes.</p></header>
+
+<div class="lien"><b>Lien du tableur :</b> <span style="width:138mm">&nbsp;</span><br><b>En cas de problème, voir :</b> <span style="width:122mm">&nbsp;</span></div>
+
+<section><h2>1. Ajouter une affiche</h2>
+<ol><li>Ouvrez l'onglet <b>Affiches</b> et remplissez une nouvelle ligne. Seul le titre est nécessaire.</li>
+<li>Mettez les dates <b>Du</b> et <b>Au</b> : l'affiche apparaît et disparaît toute seule.</li></ol>
+<table><tr><th>Titre</th><th>Texte</th><th>Ligne du bas</th><th>Couleur</th><th>Du</th><th>Au</th></tr>
+<tr><td>Portes ouvertes</td><td>Venez découvrir le collège !</td><td>Samedi 16 janvier · 9 h – 12 h</td><td>rose</td><td>04/01/2027</td><td>16/01/2027</td></tr></table>
+<p class="note"><b>Avec une image :</b> déposez-la dans Google Drive, partagez-la à « Tous les utilisateurs disposant du lien », puis collez le lien dans la colonne <b>Image</b>.</p></section>
+
+<section><h2>2. Saisir un menu</h2>
+<ol><li>Ouvrez l'onglet <b>Menus</b> : une ligne par jour, avec la date au format <b>jj/mm/aaaa</b>.</li>
+<li>Notez les allergènes et les mentions (bio, végétarien, sans porc…) dans leurs colonnes.</li></ol>
+<table><tr><th>Date</th><th>Entrée</th><th>Plat</th><th>Accompagnement</th><th>Dessert</th><th>Pictos</th><th>Allergènes</th></tr>
+<tr><td>04/01/2027</td><td>Carottes râpées</td><td>Poulet rôti</td><td>Haricots verts</td><td>Yaourt</td><td>local</td><td>Lait</td></tr></table>
+<p class="note"><b>Tout le mois d'un coup :</b> sur l'ordinateur de la TV, Réglages › Cantine › « Coller les menus du mois ».</p></section>
+
+<section class="urg"><h2>3. Lancer un message d'urgence</h2>
+<ol><li>Ouvrez l'onglet <b>Urgence</b> et écrivez le message sur la ligne 2. Il s'affiche en plein écran <b>en moins d'une minute</b>, même si la TV est en veille.</li>
+<li><b>Pour l'arrêter, effacez la ligne.</b> Sinon, il s'arrête à l'heure indiquée, ou au bout de 12 heures.</li></ol>
+<table><tr><th>Message d'urgence</th><th>Titre</th><th>Type</th><th>Jusqu'à</th></tr>
+<tr><td>Rejoignez la cour dans le calme.</td><td>Exercice incendie</td><td>exercice, abri, évacuation ou info</td><td>10:30</td></tr></table>
+<p class="note">Ce message ne remplace pas l'alarme ni les consignes de sécurité du collège : il dépend d'internet.</p></section>
+
+<div class="deux"><section><h2>Les autres onglets</h2>
+<ul><li><b>Flash info :</b> texte qui défile en bas</li><li><b>Agenda :</b> réunions, sorties, conseils</li><li><b>Vie scolaire :</b> absences, changements de salle</li><li><b>Clubs, CDI, Scores, Galerie, Anniversaires</b></li></ul></section>
+<section><h2>À respecter</h2>
+<ul><li>Ne changez pas les titres de la première ligne.</li><li>Photos d'élèves : seulement avec l'accord écrit des familles.</li><li>Élèves : le prénom et la classe suffisent.</li></ul></section></div>
+
+<footer>Collège Rosa Luxemburg · Lisses. Rien ne s'affiche ? Attendez 10 minutes, puis vérifiez la date et l'onglet.</footer>
+</body></html>
