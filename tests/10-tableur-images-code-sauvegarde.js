@@ -71,7 +71,9 @@ const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelect
     await page.click('.sheet-help summary');
     await page.screenshot({ path: OUT + '100-tableur-aide.png' });
     await page.click('[data-tab="show"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="sheetposters"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="gallery"]');
     await page.click('#drawerClose');
     await page.waitForTimeout(400);
@@ -121,7 +123,7 @@ const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelect
     await page.setInputFiles('#fileInput', [M + 'photo1.jpg', M + 'photo2.jpg']);
     await page.waitForTimeout(800);
     await page.click('#settingsBtn');
-    await page.click('[data-tab="show"]');
+    await page.click('[data-tab="system"]');
     console.log('B. avant :', await text(page, '#lockState'), '| bouton 🔒 visible =', await vis(page, '#lockBtn'));
     await page.fill('#lockNew', '1234'); await page.fill('#lockNew2', '1235');
     await page.click('#lockSave');
@@ -200,7 +202,7 @@ const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelect
     await page.keyboard.type('1234');
     await page.waitForTimeout(200);
     await page.click('#settingsBtn');
-    await page.click('[data-tab="show"]');
+    await page.click('[data-tab="system"]');
     const [dl] = await Promise.all([ page.waitForEvent('download'), page.click('#exportBtn') ]);
     const json = fs.readFileSync(await dl.path(), 'utf8');
     console.log('B. réglages exportés contiennent le code ?', /rosaTvLock|"h":/.test(json));
@@ -221,11 +223,14 @@ const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelect
     await page.waitForTimeout(500);
     await page.click('#posterSave');
     await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="weather"]').catch(() => {});
     await page.click('#settingsBtn');
     await page.click('[data-tab="show"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="countdown"]');
     await page.fill('#sDuration', '9'); await page.press('#sDuration', 'Enter');
+    await page.click('[data-tab="system"]');
     console.log('C. avant sauvegarde :', await text(page, '#backupInfo'));
     await page.dblclick('.thumb:nth-child(1)');
     await page.fill('#itemName', 'Photo renommée');
@@ -268,7 +273,7 @@ const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelect
     await page.waitForTimeout(800);
     console.log('C. affiche avec image =', await page.evaluate(() => !!document.querySelector('.media .layer.show .poster-img')), '|', await text(page, '.media .layer.show .poster-title'));
     await page.click('#settingsBtn');
-    await page.click('[data-tab="show"]');
+    await page.click('[data-tab="system"]');
     console.log('C. info =', await text(page, '#backupInfo'));
     // ancien format .json toujours accepté
     const [dj] = await Promise.all([ page.waitForEvent('download'), page.click('#exportBtn') ]);

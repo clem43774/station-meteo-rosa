@@ -40,6 +40,7 @@ require('fs').mkdirSync(OUT, { recursive:true });
 
   // ajoute la diapo cantine
   await page.click('#settingsBtn');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="canteen"]');
   await page.waitForTimeout(400);
   await page.screenshot({ path: OUT + '1-regie-drawer.png' });

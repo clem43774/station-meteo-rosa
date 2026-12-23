@@ -46,6 +46,7 @@ function wxMock(){
 
   // ---- Diapos automatiques ----
   await page.click('#settingsBtn');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   for (const t of ['weather', 'ligue1', 'birthday']) await page.click('[data-special="' + t + '"]');
   await page.waitForTimeout(6000);
   console.log('boutons =', await page.$$eval('[data-special]', (bs) => bs.map((b) => b.dataset.special + ':' + b.textContent).join(' ')));

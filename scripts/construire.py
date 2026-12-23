@@ -3,7 +3,8 @@
 
 - source/page.html : la page (HTML, styles, programme) ; c'est elle qu'on modifie ;
 - source/ressources/ : logo, police, lecteur de PDF (pdf.js), vocabulaire,
-  capitales, quiz, éphémérides, personnalités.
+  capitales, quiz, éphémérides, personnalités,
+  questions de brevet.
 
 Usage : python3 scripts/construire.py             fabrique vitrine.html
         python3 scripts/construire.py --verifier  vérifie que vitrine.html correspond à source/
@@ -53,6 +54,7 @@ def assembler():
         ('/*__QUIZ__*/[]', tableau('quiz.json')),
         ('/*__HISTORY__*/[]', tableau('ephemerides.json')),
         ('/*__PEOPLE__*/[]', tableau('personnalites.json')),
+        ('/*__BREVET__*/[]', tableau('brevet.json')),
     ):
         if page.count(marque) != 1:
             sys.exit('source/page.html : « %s » attendu une fois, trouvé %d' % (marque, page.count(marque)))

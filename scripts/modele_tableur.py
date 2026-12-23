@@ -53,6 +53,8 @@ ONGLETS = [
         ['Livre de la semaine', 'Vingt Mille Lieues sous les mers', 'Jules Verne', 'Une aventure au fond des océans, à bord du sous-marin du capitaine Nemo.', '', '', '04/01/2027', '10/01/2027'],
         ['Coup de cœur', 'Le Petit Prince', 'Antoine de Saint-Exupéry', "Court, drôle et touchant : on peut le relire à tout âge.", 'Léa, 5eB', '', '', ''],
     ]),
+    # vide exprès : les vrais horaires du collège, sinon la TV annoncerait de fausses sonneries
+    ('Sonneries', ['Jour', 'Cours', 'Début', 'Fin'], [16, 22, 12, 12], []),
     # vide exprès : une ligne remplie = message plein écran sur la TV en moins d'une minute
     ('Urgence', ["Message d'urgence", 'Titre', 'Type', "Jusqu'à"], [60, 24, 16, 14], []),
 ]
@@ -65,6 +67,9 @@ NOTES = {
              "La diapo montre les clubs du jour, puis à partir de 14 h ceux du prochain jour de cours.",
     'CDI': "Rubrique : livre de la semaine, nouveauté ou coup de cœur.\n"
            "Image : lien vers la couverture (facultatif). Pour un élève, le prénom et la classe suffisent.",
+    'Sonneries': "Un cours par ligne : M1, 8h30, 9h25. Jour vide = tous les jours ; écrire mercredi pour un horaire à part "
+                 "(sinon le mercredi garde les cours du matin).\nLes récrés et la pause de midi se devinent d'après les trous entre deux cours.\n"
+                 "Rempli, cet onglet remplace les horaires saisis dans la page.",
     'Vie scolaire': "Absences, cours déplacés, changements de salle. Affiché le jour même "
                     "(et la veille à partir de midi sur la diapo). Évitez les noms des professeurs.",
 }
@@ -87,7 +92,7 @@ for nom, entetes, largeurs, exemples in ONGLETS:
         ws['A1'].comment = Comment(NOTES[nom], 'Vitrine TV', width=320, height=140)
     # dates saisies comme du texte jj/mm/aaaa : lues pareil quelle que soit la langue du tableur
     for col, titre in enumerate(entetes):
-        if titre in ('Date', 'Du', 'Au', 'Date de naissance', 'Heure', 'Fin', "Jusqu'à"):
+        if titre in ('Date', 'Du', 'Au', 'Date de naissance', 'Heure', 'Début', 'Fin', "Jusqu'à"):
             for r in range(2, 400):
                 ws.cell(row=r, column=col + 1).number_format = '@'
 wb.save(SORTIE)

@@ -25,6 +25,7 @@ async function setup(browser, espnHandler){
   await page.reload();
   await page.waitForTimeout(800);
   await page.click('#settingsBtn');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="ligue1"]');
   await page.click('#drawerClose');
   await page.keyboard.press('t');
