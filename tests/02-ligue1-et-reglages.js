@@ -23,6 +23,7 @@ const OUT = __dirname + '/.sortie/';
 
   // Ligue 1 : mauvaise clé puis bonne clé
   await page.click('#settingsBtn');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="ligue1"]');
   await page.waitForTimeout(1500);
   console.log('services =', (await page.$$eval('#svcList > div', ds => ds.map(d => d.textContent))).join(' || '));
@@ -81,7 +82,7 @@ const OUT = __dirname + '/.sortie/';
 
   // Export
   await page.click('#settingsBtn');
-  await page.click('.tab[data-tab="show"]');
+  await page.click('.tab[data-tab="system"]');
   const [dl] = await Promise.all([ page.waitForEvent('download'), page.click('#exportBtn') ]);
   console.log('export file =', dl.suggestedFilename());
   console.log('ERRORS:', errors.length ? errors : 'none');

@@ -42,6 +42,7 @@
   .status{ display:inline-flex; align-items:center; gap:7px; margin-left:8px; padding:4px 10px; border-radius:999px; border:1px solid var(--border); font-size:12px; color:var(--dim); white-space:nowrap; }
   .status i{ width:8px; height:8px; border-radius:50%; background:var(--dim); }
   .svc-warn{ margin-left:4px; padding:4px 10px; border-radius:999px; border:1px solid var(--danger); background:transparent; color:#ffb3ae; font-size:12px; white-space:nowrap; cursor:pointer; }
+  .svc-warn.soft{ border-color:#fbbf24; color:#fcd77a; }
   .svc-warn[hidden]{ display:none; }
   .status.playing{ color:var(--text); border-color:#2f5c45; }
   .status.playing i{ background:var(--ok); box-shadow:0 0 8px var(--ok); }
@@ -214,6 +215,10 @@
   .bar-time{ font-family:var(--font-display); font-size:2.35em; line-height:1; letter-spacing:.02em; white-space:nowrap; }
   .bar-time small{ font-size:.5em; opacity:.7; margin-left:.1em; }
   .bar-date{ font-size:.82em; font-weight:700; white-space:nowrap; margin-top:.2em; }
+  .bar-bell{ display:flex; flex-direction:column; justify-content:center; padding:0 1.1em; background:rgba(255,255,255,.09); border-right:1px solid rgba(255,255,255,.12); flex-shrink:0; max-width:26em; }
+  .bb-now{ font-size:.95em; font-weight:700; color:rgba(255,255,255,.8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bb-next{ font-size:1.35em; font-weight:800; line-height:1.15; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .bar-bell.soon .bb-next{ color:var(--accent); }
   .bar-ticker{ flex:1; min-width:0; display:flex; align-items:center; }
   .bar-ticker.empty > *{ display:none; }
   .ticker-badge{ flex-shrink:0; margin:0 .9em; padding:.35em .7em; border-radius:.25em; background:#c62828; color:#fff; font-weight:800; font-size:.85em; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
@@ -382,8 +387,16 @@
   .drawer-head h2{ margin:0; font-size:15px; }
   .icon-btn{ width:32px; height:32px; border-radius:8px; border:none; background:transparent; color:var(--dim); font-size:18px; cursor:pointer; }
   .icon-btn:hover{ background:var(--panel-2); color:var(--text); }
-  .tabs{ display:flex; gap:2px; padding:10px 10px 0; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; }
-  .tab{ flex:1 1 auto; padding:8px 4px 10px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .drawer-head h2{ flex:1; }
+  .seg{ display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-right:8px; }
+  .seg button{ border:none; background:transparent; color:var(--dim); font-size:12px; font-weight:600; padding:6px 12px; cursor:pointer; }
+  .seg button:hover{ color:var(--text); }
+  .seg button.on{ background:var(--accent); color:var(--accent-ink); }
+  .seg button:focus-visible{ outline:2px solid var(--accent-2); outline-offset:-2px; }
+  .drawer.simple .tab.adv,.drawer.simple .section.adv{ display:none; }
+  .tab-badge{ font-style:normal; margin-left:5px; padding:0 6px; border-radius:999px; background:#fbbf24; color:#1d1700; font-size:11px; font-weight:800; }
+  .tabs{ display:flex; flex-wrap:wrap; gap:2px 6px; padding:10px 10px 0; border-bottom:1px solid var(--border); }
+  .tab{ flex:0 1 auto; padding:6px 6px 8px; border:none; background:none; color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
   .tab:hover{ color:var(--text); }
   .tab.active{ color:var(--accent); border-bottom-color:var(--accent); }
   .panes{ flex:1; overflow-y:auto; padding:14px; }
@@ -417,6 +430,15 @@
   .switch input:focus-visible + span{ outline:2px solid var(--accent-2); outline-offset:2px; }
   .section.disabled > :not(h3){ opacity:.45; }
 
+  .grp{ border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+  .grp > summary{ display:flex; align-items:center; gap:10px; padding:9px 11px; cursor:pointer; font-size:13px; font-weight:700; list-style:none; }
+  .grp > summary::-webkit-details-marker{ display:none; }
+  .grp > summary::before{ content:'▸'; color:var(--dim); transition:transform .15s; }
+  .grp[open] > summary::before{ transform:rotate(90deg); }
+  .grp > summary span{ flex:1; }
+  .grp > summary small{ color:var(--dim); font-weight:500; }
+  .grp > :not(summary){ margin:0 11px 11px; }
+  .grp .quiz-own{ font-size:13px; }
   .special{ display:flex; align-items:center; gap:10px; }
   .special .sp-icon{ font-size:22px; width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:var(--panel-3); flex-shrink:0; }
   .special .sp-text{ flex:1; min-width:0; font-size:13px; }
@@ -675,7 +697,7 @@
   .reveal .qz-bar{ visibility:hidden; }
   .reveal .qz-info{ opacity:1; }
   /* l'alerte est en haut, au centre : les diapos à titre descendent d'autant */
-  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide,.frame.has-alert .otd-slide,.frame.has-alert .per-slide,.frame.has-alert .cl-slide,.frame.has-alert .cdi-page{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
+  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide,.frame.has-alert .br-slide,.frame.has-alert .otd-slide,.frame.has-alert .per-slide,.frame.has-alert .cl-slide,.frame.has-alert .cdi-page{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
   .frame.has-alert .slide-html .l1-head{ min-height:0; }
   /* gros caractères : les petits textes des diapos */
   .frame.far .l1-row{ font-size:1.25em; line-height:1.15; } .frame.far .l1-row.hdr{ font-size:1em; } .frame.far .l1-match{ font-size:1.18em; line-height:1.15; }
@@ -704,6 +726,42 @@
   .st-log{ max-height:280px; overflow:auto; font-size:12px; display:flex; flex-direction:column; gap:3px; }
   .st-log > div{ display:flex; gap:10px; }
   .st-log time{ color:var(--dim); font-family:var(--font-mono); white-space:nowrap; }
+  /* Contrôle du tableur, diagnostic */
+  .sheet-issues{ display:flex; flex-direction:column; gap:8px; }
+  .si-list{ display:flex; flex-direction:column; border:1px solid var(--border); border-radius:8px; background:var(--bg); max-height:340px; overflow:auto; }
+  .si-tab{ padding:7px 10px 3px; font-size:12px; font-weight:800; color:var(--accent); }
+  .si-row{ padding:4px 10px 7px; font-size:13px; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+  .si-row:last-child{ border-bottom:none; }
+  .si-row small{ display:block; color:var(--dim); font-size:12px; }
+  .si-row.info b{ color:var(--dim); }
+  .dg-head{ margin:10px 0 6px; font-size:13px; font-weight:700; }
+  .dg-sum{ margin:10px 0 0; padding:9px 11px; border-radius:8px; border:1px solid var(--ok); font-size:13px; font-weight:600; }
+  .dg-sum.ko{ border-color:var(--danger); } .dg-sum.mid{ border-color:#fbbf24; }
+  .svc-dot.mid{ background:#fbbf24; }
+  #diagText{ min-height:210px; margin:6px 0 8px; font-family:inherit; font-size:13px; }
+  /* Coin brevet */
+  .br-slide{ display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:1.6em 3em; padding:2.4em 4em 2.2em; background:radial-gradient(ellipse at 20% 0%, #14506b 0%, #0b2433 50%, #060d13 100%); }
+  .br-slide.solo{ grid-template-columns:minmax(0,1fr); padding-left:9em; padding-right:9em; }
+  .br-head{ grid-column:1 / -1; font-family:var(--font-display); font-size:2.6em; line-height:1.05; text-align:center; }
+  .br-main{ display:flex; flex-direction:column; justify-content:center; min-height:0; }
+  .br-sub{ font-size:1.6em; font-weight:800; color:var(--accent); }
+  .br-q{ font-size:3.3em; font-weight:800; line-height:1.2; margin:.3em 0 .55em; }
+  .br-q.long{ font-size:2.8em; }
+  .br-foot{ position:relative; min-height:13em; }
+  .br-foot .qz-bar{ position:absolute; top:1em; left:0; }
+  .br-rep{ opacity:0; transition:opacity .5s; padding:1.1em 1.4em; border-radius:1em; background:#1f7a4c; }
+  .br-rep b{ display:block; font-size:2.6em; line-height:1.2; }
+  .br-rep span{ display:block; font-size:1.7em; line-height:1.35; margin-top:.35em; }
+  .reveal .br-rep{ opacity:1; }
+  .br-dates{ align-self:center; display:flex; flex-direction:column; gap:.9em; padding:1.5em 1.6em; border-radius:1.2em; background:rgba(255,255,255,.08); }
+  .br-dt{ font-size:1.5em; font-weight:800; color:var(--accent); }
+  .br-d{ display:grid; grid-template-columns:7.4em minmax(0,1fr); gap:.6em; align-items:center; }
+  .br-j{ white-space:nowrap; font-family:var(--font-display); font-size:1.9em; line-height:1.05; color:#8fd8ff; }
+  .br-j.now{ font-size:1.3em; }
+  .br-n{ font-size:1.6em; font-weight:700; line-height:1.2; } .br-n small{ display:block; font-size:.78em; font-weight:500; opacity:.8; margin-top:.15em; }
+  .thumb-icon.brevet{ background:linear-gradient(135deg,#14506b,#060d13); }
+  .frame[data-slide="brevet"] .canteen-card,.frame[data-slide="brevet"] .culture-card,.frame[data-slide="brevet"] .birthday-card{ display:none; }
+  .frame.far .br-dates{ font-size:1.1em; } .frame.far .br-rep span{ font-size:1.85em; }
   /* Assistant */
   .wiz{ width:min(620px,100%); }
   .wiz-step{ font-size:12px; color:var(--dim); }
@@ -749,6 +807,7 @@
       <span class="brand-mark">ROSA TV</span>
       <span class="status" id="statusPill"><i></i><span id="statusText">En pause</span></span>
       <button class="svc-warn" type="button" id="svcWarn" hidden></button>
+      <button class="svc-warn soft" type="button" id="sheetWarn" hidden></button>
     </div>
     <div class="topbar-actions">
       <button class="btn" id="addBtn" type="button" title="Photos, vidéos MP4 ou PDF (chaque page devient une diapo)">＋ Ajouter des médias</button>
@@ -809,6 +868,7 @@
               <div class="bar-time" id="barTime">00:00</div>
               <div class="bar-date" id="barDate"></div>
             </div>
+            <div class="bar-bell" id="barBell" hidden><span class="bb-now" id="bellNow"></span><span class="bb-next" id="bellNext"></span></div>
             <div class="bar-ticker empty" id="barTicker">
               <span class="ticker-badge">Flash info</span>
               <div class="ticker-track" id="tickerTrack"><div class="ticker-inner" id="tickerInner"></div></div>
@@ -868,17 +928,22 @@
       <div class="drawer-inner">
         <div class="drawer-head">
           <h2>Réglages</h2>
+          <div class="seg" role="group" aria-label="Quantité de réglages affichés">
+            <button type="button" id="modeSimple" title="Seulement ce qui sert tous les jours : urgence, diapos, cantine, messages, anniversaires, tableur">Essentiel</button>
+            <button type="button" id="modeFull" title="Tous les réglages">Tout</button>
+          </div>
           <button class="icon-btn" id="drawerClose" type="button" title="Fermer (Échap)">✕</button>
         </div>
         <div class="tabs" role="tablist">
           <button class="tab active" type="button" data-tab="show">Diaporama</button>
-          <button class="tab" type="button" data-tab="screen">Écran</button>
-          <button class="tab" type="button" data-tab="hours">Horaires</button>
           <button class="tab" type="button" data-tab="canteen">Cantine</button>
           <button class="tab" type="button" data-tab="flash">Flash info</button>
           <button class="tab" type="button" data-tab="birthday">Anniversaires</button>
-          <button class="tab" type="button" data-tab="sheet">Tableur</button>
-          <button class="tab" type="button" data-tab="stats">Suivi</button>
+          <button class="tab" type="button" data-tab="sheet">Tableur<i class="tab-badge" id="sheetBadge" hidden></i></button>
+          <button class="tab adv" type="button" data-tab="screen">Écran</button>
+          <button class="tab adv" type="button" data-tab="hours">Horaires</button>
+          <button class="tab adv" type="button" data-tab="stats">Suivi</button>
+          <button class="tab adv" type="button" data-tab="system">Système</button>
         </div>
         <div class="panes">
 
@@ -898,65 +963,19 @@
             </div>
 
             <div class="section">
-              <h3>Assistant de configuration</h3>
-              <p class="hint">Quelques questions pour (re)configurer l'écran : diapos, tableur, heures de diffusion, code de verrouillage.</p>
-              <div class="btn-row"><button class="btn btn-sm" type="button" id="wizardBtn">🧭 Lancer l'assistant</button></div>
-            </div>
-
-            <div class="section">
-              <h3>Lecture</h3>
-              <div class="row"><label for="sDuration">Durée d'une photo (par défaut)</label><input class="field num" id="sDuration" type="number" min="1" max="600" data-bind="defaultDuration" data-min="1" data-max="600"><span class="unit">s</span></div>
-              <div class="row"><span></span><button class="btn btn-sm" type="button" id="applyDurationBtn">Appliquer à toutes les photos</button></div>
-              <div class="row"><label for="sFit">Cadrage des photos et vidéos</label>
-                <select class="field" id="sFit" data-bind="fit"><option value="contain">Afficher en entier</option><option value="cover">Remplir l'écran</option></select></div>
-              <div class="row"><label for="sAutoPlay">Lancer la lecture à l'ouverture de la page</label><label class="switch"><input type="checkbox" id="sAutoPlay" data-bind="autoPlay"><span></span></label></div>
-              <div class="row"><label for="sStartTv">Ouvrir directement en mode diffusion</label><label class="switch"><input type="checkbox" id="sStartTv" data-bind="startInTv"><span></span></label></div>
-              <div class="row"><label for="sSound">Son des vidéos</label><label class="switch"><input type="checkbox" id="sSound" data-bind="videoSound"><span></span></label></div>
-              <p class="hint">Pour une TV : activez les deux options ci-dessus, puis ouvrez la page dans le navigateur en plein écran (touche F11, ou mode « kiosque »). Le diaporama redémarre tout seul après une coupure.</p>
-            </div>
-
-            <div class="section">
-              <h3>Mises à jour et relance automatique</h3>
-              <div class="row"><label for="sAutoReload">Relancer la page chaque nuit (ou pendant la veille)</label><label class="switch"><input type="checkbox" id="sAutoReload" data-bind="autoReload"><span></span></label></div>
-              <div id="updateInfo"></div>
-              <p class="hint">La page surveille sa propre lecture : une diapo bloquée est passée, et la page se relance seule si le diaporama reste figé ou si la mémoire sature. Les nouvelles versions s'installent toutes seules, à un moment où personne ne s'en sert. Avec le plein écran du bouton « Lancer la diffusion », le navigateur interdit de recharger sans perdre le plein écran : ces relances attendent alors la veille ou le prochain lancement. Le mode kiosque du navigateur (voir le README) n'a pas cette limite.</p>
-            </div>
-
-            <div class="section">
               <h3>Diapos automatiques</h3>
-              <p class="hint">Elles se mettent à jour toutes seules, sans clé ni inscription, et sont sautées quand elles n'ont rien à montrer.</p>
+              <p class="hint">Elles se mettent à jour toutes seules, sans clé ni inscription, et sont sautées quand elles n'ont rien à montrer. Cliquez sur une famille pour l'ouvrir.</p>
+              <details class="grp" open>
+                <summary><span>🏫 Vie du collège</span><small></small></summary>
               <div class="special">
-                <span class="sp-icon">🍽️</span>
-                <span class="sp-text">Menu du jour<small>À remplir dans l'onglet « Cantine ».</small></span>
-                <button class="btn btn-sm" type="button" data-special="canteen">Ajouter</button>
-              </div>
-              <div class="row"><label for="sCanteenMode">Présentation du menu</label>
-                <select class="field" id="sCanteenMode" data-bind="canteenMode"><option value="full">Tout en même temps</option><option value="cycle">Entrée → Plat → Dessert</option></select></div>
-              <div class="special">
-                <span class="sp-icon">🗓️</span>
-                <span class="sp-text">Menus de la semaine<small>Les menus du lundi au vendredi ; la semaine suivante dès le vendredi 14 h.</small></span>
-                <button class="btn btn-sm" type="button" data-special="weekmenu">Ajouter</button>
+                <span class="sp-icon">📢</span>
+                <span class="sp-text">Vie scolaire<small>Absences, cours déplacés, changements de salle du jour (onglet « Vie scolaire » du tableur).</small></span>
+                <button class="btn btn-sm" type="button" data-special="viesco">Ajouter</button>
               </div>
               <div class="special">
-                <span class="sp-icon">❓</span>
-                <span class="sp-text">Quiz du jour<small>3 questions par jour, la réponse apparaît avant la fin. Fonctionne sans internet.</small></span>
-                <button class="btn btn-sm" type="button" data-special="quiz">Ajouter</button>
-              </div>
-              <details class="quiz-own">
-                <summary>Quiz : ajouter vos propres questions</summary>
-                <p class="hint">Une par ligne, la bonne réponse en premier : <b>Question ; bonne réponse ; mauvaise ; mauvaise ; mauvaise</b>. L'ordre est mélangé à l'écran. Une question du collège passe chaque jour, avec deux de la réserve.</p>
-                <textarea class="field plain" id="sQuizOwn" rows="4" data-bind="quiz.own" placeholder="Combien de classes de 6e y a-t-il au collège ? ; 5 ; 4 ; 6 ; 7"></textarea>
-                <p class="hint" id="quizInfo"></p>
-              </details>
-              <div class="special">
-                <span class="sp-icon">🕰️</span>
-                <span class="sp-text">Ça s'est passé aujourd'hui<small>Un événement marquant à la date du jour, de septembre à début juillet. Fonctionne sans internet.</small></span>
-                <button class="btn btn-sm" type="button" data-special="onthisday">Ajouter</button>
-              </div>
-              <div class="special">
-                <span class="sp-icon">🌟</span>
-                <span class="sp-text">Femme ou homme de la semaine<small>Une personnalité par semaine, en commençant par Rosa Luxemburg. Fonctionne sans internet.</small></span>
-                <button class="btn btn-sm" type="button" data-special="person">Ajouter</button>
+                <span class="sp-icon">📅</span>
+                <span class="sp-text">Agenda du collège<small>Événements des prochains jours (onglet « Tableur »).</small></span>
+                <button class="btn btn-sm" type="button" data-special="agenda">Ajouter</button>
               </div>
               <div class="special">
                 <span class="sp-icon">🎲</span>
@@ -981,14 +1000,9 @@
                 <p class="hint" id="cdiInfo"></p>
               </details>
               <div class="special">
-                <span class="sp-icon">🌤️</span>
-                <span class="sp-text">Météo détaillée<small>Maintenant, heure par heure et sur 5 jours.</small></span>
-                <button class="btn btn-sm" type="button" data-special="weather">Ajouter</button>
-              </div>
-              <div class="special">
-                <span class="sp-icon">⚽</span>
-                <span class="sp-text">Ligue 1<small>Classement, résultats en direct et prochains matchs.</small></span>
-                <button class="btn btn-sm" type="button" data-special="ligue1">Ajouter</button>
+                <span class="sp-icon">🏆</span>
+                <span class="sp-text">Tableau des scores<small>Défis entre classes, UNSS, concours… (onglet « Scores » du tableur), un classement par concours.</small></span>
+                <button class="btn btn-sm" type="button" data-special="scores">Ajouter</button>
               </div>
               <div class="special">
                 <span class="sp-icon">🎂</span>
@@ -1000,16 +1014,79 @@
                 <span class="sp-text">Compte à rebours<small>Jours de cours avant les vacances et vos événements (onglet « Flash info »).</small></span>
                 <button class="btn btn-sm" type="button" data-special="countdown">Ajouter</button>
               </div>
+              </details>
+              <details class="grp">
+                <summary><span>🍽️ Cantine</span><small></small></summary>
+              <div class="special">
+                <span class="sp-icon">🍽️</span>
+                <span class="sp-text">Menu du jour<small>À remplir dans l'onglet « Cantine ».</small></span>
+                <button class="btn btn-sm" type="button" data-special="canteen">Ajouter</button>
+              </div>
+              <div class="row"><label for="sCanteenMode">Présentation du menu</label>
+                <select class="field" id="sCanteenMode" data-bind="canteenMode"><option value="full">Tout en même temps</option><option value="cycle">Entrée → Plat → Dessert</option></select></div>
+              <div class="special">
+                <span class="sp-icon">🗓️</span>
+                <span class="sp-text">Menus de la semaine<small>Les menus du lundi au vendredi ; la semaine suivante dès le vendredi 14 h.</small></span>
+                <button class="btn btn-sm" type="button" data-special="weekmenu">Ajouter</button>
+              </div>
+              </details>
+              <details class="grp">
+                <summary><span>📡 Infos en direct</span><small></small></summary>
+              <div class="special">
+                <span class="sp-icon">🌤️</span>
+                <span class="sp-text">Météo détaillée<small>Maintenant, heure par heure et sur 5 jours.</small></span>
+                <button class="btn btn-sm" type="button" data-special="weather">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">⚽</span>
+                <span class="sp-text">Ligue 1<small>Classement, résultats en direct et prochains matchs.</small></span>
+                <button class="btn btn-sm" type="button" data-special="ligue1">Ajouter</button>
+              </div>
               <div class="special">
                 <span class="sp-icon">🚌</span>
                 <span class="sp-text">Prochains bus<small>Horaires des arrêts choisis ci-dessous, sans clé.</small></span>
                 <button class="btn btn-sm" type="button" data-special="bus">Ajouter</button>
               </div>
+              </details>
+              <details class="grp">
+                <summary><span>💡 Culture et révisions</span><small></small></summary>
               <div class="special">
-                <span class="sp-icon">📅</span>
-                <span class="sp-text">Agenda du collège<small>Événements des prochains jours (onglet « Tableur »).</small></span>
-                <button class="btn btn-sm" type="button" data-special="agenda">Ajouter</button>
+                <span class="sp-icon">🎓</span>
+                <span class="sp-text">Coin brevet<small>Pour les 3e : une question de révision par jour, la réponse avant la fin, et les dates à retenir. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="brevet">Ajouter</button>
               </div>
+              <details class="quiz-own">
+                <summary>Coin brevet : dates et questions du collège</summary>
+                <p class="hint">Dates à retenir, une par ligne : <b>Date ; Intitulé</b>, avec une date de fin si besoin : <b>Date ; Intitulé ; Date de fin</b>. Les écrits du brevet 2027 (24, 25 et 28 juin) y sont déjà, et les événements de l'agenda qui parlent de brevet, de stage, de vœux ou d'orientation s'ajoutent seuls.</p>
+                <textarea class="field plain" id="sBrevetDates" rows="4" data-bind="brevet.dates" placeholder="01/02/2027 ; Stage d'observation des 3e ; 05/02/2027&#10;12/05/2027 ; Brevet blanc"></textarea>
+                <p class="hint">Vos questions, une par ligne : <b>Matière ; Question ; Réponse ; À retenir</b> (facultatif). Elles passent un jour sur deux, en alternance avec la réserve.</p>
+                <textarea class="field plain" id="sBrevetOwn" rows="4" data-bind="brevet.own" placeholder="Histoire ; En quelle année commence la guerre froide ? ; 1947"></textarea>
+                <p class="hint" id="brevetInfo"></p>
+              </details>
+              <div class="special">
+                <span class="sp-icon">❓</span>
+                <span class="sp-text">Quiz du jour<small>3 questions par jour, la réponse apparaît avant la fin. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="quiz">Ajouter</button>
+              </div>
+              <details class="quiz-own">
+                <summary>Quiz : ajouter vos propres questions</summary>
+                <p class="hint">Une par ligne, la bonne réponse en premier : <b>Question ; bonne réponse ; mauvaise ; mauvaise ; mauvaise</b>. L'ordre est mélangé à l'écran. Une question du collège passe chaque jour, avec deux de la réserve.</p>
+                <textarea class="field plain" id="sQuizOwn" rows="4" data-bind="quiz.own" placeholder="Combien de classes de 6e y a-t-il au collège ? ; 5 ; 4 ; 6 ; 7"></textarea>
+                <p class="hint" id="quizInfo"></p>
+              </details>
+              <div class="special">
+                <span class="sp-icon">🕰️</span>
+                <span class="sp-text">Ça s'est passé aujourd'hui<small>Un événement marquant à la date du jour, de septembre à début juillet. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="onthisday">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🌟</span>
+                <span class="sp-text">Femme ou homme de la semaine<small>Une personnalité par semaine, en commençant par Rosa Luxemburg. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="person">Ajouter</button>
+              </div>
+              </details>
+              <details class="grp">
+                <summary><span>🎨 Affiches et photos</span><small></small></summary>
               <div class="special">
                 <span class="sp-icon">📌</span>
                 <span class="sp-text">Affiches du tableur<small>Les affiches de l'onglet « Affiches » du tableur partagé, l'une après l'autre.</small></span>
@@ -1020,21 +1097,12 @@
                 <span class="sp-text">Galerie photos<small>Les photos de l'onglet « Galerie » du tableur partagé.</small></span>
                 <button class="btn btn-sm" type="button" data-special="gallery">Ajouter</button>
               </div>
-              <div class="special">
-                <span class="sp-icon">📢</span>
-                <span class="sp-text">Vie scolaire<small>Absences, cours déplacés, changements de salle du jour (onglet « Vie scolaire » du tableur).</small></span>
-                <button class="btn btn-sm" type="button" data-special="viesco">Ajouter</button>
-              </div>
-              <div class="special">
-                <span class="sp-icon">🏆</span>
-                <span class="sp-text">Tableau des scores<small>Défis entre classes, UNSS, concours… (onglet « Scores » du tableur), un classement par concours.</small></span>
-                <button class="btn btn-sm" type="button" data-special="scores">Ajouter</button>
-              </div>
               <div class="row"><label for="sGalPer">Photos de la galerie à chaque passage</label><input class="field num" id="sGalPer" type="number" min="1" max="50" data-bind="gallery.perPass" data-min="1" data-max="50"></div>
               <p class="hint">La galerie reprend là où elle s'était arrêtée au passage suivant. La durée de chaque photo ou affiche se règle avec ✎ sur la vignette.</p>
+              </details>
             </div>
 
-            <div class="section">
+            <div class="section adv" id="busSection">
               <h3>Prochains bus</h3>
               <p class="hint">Choisissez un ou deux arrêts : la diapo affiche leurs prochains départs. Sans rien d'autre, ce sont les <b>horaires prévus</b> d'Île-de-France Mobilités (arrêts à moins de 3 km du collège, mis à jour chaque jour).</p>
               <div class="row"><input class="field" id="busQuery" type="search" placeholder="Arrêt ou commune (ex. : Lisses)" style="flex:1" autocomplete="off"><button class="btn btn-sm" type="button" id="busSearch">Rechercher</button></div>
@@ -1048,10 +1116,32 @@
               </details>
             </div>
 
+            <div class="section adv">
+              <h3>Lecture</h3>
+              <div class="row"><label for="sDuration">Durée d'une photo (par défaut)</label><input class="field num" id="sDuration" type="number" min="1" max="600" data-bind="defaultDuration" data-min="1" data-max="600"><span class="unit">s</span></div>
+              <div class="row"><span></span><button class="btn btn-sm" type="button" id="applyDurationBtn">Appliquer à toutes les photos</button></div>
+              <div class="row"><label for="sFit">Cadrage des photos et vidéos</label>
+                <select class="field" id="sFit" data-bind="fit"><option value="contain">Afficher en entier</option><option value="cover">Remplir l'écran</option></select></div>
+              <div class="row"><label for="sAutoPlay">Lancer la lecture à l'ouverture de la page</label><label class="switch"><input type="checkbox" id="sAutoPlay" data-bind="autoPlay"><span></span></label></div>
+              <div class="row"><label for="sStartTv">Ouvrir directement en mode diffusion</label><label class="switch"><input type="checkbox" id="sStartTv" data-bind="startInTv"><span></span></label></div>
+              <div class="row"><label for="sSound">Son des vidéos</label><label class="switch"><input type="checkbox" id="sSound" data-bind="videoSound"><span></span></label></div>
+              <p class="hint">Pour une TV : activez les deux options ci-dessus, puis ouvrez la page dans le navigateur en plein écran (touche F11, ou mode « kiosque »). Le diaporama redémarre tout seul après une coupure.</p>
+            </div>
+          </div>
+
+          <!-- ========== SYSTÈME : diagnostic, services, code, sauvegarde ========== -->
+          <div class="pane" data-pane="system">
+            <div class="section" id="diagSection">
+              <h3>🩺 Tester cette TV</h3>
+              <p class="hint">À lancer sur l'ordinateur de la TV, avec le réseau du collège : la page essaie chaque site dont elle a besoin, vérifie l'ordinateur, puis prépare un texte à envoyer à l'informaticien.</p>
+              <div class="btn-row"><button class="btn btn-sm btn-accent" type="button" id="diagGo">🩺 Tester cette TV</button></div>
+              <div id="diagResult" aria-live="polite"></div>
+            </div>
+
             <div class="section">
               <h3>État des services en ligne <button class="btn btn-sm" type="button" id="svcTestBtn">↻ Tester maintenant</button></h3>
               <div class="svc" id="svcList"></div>
-              <p class="hint">Un voyant rouge au collège signifie que le service ne répond pas : vérifiez la connexion internet ou demandez si le filtrage du réseau de l'établissement le bloque.</p>
+              <p class="hint">Un voyant rouge au collège signifie que le service ne répond pas : le bouton « Tester cette TV », juste au-dessus, dit si c'est le réseau qui bloque.</p>
             </div>
 
             <div class="section lock-set">
@@ -1078,6 +1168,19 @@
               </div>
               <p class="hint" id="backupInfo"></p>
               <p class="hint" id="storageInfo"></p>
+            </div>
+
+            <div class="section">
+              <h3>Mises à jour et relance automatique</h3>
+              <div class="row"><label for="sAutoReload">Relancer la page chaque nuit (ou pendant la veille)</label><label class="switch"><input type="checkbox" id="sAutoReload" data-bind="autoReload"><span></span></label></div>
+              <div id="updateInfo"></div>
+              <p class="hint">La page surveille sa propre lecture : une diapo bloquée est passée, et la page se relance seule si le diaporama reste figé ou si la mémoire sature. Les nouvelles versions s'installent toutes seules, à un moment où personne ne s'en sert. Avec le plein écran du bouton « Lancer la diffusion », le navigateur interdit de recharger sans perdre le plein écran : ces relances attendent alors la veille ou le prochain lancement. Le mode kiosque du navigateur (voir le README) n'a pas cette limite.</p>
+            </div>
+
+            <div class="section">
+              <h3>Assistant de configuration</h3>
+              <p class="hint">Quelques questions pour (re)configurer l'écran : diapos, tableur, heures de diffusion, code de verrouillage.</p>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="wizardBtn">🧭 Lancer l'assistant</button></div>
             </div>
 
             <div class="section">
@@ -1244,6 +1347,7 @@
               <p class="hint">Pour vos collègues : <a id="helpSheet" target="_blank" rel="noopener">la fiche d'une page à imprimer</a> (affiches, menus, message d'urgence).</p>
               <div class="row"><input class="field" id="sheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="sheetLoad">Lire</button></div>
               <div class="sheet-status" id="sheetStatus"></div>
+              <div class="sheet-issues" id="sheetIssues"></div>
               <details class="sheet-help">
                 <summary>Onglets et colonnes reconnus</summary>
                 <table>
@@ -1258,6 +1362,7 @@
                   <tr><td>Scores</td><td>Concours · <b>Équipe</b> · <b>Points</b> · Détail <small>(une page de classement par concours)</small></td></tr>
                   <tr><td>Clubs</td><td><b>Jour</b> · <b>Club</b> · Heure · Salle · Détail · Du · Au <small>(jour : mardi, lundi et jeudi, tous les jours…)</small></td></tr>
                   <tr><td>CDI</td><td>Rubrique · <b>Titre</b> · <b>Auteur</b> · Avis · Proposé par · Image · Du · Au <small>(rubrique : livre de la semaine, nouveauté ou coup de cœur)</small></td></tr>
+                  <tr><td>Sonneries</td><td>Jour · <b>Cours</b> · <b>Début</b> · <b>Fin</b> <small>(M1 · 8h30 · 9h25 ; jour vide = tous les jours ; « mercredi » pour un horaire à part)</small></td></tr>
                   <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter ; sans heure de fin, arrêt seul au bout de 12 h)</small></td></tr>
                 </table>
                 <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
@@ -1267,7 +1372,7 @@
             </div>
             <div class="section">
               <h3>Agenda <label class="switch" title="Événements du jour dans le bandeau"><input type="checkbox" data-bind="agenda.ticker"><span></span></label></h3>
-              <p class="hint">Interrupteur : événements du jour (et de demain l'après-midi) dans le flash info. Ajoutez la diapo « Agenda du collège » dans l'onglet Diaporama.</p>
+              <p class="hint">Interrupteur : événements du jour (et de demain l'après-midi) dans le flash info. Ajoutez la diapo « Agenda du collège » dans l'onglet Diaporama (« Vie du collège »).</p>
               <div class="row"><label for="agDays">La diapo montre</label><select class="field" id="agDays" data-bind="agenda.days"><option value="7">les 7 prochains jours</option><option value="14">les 14 prochains jours</option><option value="31">le mois à venir</option></select></div>
               <div id="agPreview"></div>
               <p class="hint">Un calendrier Google Agenda ou de l'ENT peut aussi être repris : voir « Agenda iCal » dans le README du dépôt (les événements deviennent alors publics).</p>
@@ -1309,6 +1414,16 @@
               <div class="row"><label>Le mercredi, extinction à</label><input class="field" type="time" data-bind="sleep.wedEnd"><label class="switch"><input type="checkbox" data-bind="sleep.wedShort"><span></span></label></div>
               <div class="row"><label>En veille pendant les vacances scolaires et les jours fériés</label><label class="switch"><input type="checkbox" data-bind="sleep.holidays"><span></span></label></div>
               <p class="hint" id="sleepInfo"></p>
+            </div>
+            <div class="section">
+              <h3>Sonneries <label class="switch"><input type="checkbox" data-bind="bells.on"><span></span></label></h3>
+              <p class="hint">Avec les horaires du collège, le bandeau affiche le cours en cours et le temps qui reste avant la récré, le repas ou la fin de la journée. Rien ne s'affiche tant que la liste est vide, ni les jours sans cours.</p>
+              <label class="lbl" for="sBells">Un cours par ligne : <b>Nom ; début ; fin</b></label>
+              <textarea class="field plain" id="sBells" rows="7" data-bind="bells.own" placeholder="M1 ; 8h30 ; 9h25&#10;M2 ; 9h30 ; 10h25&#10;M3 ; 10h40 ; 11h35&#10;(exemple : tapez les vrais horaires)"></textarea>
+              <label class="lbl" for="sBellsWed">Mercredi, s'il est différent</label>
+              <textarea class="field plain" id="sBellsWed" rows="3" data-bind="bells.wed" placeholder="Vide : les cours du matin de la liste du dessus"></textarea>
+              <p class="hint">Les récrés et la pause de midi se devinent d'après les trous entre deux cours. Pour leur donner un autre nom, ajoutez une ligne « Récréation ; 10h25 ; 10h40 ». L'onglet « Sonneries » du tableur partagé, s'il est rempli, passe avant cette liste.</p>
+              <div id="bellsInfo"></div>
             </div>
             <div class="section">
               <h3>Créneaux horaires <button class="btn btn-sm" type="button" id="slotAdd">＋ Ajouter</button></h3>
@@ -1476,7 +1591,8 @@
     onthisday:['Ça s\'est passé aujourd\'hui', 15],
     person:   ['Femme ou homme de la semaine', 20],
     clubs:    ['Clubs du midi', 15],
-    cdi:      ['Coin CDI', 15]
+    cdi:      ['Coin CDI', 15],
+    brevet:   ['Coin brevet', 25]
   };
   // diapos faites de plusieurs pages qui se succèdent
   const PAGED = { sheetposters:true, gallery:true, scores:true, cdi:true };
@@ -1491,6 +1607,10 @@
   const HISTORY = /*__HISTORY__*/[];
   // [nom, dates, activité, émoji, présentation, à retenir] ; une par semaine, dans l'ordre
   const PEOPLE = /*__PEOPLE__*/[];
+  // [matière, question, réponse, à retenir] ; une par jour d'école, dans l'ordre
+  const BREVET = /*__BREVET__*/[];
+  // écrits du brevet, calendrier du ministère (BO spécial n° 2 du 25 août 2026) ; à compléter chaque année
+  const DNB = [{ from:'2027-06-24', to:'2027-06-28', title:'Brevet : les épreuves écrites', note:'24, 25 et 28 juin' }];
 
   const WEATHER_CODES = {
     0:['☀️','Ciel dégagé'], 1:['🌤️','Plutôt dégagé'], 2:['⛅','Partiellement nuageux'], 3:['☁️','Couvert'],
@@ -1658,6 +1778,9 @@
     quiz: { own:'' },
     clubs: { own:'' },
     cdi: { own:'' },
+    brevet: { own:'', dates:'' },
+    bells: { on:true, own:'', wed:'' },
+    simple: false,
     farRead: false,
     autoReload: true
   };
@@ -2086,7 +2209,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓', onthisday:'🕰️', person:'🌟', clubs:'🎲', cdi:'📚' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓', onthisday:'🕰️', person:'🌟', clubs:'🎲', cdi:'📚', brevet:'🎓' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2429,7 +2552,7 @@
     } else if (PAGED[item.type]){
       ready = renderPagedSlide(layer, item);
     } else {
-      if (item.type === 'quiz') renderQuizSlide(layer, item); else renderHtmlSlide(item.type, layer);
+      if (item.type === 'quiz') renderQuizSlide(layer, item); else if (item.type === 'brevet') renderBrevetSlide(layer, item); else renderHtmlSlide(item.type, layer);
       ready = Promise.resolve();
     }
     mediaEl.appendChild(layer);
@@ -2765,7 +2888,7 @@
     frame.classList.toggle('far', S.farRead);
     $('barClock').hidden = !w.clock.on;
     $('barWeather').hidden = !w.weather.on;
-    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn));
+    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn || !$('barBell').hidden));
 
     $('logoCard').classList.toggle('off', !w.logo.on);
     $('canteenCard').classList.toggle('off', !w.canteen.on);
@@ -2832,6 +2955,7 @@
     }
     if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
     if (path === 'defaultDuration') renderPlaylist();
+    if (path.indexOf('bells.') === 0){ updateBell(); renderBellsInfo(); }
     if (path === 'clubs.own' || path === 'cdi.own'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('clubs'); }
     onSettingChangedV7(path);
   }
@@ -2868,14 +2992,23 @@
     if (name === 'flash') renderMessages();
     if (name === 'birthday') renderBirthdayEditor();
     if (name === 'flash') renderCountdownEditor();
-    if (name === 'hours'){ renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
-    if (name === 'show'){ renderBusStops(); renderUpdateInfo(); }
-    if (name === 'sheet'){ renderSheetStatus(); renderAgendaPreview(); }
+    if (name === 'hours'){ renderBellsInfo(); renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
+    if (name === 'show') renderBusStops();
+    if (name === 'system'){ renderUpdateInfo(); renderServices(); }
+    if (name === 'sheet'){ renderSheetStatus(); renderSheetIssues(); renderAgendaPreview(); }
     if (name === 'stats'){ renderPlanning(); renderStats(); }
     if (name === 'show'){ renderUrgentStatus(); urgentPreset(); }
     if (name === 'screen') renderDecor();
     if (name === 'flash' || name === 'canteen' || name === 'birthday') renderSheetNotes();
   }
+  // « Essentiel » : seulement ce qui sert tous les jours ; « Tout » : tous les réglages
+  function applyMode(){
+    drawer.classList.toggle('simple', S.simple);
+    [['modeSimple', S.simple], ['modeFull', !S.simple]].forEach((m) => { $(m[0]).classList.toggle('on', m[1]); $(m[0]).setAttribute('aria-pressed', String(m[1])); });
+    if (S.simple && document.querySelector('.tab.adv.active')) selectTab('show');
+  }
+  $('modeSimple').addEventListener('click', () => { S.simple = true; saveSettings(); applyMode(); });
+  $('modeFull').addEventListener('click', () => { S.simple = false; saveSettings(); applyMode(); });
   $('settingsBtn').addEventListener('click', () => { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
   $('drawerClose').addEventListener('click', closeDrawer);
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => selectTab(t.dataset.tab)));
@@ -2966,6 +3099,7 @@
       updateCalendar(false);
       refreshCountdown(true);
     }
+    try{ updateBell(); }catch(e){ console.error(e); }
     try{ everyMinuteV7(now); renderSvcWarn(); }catch(e){ console.error(e); }
     updateSleep();
     checkSlots();
@@ -3480,6 +3614,9 @@
   function renderOwnInfo(){
     const say = (id, txt, ok, unit, why) => { const n = ownLines(txt).length; $(id).textContent = n ? ok + ' ' + unit + ' reconnu(s)' + (ok < n ? ' · ' + (n - ok) + ' ligne(s) incomplète(s) : ' + why : '') : ''; };
     say('clubsInfo', S.clubs.own, ownClubs().length, 'club(s)', 'il faut au moins un jour de la semaine et un nom');
+    const nq = ownLines(S.brevet.own).length, nd = ownLines(S.brevet.dates).length, okq = ownBrevet().length, okd = ownBrevetDates().length;
+    $('brevetInfo').textContent = [nd ? okd + ' date(s) reconnue(s)' + (okd < nd ? ' · ' + (nd - okd) + ' ligne(s) incomplète(s) : il faut une date (12/05/2027) et un intitulé' : '') : '',
+      nq ? okq + ' question(s) reconnue(s)' + (okq < nq ? ' · ' + (nq - okq) + ' ligne(s) incomplète(s) : il faut une matière, une question et une réponse' : '') : ''].filter(Boolean).join('. ');
     say('cdiInfo', S.cdi.own, ownBooks().length, 'livre(s)', 'il faut au moins une rubrique et un titre');
   }
 
@@ -3532,6 +3669,65 @@
     wrap.appendChild(foot);
     layer.appendChild(wrap);
     const wait = Math.max(3, (item ? durationOf(item) : 20) * .6);
+    fill.style.animationDuration = wait + 's';
+    const t = setTimeout(() => wrap.classList.add('reveal'), wait * 1000);
+    layer._cleanup = () => clearTimeout(t);
+  }
+
+  /* ---------- Coin brevet : une question par jour d'école et les dates à retenir ---------- */
+  function ownBrevet(){ return ownLines(S.brevet.own).filter((p) => p[0] && p[1] && p[2]).map((p) => [p[0], p[1], p[2], p.slice(3).join(' ; ')]); }
+  function ownBrevetDates(){
+    return ownLines(S.brevet.dates).map((p) => { const from = dayToIso(parseDay(p[0])), to = dayToIso(parseDay(p[2])); return from && p[1] ? { from, to: to > from ? to : from, title:p[1], note:'' } : null; }).filter(Boolean);
+  }
+  function brevetQuestion(){
+    const t = new Date(), n = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2024, 0, 1)) / 864e5);
+    const day = Math.floor(n / 7) * 5 + Math.min(4, n % 7), own = ownBrevet();
+    if (!own.length) return BREVET[day % BREVET.length];
+    const half = Math.floor(day / 2);
+    return day % 2 ? BREVET[half % BREVET.length] : own[half % own.length];
+  }
+  // écrits du brevet, dates saisies, et événements de l'agenda qui parlent d'examen ou d'orientation
+  function brevetDates(){
+    const today = isoDate(new Date()), seen = {};
+    const ag = agendaEvents().filter((e) => /\b(brevets?|dnb|stages?|orientation|voeux|affelnet|lycees?)\b/.test(foldText(e.title).replace(/œ/g, 'oe'))).map((e) => ({ from:e.date, to:e.date, title:e.title, note:[e.time ? hLabel(e.time) : '', e.place || ''].filter(Boolean).join(' · ') }));
+    return ownBrevetDates().concat(ag, DNB).filter((d) => {
+      const k = d.from + foldText(d.title);
+      return d.to >= today && !seen[k] && (seen[k] = true);
+    }).sort((a, b) => (a.from < b.from ? -1 : 1));
+  }
+  // espaces insécables : pas de « » », de « ? » ou de « : » seul en début de ligne
+  const frTypo = (t) => String(t).replace(/ (?=[»:;?!%])/g, '\u00a0').replace(/« /g, '«\u00a0');
+  function renderBrevetSlide(layer, item){
+    layer.innerHTML = '';
+    const q = brevetQuestion(), today = isoDate(new Date()), dates = brevetDates().slice(0, 4);
+    const wrap = el('div', 'slide-html br-slide' + (dates.length ? '' : ' solo'));
+    wrap.appendChild(el('div', 'br-head', '🎓 Coin brevet'));
+    const main = el('div', 'br-main');
+    main.appendChild(el('div', 'br-sub', 'La question du jour · ' + q[0]));
+    main.appendChild(el('div', 'br-q' + (q[1].length > 80 ? ' long' : ''), frTypo(q[1])));
+    const foot = el('div', 'br-foot'), bar = el('div', 'qz-bar'), fill = el('i'), ans = el('div', 'br-rep');
+    bar.appendChild(fill);
+    foot.appendChild(bar);
+    ans.appendChild(el('b', null, frTypo(q[2])));
+    if (q[3]) ans.appendChild(el('span', null, '💡 ' + frTypo(q[3])));
+    foot.appendChild(ans);
+    main.appendChild(foot);
+    wrap.appendChild(main);
+    if (dates.length){
+      const box = el('div', 'br-dates');
+      box.appendChild(el('div', 'br-dt', '📌 À retenir'));
+      dates.forEach((d) => {
+        const r = el('div', 'br-d'), n = el('div', 'br-n', frTypo(d.title)), left = Math.round((isoToDate(d.from) - isoToDate(today)) / 864e5);
+        r.appendChild(el('div', 'br-j' + (left > 0 ? '' : ' now'), left > 0 ? 'J-' + left : d.to > d.from ? 'En cours' : 'Jour J'));
+        const short = (iso) => isoToDate(iso).toLocaleDateString('fr-FR', { day:'numeric', month:'long' }).replace(/^1 /, '1er ');
+        n.appendChild(el('small', null, d.to > d.from ? d.note || 'du ' + short(d.from) + ' au ' + short(d.to) : [short(d.from), d.note].filter(Boolean).join(' · ')));
+        r.appendChild(n);
+        box.appendChild(r);
+      });
+      wrap.appendChild(box);
+    }
+    layer.appendChild(wrap);
+    const wait = Math.max(3, (item ? durationOf(item) : 25) * .5);
     fill.style.animationDuration = wait + 's';
     const t = setTimeout(() => wrap.classList.add('reveal'), wait * 1000);
     layer._cleanup = () => clearTimeout(t);
@@ -3912,7 +4108,7 @@
     if (!trackW) return;
     // on répète le texte pour qu'il remplisse toujours toute la largeur
     let guard = 0;
-    while (first.getBoundingClientRect().width < trackW && guard++ < 30){
+    while (first.getBoundingClientRect().width < trackW * 1.2 && guard++ < 30){
       msgs.forEach((m) => { first.appendChild(el('span', null, m)); first.appendChild(el('i', null, '◆')); });
     }
     const copyW = first.getBoundingClientRect().width;
@@ -4584,7 +4780,7 @@
     b.textContent = '⚠ ' + (ko.length > 1 ? ko.length + ' services en panne' : ko.length ? SVC[ko[0]].name.split(' — ')[0] + ' en panne' : '');
     b.title = ko.map((k) => SVC[k].name + ' : ' + SVC[k].msg).join('\n');
   }
-  $('svcWarn').addEventListener('click', () => { openDrawer('show'); setTimeout(() => $('svcList').scrollIntoView({ block:'center' }), 80); });
+  $('svcWarn').addEventListener('click', () => { openDrawer('system'); setTimeout(() => $('svcList').scrollIntoView({ block:'center' }), 80); });
   function errMsg(err){
     if (err && err.name === 'AbortError') return 'délai dépassé (connexion lente ?)';
     const m = (err && err.message) || '';
@@ -4598,8 +4794,8 @@
   }
   $('sQuizOwn').addEventListener('change', () => setTimeout(renderQuizInfo, 0));
   $('sClubsOwn').addEventListener('change', () => setTimeout(renderOwnInfo, 0));
-  $('sCdiOwn').addEventListener('change', () => setTimeout(renderOwnInfo, 0));
-  ['sClubsOwn', 'sCdiOwn', 'miText'].forEach((id) => $(id).addEventListener('keydown', (e) => e.stopPropagation()));
+  ['sCdiOwn', 'sBrevetOwn', 'sBrevetDates'].forEach((id) => $(id).addEventListener('change', () => setTimeout(renderOwnInfo, 0)));
+  ['sClubsOwn', 'sCdiOwn', 'sBrevetOwn', 'sBrevetDates', 'sBells', 'sBellsWed', 'miText'].forEach((id) => $(id).addEventListener('keydown', (e) => e.stopPropagation()));
   renderOwnInfo();
   $('sQuizOwn').addEventListener('keydown', (e) => e.stopPropagation());
   renderQuizInfo();
@@ -4612,6 +4808,147 @@
     btn.disabled = false;
   });
 
+  /* =====================================================================
+     DIAGNOSTIC « TESTER CETTE TV »
+     Chaque site est interrogé pour de vrai. Sans réponse exploitable, un
+     second essai (réponse illisible par la page) dit si le site est coupé
+     ou si autre chose répond à sa place : souvent une page de filtrage.
+     ===================================================================== */
+  const DIAG = { busy:false };
+  const isJson = (test) => (t) => { try{ return !!test(JSON.parse(t)); }catch(e){ return false; } };
+  function diagSites(){
+    const list = [
+      { host:'api.open-meteo.com', use:'météo', url:'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon + '&current=temperature_2m&timezone=Europe%2FParis', ok:isJson((d) => d.current), clock:true },
+      { host:'site.api.espn.com', use:'Ligue 1', url:CONFIG.espnScoreboard, ok:isJson((d) => d.leagues || d.events) },
+      { host:'raw.githubusercontent.com', use:'vigilance, horaires des bus, mises à jour', url:CONFIG.dataUrl, ok:isJson((d) => d) },
+      { host:'data.education.gouv.fr', use:'vacances scolaires', url:CONFIG.calendarUrl + '?limit=1', ok:isJson((d) => d.results) },
+      { host:'data.iledefrance-mobilites.fr', use:'recherche des arrêts de bus', url:CONFIG.idfmData + '?limit=1', ok:isJson((d) => d) },
+      { host:'clem43774.github.io', use:'adresse de la page et copie de secours', url:CONFIG.siteUrl + 'vitrine.html', ok:(t) => t.indexOf('vitrine-version') !== -1, missing:'le site répond, mais la page n\'y est pas encore publiée (GitHub Pages à activer)' }
+    ];
+    const id = sheetId(S.sheet.url), pic = sheetImages().find((u) => /drive\.google\.com/.test(u));
+    list.push(id ? { host:'docs.google.com', use:'tableur partagé', url:gvizUrl(id, '~'), ok:(t) => !/^\s*</.test(t), other:'le site répond, mais le tableur est illisible : est-il partagé « Tous les utilisateurs disposant du lien » ?' } : { host:'docs.google.com', use:'tableur partagé' });
+    list.push({ host:'drive.google.com', use:'images du tableur', pic }, { host:'lh3.googleusercontent.com', use:'images du tableur' });
+    if (S.bus.key) list.push({ host:'prim.iledefrance-mobilites.fr', use:'bus en temps réel' });
+    return list;
+  }
+  // le site répond-il, même sans qu'on puisse lire sa réponse ?
+  async function diagReach(host){
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
+    try{ await fetch('https://' + host + '/favicon.ico?' + Date.now(), { mode:'no-cors', cache:'no-store', credentials:'omit', signal:ctrl.signal }); return true; }
+    catch(e){ return false; }
+    finally{ clearTimeout(t); }
+  }
+  async function diagSite(p){
+    const res = (state, msg, blocked) => ({ p, state, msg, blocked:!!blocked });
+    if (!p.url){
+      if (p.pic && await loadImg(p.pic, 15000)) return res('ok', 'une image du tableur s\'affiche');
+      return await diagReach(p.host) ? res('ok', 'joignable') : res('ko', 'aucune réponse : bloqué ou coupé', true);
+    }
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000), t0 = performance.now();
+    try{
+      const r = await fetch(p.url, { cache:'no-store', signal:ctrl.signal });
+      if (!r.ok){
+        if (r.status === 404 && p.missing) return res('mid', p.missing);
+        const no = r.status === 403 || r.status === 407 || r.status === 451 || r.status === 511;
+        return res(no ? 'ko' : 'mid', no ? 'accès refusé (HTTP ' + r.status + ')' : 'le site répond, mais avec une erreur (HTTP ' + r.status + ') : à retester plus tard', no);
+      }
+      const txt = await r.text();
+      if (!p.ok(txt)) return p.other ? res('mid', p.other) : res('ko', 'réponse inattendue : sans doute une page de filtrage', true);
+      const out = res('ok', 'répond en ' + ((performance.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s');
+      if (p.clock) out.time = (/"time":"(\d{4}-\d\d-\d\dT\d\d:\d\d)"/.exec(txt) || [])[1];
+      return out;
+    }catch(e){
+      if (!await diagReach(p.host)) return res('ko', 'aucune réponse : bloqué ou coupé', true);
+      return p.other ? res('mid', p.other) : res('ko', 'une réponse arrive, mais pas celle du service : sans doute une page de filtrage', true);
+    }finally{ clearTimeout(t); }
+  }
+  async function diagMachine(sites){
+    const out = [], add = (state, name, msg) => out.push({ state, name, msg });
+    const web = /^https?:$/.test(location.protocol);
+    add(web ? 'ok' : 'mid', 'Ouverture de la page', web ? 'depuis une adresse web : les mises à jour s\'installent seules' : 'depuis un fichier : les mises à jour se font à la main');
+    let est = {}, kept = false;
+    try{ est = await navigator.storage.estimate(); kept = await navigator.storage.persisted(); }catch(e){ /* navigateur ancien */ }
+    if (!db) add('ko', 'Stockage des photos et vidéos', 'indisponible (navigation privée ?) : les médias ajoutés seront perdus');
+    else {
+      const free = est.quota ? (est.quota - (est.usage || 0)) / 1e9 : 0;
+      add(free && free < 1 ? 'mid' : 'ok', 'Stockage des photos et vidéos', free ? (free < 1 ? 'bientôt plein : ' : '') + free.toFixed(1).replace('.', ',') + ' Go libres' + (kept ? ', protégés contre l\'effacement automatique' : '') : 'disponible');
+    }
+    const w = Math.round(screen.width * (window.devicePixelRatio || 1)), h = Math.round(screen.height * (window.devicePixelRatio || 1));
+    add(w >= 1280 ? 'ok' : 'mid', 'Écran', w + ' × ' + h + (w >= 1280 ? '' : ' : définition faible, le texte peut paraître flou'));
+    const wake = 'wakeLock' in navigator;
+    add(wake ? 'ok' : 'mid', 'Écran toujours allumé', wake ? 'la page empêche la mise en veille pendant la diffusion' : 'à régler sur l\'ordinateur : désactivez la mise en veille dans ses paramètres d\'alimentation');
+    add(document.fullscreenEnabled ? 'ok' : 'mid', 'Plein écran', document.fullscreenEnabled ? 'autorisé' : 'refusé par le navigateur : utilisez F11 ou le mode kiosque');
+    const pdf = typeof DecompressionStream === 'function';
+    add(pdf ? 'ok' : 'mid', 'Navigateur', pdf ? 'assez récent' : 'ancien : mettez-le à jour, l\'ajout de PDF peut échouer');
+    // Open-Meteo donne l'heure de Paris, arrondie au quart d'heure en dessous
+    const m = sites.find((r) => r.time);
+    if (m){
+      const p = m.time.split(/[-T:]/).map(Number), n = new Date();
+      const d = Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), n.getHours(), n.getMinutes()) - Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4])) / 6e4), bad = d < -3 || d > 20;
+      add(bad ? 'ko' : 'ok', 'Heure de l\'ordinateur', bad ? 'fausse d\'environ ' + inMin(Math.abs(d < 0 ? d : d - 7)) + ' : réglez la date, l\'heure et le fuseau' : 'juste');
+    } else add('mid', 'Heure de l\'ordinateur', nowHM().replace(':', 'h') + ', le ' + new Date().toLocaleDateString('fr-FR') + ' : à vérifier d\'un coup d\'œil (une date fausse bloque tous les sites)');
+    return out;
+  }
+  function diagReport(sites){
+    const ko = sites.filter((r) => r.blocked), ok = sites.filter((r) => !r.blocked), line = (r) => '- ' + r.p.host + ' (' + r.p.use + ')';
+    return 'Bonjour,\n\nL\'écran d\'affichage du collège Rosa Luxemburg (Lisses) est une page web qui lit quelques sites publics. Depuis l\'ordinateur de la TV, sur le réseau du collège, ' + (ko.length > 1 ? 'ces sites ne répondent pas' : 'ce site ne répond pas') + '. '
+      + 'Pourriez-vous ' + (ko.length > 1 ? 'les' : 'l\'') + ' autoriser en HTTPS (port 443) dans le filtrage ?\n\n' + ko.map(line).join('\n')
+      + (ok.length ? '\n\nDéjà accessibles :\n' + ok.map(line).join('\n') : '')
+      + '\n\nLa page ne fait que lire ces sites : aucun compte, aucun envoi de données d\'élèves.\nTest du ' + new Date().toLocaleDateString('fr-FR') + ' à ' + hmLabel(nowHM()) + ', navigateur : ' + navigator.userAgent + '\n\nMerci d\'avance.';
+  }
+  async function runDiag(){
+    if (DIAG.busy) return;
+    DIAG.busy = true;
+    const btn = $('diagGo'), box = $('diagResult');
+    btn.disabled = true;
+    box.innerHTML = '';
+    const p0 = el('p', 'hint', 'Test en cours, moins de 30 secondes…');
+    box.appendChild(p0);
+    try{
+      const sites = await Promise.all(diagSites().map(diagSite)), machine = await diagMachine(sites);
+      const ko = sites.filter((r) => r.blocked), none = ko.length === sites.length;
+      box.innerHTML = '';
+      const other = sites.concat(machine).some((r) => r.state !== 'ok');
+      box.appendChild(el('p', 'dg-sum' + (ko.length ? ' ko' : other ? ' mid' : ''), none ? '✕ Aucun site ne répond : l\'ordinateur n\'a sans doute pas internet. Vérifiez le câble ou le Wi-Fi, et la date, avant d\'écrire à l\'informaticien.'
+        : ko.length ? '✕ ' + ko.length + ' site(s) bloqué(s) sur ' + sites.length + '. Envoyez le texte ci-dessous à l\'informaticien.' : other ? '✓ Aucun site bloqué. Quelques points à regarder ci-dessous.' : '✓ Tout fonctionne : rien à demander.'));
+      const draw = (title, rows) => {
+        box.appendChild(el('p', 'dg-head', title));
+        const g = el('div', 'svc');
+        rows.forEach((r) => {
+          const dot = el('span', 'svc-dot ' + r.state), d = el('div');
+          dot.title = r.state === 'ok' ? 'Bon' : r.state === 'ko' ? 'Problème' : 'À regarder';
+          g.appendChild(dot);
+          d.appendChild(el('b', null, (r.state === 'ok' ? '✓ ' : r.state === 'ko' ? '✕ ' : '! ') + (r.name || r.p.host)));
+          d.appendChild(el('small', null, r.p ? capFirst(r.p.use) + ' : ' + r.msg : capFirst(r.msg)));
+          g.appendChild(d);
+        });
+        box.appendChild(g);
+      };
+      draw('Sites internet', sites);
+      draw('Cet ordinateur', machine);
+      if (ko.length && !none){
+        box.appendChild(el('p', 'dg-head', 'Texte pour l\'informaticien'));
+        const a = el('textarea', 'field');
+        a.id = 'diagText'; a.value = diagReport(sites);
+        a.addEventListener('keydown', (e) => e.stopPropagation());
+        box.appendChild(a);
+        const b = el('button', 'btn btn-sm btn-accent', '📋 Copier le texte');
+        b.type = 'button';
+        b.addEventListener('click', () => copyText(a.value, 'Texte copié : collez-le dans un mail.'));
+        box.appendChild(b);
+      }
+      statLog('svc', 'Test de la TV : ' + (none ? 'aucun site ne répond' : ko.length ? 'bloqués : ' + ko.map((r) => r.p.host).join(', ') : 'aucun site bloqué'));
+    }catch(e){
+      console.error(e);
+      p0.textContent = 'Le test n\'a pas pu aller au bout : ' + (e.message || e);
+      if (!p0.parentNode) box.appendChild(p0);
+    }
+    DIAG.busy = false;
+    btn.disabled = false;
+    btn.textContent = '🩺 Tester de nouveau';
+  }
+  $('diagGo').addEventListener('click', runDiag);
+
   /* ---------- Boutons « Ajouter / Retirer » des diapos automatiques ---------- */
   function updateSpecialButtons(){
     document.querySelectorAll('[data-special]').forEach((b) => {
@@ -4619,6 +4956,10 @@
       b.textContent = present ? 'Retirer' : 'Ajouter';
       b.classList.toggle('btn-danger', present);
       b.classList.toggle('btn-accent', !present);
+    });
+    document.querySelectorAll('details.grp').forEach((g) => {
+      const all = Array.from(g.querySelectorAll('[data-special]')), n = all.filter((b) => playlist.some((i) => i.type === b.dataset.special)).length;
+      g.querySelector('summary small').textContent = n + ' sur ' + all.length + ' à l\'écran';
     });
   }
   document.querySelectorAll('[data-special]').forEach((b) => b.addEventListener('click', () => addSpecial(b.dataset.special)));
@@ -4704,6 +5045,90 @@
   // premier jour de cours à partir de cette date (saute week-ends et jours fériés)
   function nextSchoolDay(iso){ let d = iso; for (let k = 0; k < 30 && !isSchoolDay(d); k++) d = isoAdd(d, 1); return d; }
   const frLong = (iso) => isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+
+  /* =====================================================================
+     SONNERIES : cours en cours et temps restant, dans le bandeau
+     Horaires saisis par le collège (Réglages › Horaires ou onglet « Sonneries »).
+     ===================================================================== */
+  function strictHM(s){
+    const r = /^\s*(\d{1,2})\s*(?:h|:|\.)\s*(\d{2})?(?::\d{2})?\s*$/i.exec(String(s || ''));
+    return r && +r[1] < 24 && +(r[2] || 0) < 60 ? pad2(+r[1]) + ':' + (r[2] || '00') : '';
+  }
+  // une ligne → { days, name, start, end }, ou { why } si elle est à corriger
+  function bellRow(day, name, start, end){
+    const a = strictHM(start), b = strictHM(end), days = clubDays(day || '');
+    if (!name) return { why:'nom du cours absent' };
+    if (!a || !b) return { why:'heure « ' + (a ? end || '' : start || '') + ' » non comprise : écrivez-la comme 8h30' };
+    if (a >= b) return { why:'la fin (' + hShort(b) + ') doit être après le début (' + hShort(a) + ')' };
+    if (day && !days.length) return { why:'jour « ' + day + ' » non compris' };
+    return { days, name, start:a, end:b };
+  }
+  const bellLines = (txt) => ownLines(txt).map((p) => Object.assign(bellRow('', p[0], p[1], p[2]), { raw:p.join(' ; ') }));
+  function bellsOn(iso){
+    const wd = isoToDate(iso).getDay() || 7, ok = (l) => l.filter((r) => !r.why);
+    const sh = sheetRows('bells'), own = ok(bellLines(S.bells.own)), wed = ok(bellLines(S.bells.wed));
+    let list = sh.length ? sh.filter((r) => r.days.indexOf(wd) !== -1) : wd === 3 ? wed : [];
+    if (!list.length){
+      list = sh.length ? sh.filter((r) => !r.days.length) : own;
+      if (wd === 3) list = list.filter((r) => r.start < '12:00');   // mercredi sans horaire à part : le matin seulement
+    }
+    return list.slice().sort((a, b) => (a.start < b.start ? -1 : 1));
+  }
+  // cours et pauses de la journée ; les trous entre deux cours deviennent récré ou pause de midi
+  function bellTimeline(iso){
+    const out = [];
+    bellsOn(iso).forEach((r, i, all) => {
+      const f = foldText(r.name), pause = /recre|pause|repas|cantine|dejeuner|interclasse/.test(f);
+      out.push({ name:r.name, start:r.start, end:r.end, kind: !pause ? 'cours' : /recre/.test(f) ? 'recre' : /interclasse/.test(f) ? 'inter' : /repas|cantine|dejeuner|midi|meridienne/.test(f) ? 'repas' : 'pause' });
+      const next = all[i + 1], gap = next ? hmMin(next.start) - hmMin(r.end) : 0;
+      if (gap <= 0) return;
+      const kind = gap <= 10 ? 'inter' : gap >= 30 && r.end >= '11:00' && r.end < '14:00' ? 'repas' : gap <= 30 ? 'recre' : 'pause';
+      out.push({ name:{ inter:'Interclasse', repas:'Pause de midi', recre:'Récréation', pause:'Pause' }[kind], start:r.end, end:next.start, kind });
+    });
+    return out;
+  }
+  const hShort = (hm) => hLabel(hm).replace(/^0(?=\d)/, '');   // 08:30 → 8h30
+  function inMin(n){ return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + pad2(n % 60) : ''); }
+  // ce qu'affiche le bandeau à cet instant, ou null
+  function bellState(when){
+    const now = when || new Date(), iso = isoDate(now);
+    if (!S.bells.on || !isSchoolDay(iso)) return null;
+    const tl = bellTimeline(iso), t = nowHM(now), m = hmMin(t);
+    if (!tl.length) return null;
+    const left = (hm) => hmMin(hm) - m;
+    if (t < tl[0].start) return left(tl[0].start) <= 30 ? { now:'Bonjour !', next:'Début des cours dans ' + inMin(left(tl[0].start)), min:left(tl[0].start) } : null;
+    const i = tl.reduce((a, x, k) => (x.start <= t && t < x.end ? k : a), -1);
+    if (i === -1) return null;
+    const cur = tl[i], rest = tl.slice(i + 1), end = tl.reduce((a, x) => (x.end > a ? x.end : a), '');
+    if (cur.kind !== 'cours'){
+      const c = rest.find((x) => x.kind === 'cours');
+      return c ? { now:cur.name + ' · jusqu\'à ' + hShort(c.start), next:(cur.kind === 'inter' ? c.name : 'Reprise') + ' dans ' + inMin(left(c.start)), min:left(c.start) }
+        : { now:cur.name, next:'Fin dans ' + inMin(left(cur.end)), min:left(cur.end) };
+    }
+    const p = rest.find((x) => x.kind === 'recre' || x.kind === 'repas' || x.kind === 'pause');
+    const label = !p ? 'Fin des cours' : p.kind === 'recre' ? 'Récré' : p.kind === 'repas' ? 'Repas' : p.name, n = left(p ? p.start : end);
+    return { now:cur.name + ' · jusqu\'à ' + hShort(cur.end), next:label + ' dans ' + inMin(n), min:n };
+  }
+  function updateBell(){
+    const b = bellState(), box = $('barBell'), was = box.hidden;
+    box.hidden = !b;
+    if (b){
+      $('bellNow').textContent = b.now;
+      $('bellNext').textContent = b.next;
+      box.classList.toggle('soon', b.min <= 5);
+    }
+    if (was !== box.hidden){ applySettings(); setTimeout(buildTicker, 30); }
+  }
+  function renderBellsInfo(){
+    const box = $('bellsInfo'), sh = sheetRows('bells').length;
+    box.innerHTML = '';
+    const lines = bellLines(S.bells.own).concat(bellLines(S.bells.wed));
+    if (sh) box.appendChild(el('p', 'hint ok', 'Horaires lus dans l\'onglet « Sonneries » du tableur partagé (' + sh + ' lignes).'));
+    else lines.filter((r) => r.why).forEach((r) => box.appendChild(el('p', 'hint warn', '« ' + r.raw + ' » : ' + r.why + '.')));
+    if (!sh && !lines.length){ box.appendChild(el('p', 'hint', 'Aucun horaire saisi : rien ne s\'affiche.')); return; }
+    const iso = nextSchoolDay(isoDate(new Date())), tl = bellTimeline(iso).filter((x) => x.kind !== 'inter');
+    if (tl.length) box.appendChild(el('p', 'hint', capFirst(frLong(iso)) + ' : ' + tl.map((x) => x.name + ' ' + hShort(x.start) + '–' + hShort(x.end)).join(' · ') + '.'));
+  }
 
   /* =====================================================================
      COMPTES À REBOURS (vacances + événements saisis : brevet…)
@@ -5646,12 +6071,17 @@
                  cols:{ day:['jour', 'jours'], club:['club', 'activite', 'atelier'], time:['heure', 'horaire', 'horaires', 'heures'], room:['salle', 'lieu'], info:['detail', 'details', 'information', 'infos'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['day', 'club'] },
     cdi:       { names:['CDI', 'Coin CDI'], label:'CDI',
                  cols:{ kind:['rubrique', 'type', 'categorie'], title:['titre', 'livre'], author:['auteur', 'autrice', 'auteurs'], text:['avis', 'resume', 'texte', 'commentaire', 'description'], by:['propose par', 'conseille par', 'eleve', 'lecteur', 'par'], img:['image', 'couverture', 'lien image', 'photo'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['title', 'author'] },
+    bells:     { names:['Sonneries'], label:'Sonneries',
+                 cols:{ day:['jour', 'jours'], name:['cours', 'nom', 'sonnerie', 'periode', 'heure de cours'], start:['debut', 'heure de debut'], end:['fin', 'heure de fin'] }, need:['name', 'start', 'end'] },
     urgent:    { names:['Urgence'], label:'Urgence',
                  cols:{ msg:['message d urgence', 'urgence', 'message urgent', 'alerte'], title:['titre'], kind:['type'], until:['jusqu a', 'fin', 'heure de fin'] }, need:['msg'] },
     gallery:   { names:['Galerie', 'Galerie photos', 'Photos'], label:'Galerie',
                  cols:{ img:['image', 'images', 'photo', 'photos', 'lien', 'liens', 'lien image', 'url'], caption:['legende', 'legendes', 'titre', 'texte', 'description'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['img'] }
   };
-  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', clubs:' club(s)', cdi:' livre(s)', urgent:' message(s) en cours' };
+  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', clubs:' club(s)', cdi:' livre(s)', bells:' cours', urgent:' message(s) en cours' };
+  // titre affiché d'une colonne obligatoire
+  const SHEET_HEADS = { date:'Date', text:'Message', plat:'Plat', title:'Titre', info:'Information', team:'Équipe', points:'Points', day:'Jour', club:'Club', author:'Auteur', msg:'Message d\'urgence', img:'Image', name:'Cours', start:'Début', end:'Fin' };
+  const headName = (key, col) => (key === 'agenda' && col === 'title' ? 'Événement' : key === 'birthdays' && col === 'date' ? 'Date de naissance' : SHEET_HEADS[col] || col);
   // couleurs écrites dans le tableur → thèmes d'affiche
   const THEME_WORDS = [['nuit', ['nuit', 'marine', 'noir', 'sombre']], ['rose', ['rose', 'framboise', 'rouge', 'college']], ['ocean', ['ocean', 'bleu', 'mer']],
     ['foret', ['foret', 'vert']], ['soleil', ['soleil', 'jaune', 'orange']], ['ardoise', ['ardoise', 'gris', 'tableau']], ['blanc', ['blanc', 'clair']]];
@@ -5679,7 +6109,7 @@
     return u;
   }
   const imageUrls = (cell) => (String(cell || '').match(/https?:\/\/[^\s,;]+/g) || []).map(imageUrl).filter(Boolean);
-  const SHEET = { busy:null, next:0 };
+  const SHEET = { busy:null, next:0, miss:{}, checking:'' };
   // « var » et fonctions déclarées : utilisables par le menu et le bandeau dès le chargement de la page
   var sheet = store.json(SHEET_KEY, null);   // { id, at, tabs:{ flash:{ ok, msg, rows }, … } }
 
@@ -5701,7 +6131,8 @@
       else f += c;
     }
     if (f || row.length){ row.push(f); rows.push(row); }
-    return rows.map((r) => r.map((s) => s.trim())).filter((r) => r.some(Boolean));
+    // « line » : numéro de la ligne dans le tableur, pour signaler les erreurs
+    return rows.map((r, i) => { const x = r.map((s) => s.trim()); x.line = i + 1; return x; }).filter((r) => r.some(Boolean));
   }
   const headKey = (h) => fold(h).replace(/[^a-z0-9]+/g, ' ').trim();
   // repère les colonnes d'après la première ligne ; null si les colonnes obligatoires manquent
@@ -5754,52 +6185,93 @@
     if (!map) return null;
     const score = Object.keys(map).length;
     const get = (r, k) => (k in map ? (r[map[k]] || '').trim() : '');
-    const out = [];
+    const out = [], issues = [], menuDays = {};
+    const used = Object.keys(map).map((k) => map[k]);
+    rows[0].forEach((h, i) => { if (h && used.indexOf(i) === -1) issues.push({ line:rows[0].line, why:'colonne « ' + h + ' » non reconnue : elle est ignorée', info:true }); });
     rows.slice(1).forEach((r) => {
+      const cells = used.map((i) => r[i]).filter(Boolean);
+      if (!cells.length) return;
+      const say = (why) => issues.push({ line:r.line, why, what: cells.join(' · ').slice(0, 90) });
+      // date obligatoire
+      const day = (k) => {
+        const raw = get(r, k), x = parseDay(raw), y = new Date().getFullYear();
+        if (!raw) say('date absente ou illisible : écrivez-la comme 24/06/2027');
+        else if (!x) say('date « ' + raw + ' » non comprise : écrivez-la comme 24/06/2027');
+        else if (key !== 'birthdays' && x.y && Math.abs(x.y - y) > 2) say('année ' + x.y + ' : est-ce une faute de frappe ?');
+        return x;
+      };
+      // dates facultatives « Du » / « Au »
+      const span = () => {
+        const o = {};
+        ['from', 'to'].forEach((k) => {
+          const raw = get(r, k), x = parseDay(raw);
+          if (raw && !x) say('date « ' + raw + ' » non comprise (colonne « ' + (k === 'from' ? 'Du' : 'Au') + ' ») : elle est ignorée');
+          o[k] = dayToIso(x);
+        });
+        if (o.from && o.to && o.from > o.to) say('« Du » est après « Au » : cette ligne ne s\'affichera jamais');
+        return o;
+      };
+      const hour = (k) => { const raw = get(r, k), h = parseHM(raw); if (raw && !h) say('heure « ' + raw + ' » non comprise : écrivez-la comme 17h30'); return h; };
+      const pics = () => { const raw = get(r, 'img'), l = imageUrls(raw); if (raw && !l.length) say('image : il faut un lien qui commence par https://'); return l; };
       if (key === 'flash'){
         const text = get(r, 'text');
-        if (text) out.push({ text, from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
+        if (text) out.push(Object.assign({ text }, span())); else say('message vide');
       } else if (key === 'menus'){
-        const date = dayToIso(parseDay(get(r, 'date')));
+        const date = dayToIso(day('date'));
         const plat = [get(r, 'plat'), get(r, 'accomp')].filter(Boolean).join(', ');
         const dessert = [get(r, 'laitage'), get(r, 'dessert')].filter(Boolean).join(' · ');
+        if (date && !(get(r, 'entree') || plat || dessert)) say('aucun plat sur cette ligne');
+        if (date && menuDays[date]) say('deux menus pour le ' + frDate(date) + ' : seul le premier est affiché');
+        menuDays[date] = true;
         if (date && (get(r, 'entree') || plat || dessert)) out.push({ date, entree:get(r, 'entree'), plat, dessert, labels:get(r, 'labels'), allerg:get(r, 'allerg') });
       } else if (key === 'birthdays'){
-        const x = parseDay(get(r, 'date'));
+        const x = day('date');
         const name = [get(r, 'first'), get(r, 'name')].filter(Boolean).join(' ');
+        if (!name) say('nom absent');
         if (x && name) out.push({ id:'sh-' + fold(name).replace(/\W+/g, '') + x.d + '-' + x.m, name, cls:get(r, 'cls'), d:x.d, m:x.m });
       } else if (key === 'viesco'){
-        const date = dayToIso(parseDay(get(r, 'date'))), info = get(r, 'info');
+        const date = dayToIso(day('date')), info = get(r, 'info');
+        if (!info) say('information absente');
         if (date && info) out.push({ date, time:get(r, 'time'), cls:get(r, 'cls'), info, room:get(r, 'room') });
       } else if (key === 'scores'){
         const team = get(r, 'team'), raw = get(r, 'points').replace(/\s|\u00a0|\u202f/g, '');
         // « 1 250 », « 700,5 », et « 1,250 » (séparateur de milliers à l'anglaise)
         const pts = parseFloat(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.'));
+        if (!team) say('équipe absente');
+        else if (!isFinite(pts)) say(raw ? 'points « ' + raw + ' » : il faut un nombre' : 'points absents');
         if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team, points:pts, detail:get(r, 'detail') });
       } else if (key === 'clubs'){
         const c = clubRow(get(r, 'day'), get(r, 'club'), get(r, 'time'), get(r, 'room'), get(r, 'info'));
-        if (c) out.push(Object.assign(c, { from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) }));
+        if (c) out.push(Object.assign(c, span()));
+        else say(!get(r, 'club') ? 'nom du club absent' : 'jour « ' + get(r, 'day') + ' » non compris : écrivez mardi, lundi et jeudi, tous les jours…');
+      } else if (key === 'bells'){
+        const c = bellRow(get(r, 'day'), get(r, 'name'), get(r, 'start'), get(r, 'end'));
+        if (c.why) say(c.why); else out.push(c);
       } else if (key === 'cdi'){
         const title = get(r, 'title');
-        if (title) out.push({ kind:get(r, 'kind'), title, author:get(r, 'author'), text:get(r, 'text'), by:get(r, 'by'), img: imageUrls(get(r, 'img'))[0] || '', from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
+        if (title) out.push(Object.assign({ kind:get(r, 'kind'), title, author:get(r, 'author'), text:get(r, 'text'), by:get(r, 'by'), img: pics()[0] || '', line:r.line }, span())); else say('titre absent');
       } else if (key === 'urgent'){
         const msg = get(r, 'msg');
+        if (!msg) say('message absent : rien ne s\'affiche');
         if (msg) out.push({ msg, title:get(r, 'title'), kind:urgentKind(get(r, 'kind') || get(r, 'title')), untilRaw:get(r, 'until') });
       } else if (key === 'posters'){
         const title = get(r, 'title'), text = get(r, 'text');
-        if (!title && !text) return;
-        out.push({ title, text, foot:get(r, 'foot'), emoji:Array.from(get(r, 'emoji')).slice(0, 4).join(''), theme:themeOf(get(r, 'theme'), out.length), layout:layoutOf(get(r, 'layout')),
-          img: imageUrls(get(r, 'img'))[0] || '', from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
+        if (!title && !text){ say('ni titre ni texte'); return; }
+        out.push(Object.assign({ title, text, foot:get(r, 'foot'), emoji:Array.from(get(r, 'emoji')).slice(0, 4).join(''), theme:themeOf(get(r, 'theme'), out.length), layout:layoutOf(get(r, 'layout')),
+          img: pics()[0] || '', line:r.line }, span()));
       } else if (key === 'gallery'){
-        const from = dayToIso(parseDay(get(r, 'from'))), to = dayToIso(parseDay(get(r, 'to'))), caption = get(r, 'caption');
-        imageUrls(get(r, 'img')).forEach((img) => out.push({ img, caption, from, to }));
+        const d = span(), caption = get(r, 'caption');
+        if (!get(r, 'img')) say('lien de la photo absent');
+        pics().forEach((img) => out.push({ img, caption, from:d.from, to:d.to, line:r.line }));
       } else {
-        const date = dayToIso(parseDay(get(r, 'date')));
+        const date = dayToIso(day('date'));
         const title = get(r, 'title');
-        if (date && title) out.push({ date, time:parseHM(get(r, 'time')), end:parseHM(get(r, 'end')), title, place:get(r, 'place') });
+        if (!title) say('événement absent');
+        if (date && title) out.push({ date, time:hour('time'), end:hour('end'), title, place:get(r, 'place') });
       }
     });
     out.score = score;   // nombre de colonnes reconnues
+    out.issues = issues;
     return out;
   }
 
@@ -5820,6 +6292,13 @@
       return once();
     }
   }
+  function missingCols(head, key){
+    const def = SHEET_TABS[key], keys = head.map(headKey);
+    const seen = (k) => keys.some((h) => def.cols[k].some((a) => h === a || h.indexOf(a + ' ') === 0));
+    const out = def.need.filter((k) => !seen(k)).map((k) => headName(key, k));
+    if (key === 'birthdays' && !seen('name') && !seen('first')) out.push('Nom');
+    return out;
+  }
   // un onglet : on essaie ses noms possibles (Google renvoie le 1er onglet si le nom n'existe pas)
   const gvizUrl = (id, name) => 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(name);
   // first : contenu du 1er onglet (ce que Google renvoie pour un nom d'onglet absent)
@@ -5828,7 +6307,9 @@
     for (const name of SHEET_TABS[key].names){
       const txt = await fetchText(gvizUrl(id, name), 20000);
       if (/^\s*</.test(txt)) throw new Error('non partagé');
-      const rows = sheetRowsFrom(key, parseCsv(txt));
+      const csv = parseCsv(txt), rows = sheetRowsFrom(key, csv);
+      // l'onglet existe (ce n'est pas le 1er, renvoyé à la place d'un absent), mais une colonne obligatoire manque
+      if (!rows && first !== null && txt !== first && csv.length) SHEET.miss[key] = missingCols(csv[0], key);
       if (!rows) continue;
       if (first === null || txt !== first) return rows;
       // le 1er onglet : peut-être le bon, peut-être renvoyé à la place d'un onglet absent
@@ -5854,6 +6335,7 @@
       let first = null;
       try{ first = await fetchText(gvizUrl(id, '~ onglet absent ~'), 20000); }catch(e){ first = null; }
       SHEET.first = first;
+      SHEET.miss = {};
       const got = {};
       await Promise.all(Object.keys(SHEET_TABS).map(async (k) => {
         try{ got[k] = await loadSheetTab(id, k, first); }catch(err){ got[k] = err; }
@@ -5865,13 +6347,15 @@
       Object.keys(SHEET_TABS).forEach((k) => {
         try{
           if (got[k] instanceof Error) throw got[k];
-          const rows = got[k] ? got[k].slice() : null;
-          tabs[k] = rows ? { ok:true, rows } : { ok:null, rows:[], msg:'onglet « ' + SHEET_TABS[k].names[0] + ' » absent ou colonnes non reconnues' };
+          const rows = got[k] ? got[k].slice() : null, miss = SHEET.miss[k];
+          tabs[k] = rows ? { ok:true, rows, issues:got[k].issues || [] } : miss && miss.length ? { ok:null, rows:[], msg:'colonne obligatoire introuvable', issues:[{ line:1, why:'colonne obligatoire introuvable : ' + miss.map((m) => '« ' + m + ' »').join(', ') + '. Vérifiez les titres de la première ligne', tab:true }] } : { ok:null, rows:[], msg:'onglet « ' + SHEET_TABS[k].names[0] + ' » absent ou colonnes non reconnues' };
         }catch(err){
-          tabs[k] = { ok:false, rows: (prev && prev.tabs[k] && prev.tabs[k].rows) || [], msg: sheetErr(err) };
+          tabs[k] = { ok:false, rows: (prev && prev.tabs[k] && prev.tabs[k].rows) || [], issues: (prev && prev.tabs[k] && prev.tabs[k].issues) || [], msg: sheetErr(err) };
         }
       });
-      sheet = { id, at: Date.now(), tabs };
+      // 1er onglet que rien ne reconnaît : sans doute une première ligne sans titres de colonnes
+      const top = !owner && first && !/^\s*</.test(first) ? parseCsv(first)[0] : null;
+      sheet = { id, at: Date.now(), tabs, top: top ? top.filter(Boolean).slice(0, 8).join(', ').slice(0, 120) : '' };
       store.setJson(SHEET_KEY, sheet);
       SHEET.busy = null;
       onSheetChanged();
@@ -5905,6 +6389,80 @@
     });
     box.appendChild(el('p', 'hint', 'Lu à ' + new Date(sheet.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ', puis toutes les 10 minutes.'));
   }
+  /* ---------- Contrôle du tableur : lignes à corriger, colonnes, images ---------- */
+  const SHEET_IMG = ['posters', 'gallery', 'cdi'];
+  function sheetIssues(){
+    if (!sheet || !sheet.tabs || sheet.id !== sheetId(S.sheet.url)) return [];
+    const out = [];
+    if (sheet.top) out.push({ tab:'Premier onglet', line:1, why:'aucune rubrique reconnue. La première ligne doit contenir les titres des colonnes (voir « Onglets et colonnes reconnus »)', what:sheet.top });
+    Object.keys(SHEET_TABS).forEach((k) => {
+      const t = sheet.tabs[k];
+      if (!t) return;
+      (t.issues || []).forEach((i) => out.push({ tab:SHEET_TABS[k].label, line:i.line, why:i.why, what:i.what || '', info:!!i.info }));
+      if (SHEET_IMG.indexOf(k) !== -1) t.rows.forEach((r) => { if (imgBad(r.img)) out.push({ tab:SHEET_TABS[k].label, line:r.line, why:'image inaccessible : dans Google Drive, partagez le fichier avec « Tous les utilisateurs disposant du lien », ou vérifiez le lien', what:r.title || r.caption || r.img }); });
+    });
+    return out;
+  }
+  const issueText = (i) => i.tab + (i.line ? ', ligne ' + i.line : '') + ' : ' + i.why + (i.what ? ' (' + i.what + ')' : '');
+  function sheetImages(){
+    const t = isoDate(new Date()), seen = {};
+    return SHEET_IMG.reduce((a, k) => a.concat(sheetRows(k)), []).filter((r) => r.img && (!r.to || r.to >= t) && !seen[r.img] && (seen[r.img] = true)).map((r) => r.img);
+  }
+  async function checkSheetImages(){
+    const todo = sheetImages(), all = todo.length;
+    let ko = 0, n = 0;
+    const worker = async () => { while (todo.length){ const u = todo.shift(); if (!await loadImg(u, 20000)) ko++; n++; SHEET.checking = 'Vérification des images : ' + n + ' sur ' + all + '…'; renderSheetIssues(); } };
+    SHEET.checking = 'Vérification des images…';
+    renderSheetIssues();
+    await Promise.all([worker(), worker(), worker()]);
+    SHEET.checking = '';
+    renderSheetIssues();
+    renderPlaylist();
+    toast(ko ? ko + ' image(s) inaccessible(s) sur ' + all + '.' : 'Les ' + all + ' image(s) s\'affichent bien.', ko ? { type:'error', timeout:7000 } : {});
+  }
+  function copyText(txt, done){
+    const old = () => {
+      const a = el('textarea');
+      a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0';
+      document.body.appendChild(a); a.select();
+      let ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      a.remove();
+      toast(ok ? done : 'Copie impossible : sélectionnez le texte à la main.', ok ? {} : { type:'error' });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast(done), old); else old();
+  }
+  function renderSheetIssues(){
+    const list = sheetIssues(), bad = list.filter((i) => !i.info), n = bad.length;
+    $('sheetBadge').hidden = $('sheetWarn').hidden = !n;
+    $('sheetBadge').textContent = n;
+    $('sheetWarn').textContent = '⚠ Tableur : ' + n + ' ligne' + (n > 1 ? 's' : '') + ' à corriger';
+    const box = $('sheetIssues');
+    box.innerHTML = '';
+    if (!sheet || !sheetId(S.sheet.url) || sheet.id !== sheetId(S.sheet.url)) return;
+    box.appendChild(n ? el('b', null, '⚠ ' + n + ' ligne' + (n > 1 ? 's' : '') + ' à corriger dans le tableur') : el('p', 'hint ok', '✓ Aucune erreur de saisie trouvée.'));
+    if (list.length){
+      const l = el('div', 'si-list');
+      let tab = '';
+      list.slice(0, 80).forEach((i) => {
+        if (i.tab !== tab){ tab = i.tab; l.appendChild(el('div', 'si-tab', tab)); }
+        const r = el('div', 'si-row' + (i.info ? ' info' : ''));
+        r.appendChild(el('b', null, (i.info ? 'ℹ ' : '') + (i.line ? 'Ligne ' + i.line : '') + ' : '));
+        r.appendChild(document.createTextNode(i.why + (/[?…]$/.test(i.why) ? '' : '.')));
+        if (i.what) r.appendChild(el('small', null, i.what));
+        l.appendChild(r);
+      });
+      box.appendChild(l);
+    }
+    const row = el('div', 'btn-row'), imgs = sheetImages().length;
+    const btn = (t, run) => { const b = el('button', 'btn btn-sm', t); b.type = 'button'; b.addEventListener('click', run); row.appendChild(b); return b; };
+    if (imgs) btn(SHEET.checking || '🖼 Vérifier les ' + imgs + ' image(s)', checkSheetImages).disabled = !!SHEET.checking;
+    if (n) btn('📋 Copier la liste', () => copyText('Tableur de la vitrine, à corriger :\n' + bad.map((i) => '- ' + issueText(i)).join('\n'), 'Liste copiée.'));
+    if (row.children.length) box.appendChild(row);
+    if (n) box.appendChild(el('p', 'hint', 'Corrigez dans le tableur, puis cliquez sur « Lire » pour revérifier tout de suite.'));
+  }
+  $('sheetWarn').addEventListener('click', () => { openDrawer('sheet'); setTimeout(() => $('sheetIssues').scrollIntoView({ block:'center' }), 80); });
+
   function renderSheetNotes(){
     const n = (k) => sheetRows(k).length;
     const set = (id, txt) => { const e = $(id); if (e){ e.textContent = txt; e.hidden = !txt; } };
@@ -5916,7 +6474,10 @@
   function onSheetChanged(){
     sheetSvc();
     renderSheetStatus();
+    renderSheetIssues();
     renderSheetNotes();
+    updateBell();
+    renderBellsInfo();
     rot.canteen.sig = ''; rot.canteen.next = 0;
     rot.birthday.sig = ''; rot.birthday.next = 0;
     buildTicker();
@@ -7238,7 +7799,7 @@
     ['canteen', 'Menu du jour'], ['weather', 'Météo détaillée'], ['countdown', 'Compte à rebours des vacances'], ['birthday', 'Anniversaires du jour'],
     ['agenda', 'Agenda du collège'], ['viesco', 'Vie scolaire (absences, salles)'], ['bus', 'Prochains bus'], ['sheetposters', 'Affiches du tableur'],
     ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1'], ['weekmenu', 'Menus de la semaine'], ['quiz', 'Quiz du jour'],
-    ['onthisday', 'Ça s\'est passé aujourd\'hui'], ['person', 'Femme ou homme de la semaine'], ['clubs', 'Clubs du midi'], ['cdi', 'Coin CDI']
+    ['onthisday', 'Ça s\'est passé aujourd\'hui'], ['person', 'Femme ou homme de la semaine'], ['clubs', 'Clubs du midi'], ['cdi', 'Coin CDI'], ['brevet', 'Coin brevet (3e)']
   ];
   var W = null;
   const wizard = $('wizard');
@@ -7342,7 +7903,7 @@
         const r = wizRow('Choisir l\'arrêt de bus juste après', wizSwitch(W.bus, (v) => { W.bus = v; }));
         b.appendChild(r);
       }
-      p('Pensez à la « Sauvegarde complète » (Réglages › Diaporama) une fois vos photos et affiches ajoutées.');
+      p('Pensez à la « Sauvegarde complète » (Réglages › Système) une fois vos photos et affiches ajoutées.');
     }
   }
   function wizCheck(){
@@ -7369,7 +7930,9 @@
       S.sleep.wedShort = w.wedShort; S.sleep.wedEnd = w.wedEnd; S.sleep.holidays = w.holidays;
     }
     store.setJson(SETTINGS_KEY, S);
+    if (w.bus) S.simple = false;   // le choix de l'arrêt est dans les réglages complets
     syncControls();
+    applyMode();
     applySettings();
     updateSleep();
     for (const s of WIZ_SPECIALS){
@@ -7461,6 +8024,7 @@
      ===================================================================== */
   async function init(){
     syncControls();
+    applyMode();
     applySettings();
     fitFrame();
     updateSpecialButtons();
@@ -7513,6 +8077,7 @@
     $('sheetModel').href = CONFIG.sheetModel;
     $('helpSheet').href = CONFIG.helpSheet;
     sheetSvc();
+    renderSheetIssues();
     renderSheetNotes();
     refreshAgenda(true);
     renderUpdateInfo();

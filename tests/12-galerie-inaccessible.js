@@ -20,6 +20,7 @@ const CORS = { 'access-control-allow-origin':'*', 'content-type':'text/csv; char
   await page.setInputFiles('#fileInput', [M + 'photo1.jpg']);
   await page.waitForTimeout(500);
   await page.click('#settingsBtn'); await page.click('[data-tab="show"]');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="gallery"]');
   await page.click('#drawerClose');
   console.log('avant : vignettes =', await page.$$eval('.thumb', (t) => t.map((x) => x.querySelector('.thumb-name').textContent + (x.querySelector('.thumb-flag') ? ' (' + x.querySelector('.thumb-flag').textContent + ')' : '')).join(' | ')));

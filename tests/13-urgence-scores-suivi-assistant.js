@@ -75,8 +75,11 @@ const thumbs = (page) => page.$$eval('.thumb', (t) => t.map((x) => x.querySelect
     await page.waitForTimeout(2500);
     console.log('A. état tableur =', await text(page, '#sheetStatus'));
     await page.click('[data-tab="show"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="canteen"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="viesco"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="scores"]');
     await page.click('#drawerClose');
     await page.waitForTimeout(500);
@@ -218,6 +221,7 @@ const thumbs = (page) => page.$$eval('.thumb', (t) => t.map((x) => x.querySelect
     // diapos : météo + compte à rebours + anniversaires + 1 image
     await page.click('#settingsBtn');
     await page.click('[data-tab="show"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     for (const s of ['countdown', 'birthday', 'agenda']) await page.click('[data-special="' + s + '"]');
     await page.click('#drawerClose');
     await page.setInputFiles('#fileInput', [__dirname + '/fichiers/photo1.jpg', __dirname + '/fichiers/photo2.jpg']);

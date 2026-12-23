@@ -115,7 +115,9 @@ const thumbs = (page) => page.$$eval('.thumb', (t) => t.map((x) => x.querySelect
     await page.click('#sheetLoad');
     await page.waitForTimeout(2000);
     await page.click('[data-tab="show"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="viesco"]');
+    await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
     await page.click('[data-special="scores"]');
     await page.click('#drawerClose');
     await page.click('.thumb:nth-child(1)'); await page.waitForTimeout(1200);

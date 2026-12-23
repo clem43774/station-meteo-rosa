@@ -87,8 +87,11 @@ const fr = (d) => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFu
   await page.screenshot({ path: OUT + '84-tableur.png' });
   console.log('bandeau =', (await text('.ticker-copy') || '').slice(0, 300));
   await page.click('[data-tab="show"]');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="canteen"]');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="agenda"]');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="birthday"]');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);

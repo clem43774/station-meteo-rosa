@@ -81,6 +81,7 @@ const CORS = { 'access-control-allow-origin':'*' };
   if (malines) await malines.click();
   await page.waitForTimeout(4000);
   console.log('arrêts choisis =', await page.$$eval('#busStops .bd-item', (r) => r.map((x) => x.textContent.replace('✕', '')).join(' | ')));
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   for (const t of ['countdown', 'bus']) await page.click('[data-special="' + t + '"]');
   await page.waitForTimeout(2500);
   console.log('lignes connues =', await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('rosaTv2Settings')).bus.lines).map(([k, v]) => k + '=' + v.n + ' ' + v.c).join(', ')));

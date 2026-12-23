@@ -44,6 +44,7 @@ const CORS = { 'access-control-allow-origin':'*' };
   await page.waitForTimeout(1500);
   await page.click('#settingsBtn');
   await page.click('[data-tab="show"]');
+  await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
   await page.click('[data-special="bus"]');
   await page.waitForTimeout(6000);
   const text = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerText : null; }, sel);
