@@ -45,6 +45,14 @@ ONGLETS = [
         ['Défi lecture', '4eC', 1410, 'meilleure progression'],
         ['Défi lecture', '6eA', 980, ''],
     ]),
+    ('Clubs', ['Jour', 'Club', 'Heure', 'Salle', 'Détail', 'Du', 'Au'], [20, 26, 15, 16, 40, 13, 13], [
+        ['Mardi', 'Club échecs', '12h30-13h20', 'Salle 14', 'Débutants bienvenus', '', ''],
+        ['Lundi et jeudi', 'Chorale', '12h45', 'Salle de musique', '', '', ''],
+    ]),
+    ('CDI', ['Rubrique', 'Titre', 'Auteur', 'Avis', 'Proposé par', 'Image', 'Du', 'Au'], [20, 32, 26, 60, 16, 40, 13, 13], [
+        ['Livre de la semaine', 'Vingt Mille Lieues sous les mers', 'Jules Verne', 'Une aventure au fond des océans, à bord du sous-marin du capitaine Nemo.', '', '', '04/01/2027', '10/01/2027'],
+        ['Coup de cœur', 'Le Petit Prince', 'Antoine de Saint-Exupéry', "Court, drôle et touchant : on peut le relire à tout âge.", 'Léa, 5eB', '', '', ''],
+    ]),
     # vide exprès : une ligne remplie = message plein écran sur la TV en moins d'une minute
     ('Urgence', ["Message d'urgence", 'Titre', 'Type', "Jusqu'à"], [60, 24, 16, 14], []),
 ]
@@ -53,6 +61,10 @@ NOTES = {
                "(en moins d'une minute, même en veille). Effacer la ligne pour l'arrêter.\n"
                "Type : exercice, abri (mise à l'abri), évacuation ou info.\n"
                "Jusqu'à : heure de fin facultative (ex. 10:30) ; sans heure de fin, le message s'arrête seul au bout de 12 h.",
+    'Clubs': "Jour : mardi, lundi et jeudi, du lundi au vendredi ou tous les jours. "
+             "La diapo montre les clubs du jour, puis à partir de 14 h ceux du prochain jour de cours.",
+    'CDI': "Rubrique : livre de la semaine, nouveauté ou coup de cœur.\n"
+           "Image : lien vers la couverture (facultatif). Pour un élève, le prénom et la classe suffisent.",
     'Vie scolaire': "Absences, cours déplacés, changements de salle. Affiché le jour même "
                     "(et la veille à partir de midi sur la diapo). Évitez les noms des professeurs.",
 }

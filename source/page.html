@@ -599,6 +599,53 @@
   .thumb-icon.weekmenu{ background:linear-gradient(135deg,#3a2709,#14110b); }
   .thumb-icon.quiz{ background:linear-gradient(135deg,#4a2470,#0d0a14); }
   .frame[data-slide="weekmenu"] .canteen-card,.frame[data-slide="weekmenu"] .culture-card,.frame[data-slide="weekmenu"] .birthday-card,.frame[data-slide="quiz"] .canteen-card,.frame[data-slide="quiz"] .culture-card,.frame[data-slide="quiz"] .birthday-card{ display:none; }
+  .thumb-icon.onthisday{ background:linear-gradient(135deg,#5a3a1c,#120c07); }
+  .thumb-icon.person{ background:linear-gradient(135deg,#8c2347,#14070d); }
+  .thumb-icon.clubs{ background:linear-gradient(135deg,#12603f,#06130d); }
+  .thumb-icon.cdi{ background:linear-gradient(135deg,#1f4f7a,#070f17); }
+  .frame[data-slide="onthisday"] .canteen-card,.frame[data-slide="onthisday"] .culture-card,.frame[data-slide="onthisday"] .birthday-card,.frame[data-slide="person"] .canteen-card,.frame[data-slide="person"] .culture-card,.frame[data-slide="person"] .birthday-card,.frame[data-slide="clubs"] .canteen-card,.frame[data-slide="clubs"] .culture-card,.frame[data-slide="clubs"] .birthday-card,.frame[data-slide="cdi"] .canteen-card,.frame[data-slide="cdi"] .culture-card,.frame[data-slide="cdi"] .birthday-card{ display:none; }
+  .duo-head{ font-family:var(--font-display); font-size:2.4em; line-height:1.05; text-align:center; }
+  /* Ça s'est passé un… */
+  .otd-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.2em; padding:3em 6em; background:radial-gradient(ellipse at 50% 0%, #5a3a1c 0%, #22160c 50%, #0c0907 100%); }
+  .otd-ev{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:2.4em; align-items:center; width:100%; max-width:84em; }
+  .otd-y{ font-family:var(--font-display); font-size:7em; line-height:1; color:var(--accent); white-space:nowrap; }
+  .otd-y small{ display:block; font-family:inherit; font-size:.24em; line-height:1.3; color:#fff; opacity:.8; margin-top:.4em; }
+  .otd-t{ font-size:3em; font-weight:700; line-height:1.25; }
+  .otd-slide.two{ gap:1.8em; } .otd-slide.two .otd-y{ font-size:5em; } .otd-slide.two .otd-t{ font-size:2.4em; }
+  /* Personnalité de la semaine */
+  .per-slide{ display:grid; grid-template-columns:24em minmax(0,1fr); gap:4em; align-items:center; padding:3em 5em; background:radial-gradient(ellipse at 20% 30%, #8c2347 0%, #330e1c 50%, #0e060a 100%); }
+  .per-badge{ display:grid; place-items:center; width:24em; height:24em; border-radius:50%; background:rgba(255,255,255,.1); border:.35em solid var(--accent); }
+  .per-badge span{ font-size:11em; line-height:1; }
+  .per-sub{ font-size:1.7em; font-weight:700; color:var(--accent); }
+  .per-name{ font-family:var(--font-display); font-size:4.4em; line-height:1.05; margin:.1em 0; }
+  .per-job{ font-size:1.8em; opacity:.85; }
+  .per-text{ font-size:2.15em; line-height:1.35; margin-top:.8em; }
+  .per-plus{ font-size:1.9em; line-height:1.3; font-weight:700; margin-top:.9em; padding:.6em .9em; border-radius:.5em; background:rgba(255,255,255,.12); }
+  /* Clubs du jour */
+  .cl-slide{ display:flex; flex-direction:column; gap:1.8em; padding:2.6em 4em 2.2em; background:radial-gradient(ellipse at 50% 0%, #12603f 0%, #0a2a1d 50%, #06100c 100%); }
+  .cl-grid{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(var(--c,2), minmax(0,1fr)); gap:1.3em; align-content:center; }
+  .cl-card{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:.2em 1.3em; align-items:center; padding:1.2em 1.4em; border-radius:1em; background:rgba(255,255,255,.09); }
+  .cl-ic{ font-size:3.6em; line-height:1; }
+  .cl-name{ font-size:2.3em; font-weight:800; line-height:1.15; overflow-wrap:break-word; }
+  .cl-when{ font-size:1.65em; font-weight:700; color:#8ff0bd; margin-top:.15em; }
+  .cl-info{ font-size:1.4em; opacity:.85; margin-top:.15em; }
+  .cl-grid.many .cl-card{ padding:.75em 1.1em; font-size:.84em; }
+  /* Coin CDI */
+  .cdi-page{ position:absolute; top:0; left:0; right:0; bottom:0; display:grid; grid-template-columns:23em minmax(0,1fr); gap:4.5em; align-items:center; padding:3em 6em; background:radial-gradient(ellipse at 15% 20%, #1f4f7a 0%, #0f2438 50%, #070d14 100%); }
+  .cdi-cover{ width:23em; height:33em; border-radius:.7em; background:#c8553d center/cover no-repeat; box-shadow:0 1.2em 3em rgba(0,0,0,.5); display:flex; flex-direction:column; justify-content:space-between; padding:2em 1.6em; overflow:hidden; }
+  .cdi-cover.pic{ background-color:transparent; background-size:contain; box-shadow:none; }
+  .cdi-cover b{ font-family:var(--font-display); font-weight:400; font-size:2.5em; line-height:1.12; overflow-wrap:break-word; display:-webkit-box; -webkit-line-clamp:7; -webkit-box-orient:vertical; overflow:hidden; }
+  .cdi-cover i{ font-style:normal; font-size:1.5em; opacity:.9; }
+  .cdi-kind{ font-size:1.9em; font-weight:800; color:var(--accent); }
+  .cdi-title{ font-family:var(--font-display); font-size:3.8em; line-height:1.08; margin:.25em 0 .15em; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .cdi-author{ font-size:2em; opacity:.85; }
+  .cdi-text{ font-size:2.1em; line-height:1.38; margin-top:1em; display:-webkit-box; -webkit-line-clamp:7; -webkit-box-orient:vertical; overflow:hidden; }
+  .cdi-by{ font-size:1.8em; font-weight:700; margin-top:1em; }
+  .frame.far .cl-info{ font-size:1.7em; } .frame.far .cl-when{ font-size:1.85em; } .frame.far .otd-t{ font-size:3.3em; } .frame.far .otd-slide.two .otd-t{ font-size:2.6em; } .frame.far .per-text{ font-size:2.35em; } .frame.far .cdi-text{ font-size:2.4em; -webkit-line-clamp:6; }
+  /* Import des menus, modèles d'affiches */
+  .mi-list{ display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto; margin:8px 0; }
+  .mi-day{ border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:13px; line-height:1.4; }
+  .mi-day b{ display:block; } .mi-day small{ color:var(--dim); }
   .wm-slide{ gap:1.6em; padding:2em 3em; }
   .wm-slide .cs-title{ font-size:3.2em; }
   .wm-grid{ display:grid; grid-template-columns:repeat(var(--n,5), minmax(0,1fr)); gap:1.1em; width:100%; flex:1; min-height:0; max-height:32em; }
@@ -628,7 +675,7 @@
   .reveal .qz-bar{ visibility:hidden; }
   .reveal .qz-info{ opacity:1; }
   /* l'alerte est en haut, au centre : les diapos à titre descendent d'autant */
-  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
+  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide,.frame.has-alert .otd-slide,.frame.has-alert .per-slide,.frame.has-alert .cl-slide,.frame.has-alert .cdi-page{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
   .frame.has-alert .slide-html .l1-head{ min-height:0; }
   /* gros caractères : les petits textes des diapos */
   .frame.far .l1-row{ font-size:1.25em; line-height:1.15; } .frame.far .l1-row.hdr{ font-size:1em; } .frame.far .l1-match{ font-size:1.18em; line-height:1.15; }
@@ -902,6 +949,38 @@
                 <p class="hint" id="quizInfo"></p>
               </details>
               <div class="special">
+                <span class="sp-icon">🕰️</span>
+                <span class="sp-text">Ça s'est passé aujourd'hui<small>Un événement marquant à la date du jour, de septembre à début juillet. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="onthisday">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🌟</span>
+                <span class="sp-text">Femme ou homme de la semaine<small>Une personnalité par semaine, en commençant par Rosa Luxemburg. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="person">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🎲</span>
+                <span class="sp-text">Clubs du midi<small>Les clubs du jour ; à partir de 14 h, ceux du prochain jour de cours.</small></span>
+                <button class="btn btn-sm" type="button" data-special="clubs">Ajouter</button>
+              </div>
+              <details class="quiz-own">
+                <summary>Clubs : les saisir ici</summary>
+                <p class="hint">Un par ligne : <b>Jour ; Club ; Heure ; Salle ; Détail</b>. Le jour peut être « mardi », « lundi et jeudi » ou « tous les jours ». Vous pouvez aussi remplir l'onglet « Clubs » du tableur partagé.</p>
+                <textarea class="field plain" id="sClubsOwn" rows="4" data-bind="clubs.own" placeholder="Mardi ; Club échecs ; 12h30-13h20 ; Salle 14 ; Débutants bienvenus"></textarea>
+                <p class="hint" id="clubsInfo"></p>
+              </details>
+              <div class="special">
+                <span class="sp-icon">📚</span>
+                <span class="sp-text">Coin CDI<small>Livre de la semaine, nouveautés, coups de cœur : une page par livre.</small></span>
+                <button class="btn btn-sm" type="button" data-special="cdi">Ajouter</button>
+              </div>
+              <details class="quiz-own">
+                <summary>Coin CDI : saisir les livres ici</summary>
+                <p class="hint">Un par ligne : <b>Rubrique ; Titre ; Auteur ; Avis ; Proposé par</b>. Rubriques : livre de la semaine, nouveauté, coup de cœur. Pour une image de couverture ou des dates, utilisez l'onglet « CDI » du tableur partagé.</p>
+                <textarea class="field plain" id="sCdiOwn" rows="4" data-bind="cdi.own" placeholder="Coup de cœur ; Le Petit Prince ; Antoine de Saint-Exupéry ; Un livre court et très beau ; Léa, 5eB"></textarea>
+                <p class="hint" id="cdiInfo"></p>
+              </details>
+              <div class="special">
                 <span class="sp-icon">🌤️</span>
                 <span class="sp-text">Météo détaillée<small>Maintenant, heure par heure et sur 5 jours.</small></span>
                 <button class="btn btn-sm" type="button" data-special="weather">Ajouter</button>
@@ -1113,6 +1192,13 @@
               <p class="hint">Pictogrammes automatiques : écrivez « bio », « végétarien », « fait maison » ou « local » dans un plat. Les allergènes et les mentions « porc / sans porc » se mettent dans le tableur partagé (colonnes « Pictos » et « Allergènes » de l'onglet Menus).</p>
             </div>
             <div class="section">
+              <h3>Coller les menus du mois</h3>
+              <p class="hint">Copiez le menu depuis un tableur, un document Word, un mail ou un PDF et collez-le ici : la page range les plats par jour, puis vous montre le résultat avant d'enregistrer. Écrivez les jours (« Lundi 4 janvier ») puis les plats, un par ligne ; un tableau avec un jour par colonne ou par ligne fonctionne aussi.</p>
+              <textarea class="field plain" id="miText" rows="6" placeholder="Lundi 4 janvier&#10;Carottes râpées&#10;Poulet rôti, haricots verts&#10;Pomme&#10;&#10;Mardi 5 janvier&#10;…"></textarea>
+              <div class="btn-row"><button class="btn btn-sm btn-accent" type="button" id="miRead">Lire les menus</button><button class="btn btn-sm btn-ghost" type="button" id="miClear" hidden>Annuler</button></div>
+              <div id="miResult" aria-live="polite"></div>
+            </div>
+            <div class="section">
               <h3>Semaines déjà remplies</h3>
               <div class="chips" id="weekChips"></div>
             </div>
@@ -1155,6 +1241,7 @@
                 <li>Bouton « Partager » › Accès général : <b>Tous les utilisateurs disposant du lien</b>, rôle <b>Lecteur</b>. Pour modifier, ajoutez vos collègues comme éditeurs.</li>
                 <li>« Copier le lien » et collez-le ici :</li>
               </ol>
+              <p class="hint">Pour vos collègues : <a id="helpSheet" target="_blank" rel="noopener">la fiche d'une page à imprimer</a> (affiches, menus, message d'urgence).</p>
               <div class="row"><input class="field" id="sheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="sheetLoad">Lire</button></div>
               <div class="sheet-status" id="sheetStatus"></div>
               <details class="sheet-help">
@@ -1169,6 +1256,8 @@
                   <tr><td>Galerie</td><td><b>Image</b> · Légende · Du · Au <small>(un lien par ligne, ou plusieurs liens dans la même case)</small></td></tr>
                   <tr><td>Vie scolaire</td><td><b>Date</b> · Heure · Classe · <b>Information</b> · Salle <small>(ex. : 5eB · 8h-10h · Pas de cours de mathématiques)</small></td></tr>
                   <tr><td>Scores</td><td>Concours · <b>Équipe</b> · <b>Points</b> · Détail <small>(une page de classement par concours)</small></td></tr>
+                  <tr><td>Clubs</td><td><b>Jour</b> · <b>Club</b> · Heure · Salle · Détail · Du · Au <small>(jour : mardi, lundi et jeudi, tous les jours…)</small></td></tr>
+                  <tr><td>CDI</td><td>Rubrique · <b>Titre</b> · <b>Auteur</b> · Avis · Proposé par · Image · Du · Au <small>(rubrique : livre de la semaine, nouveauté ou coup de cœur)</small></td></tr>
                   <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter ; sans heure de fin, arrêt seul au bout de 12 h)</small></td></tr>
                 </table>
                 <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
@@ -1285,6 +1374,7 @@
     <div class="modal-head"><h2 id="posterTitleH">Créer une affiche</h2><button class="icon-btn" type="button" id="posterClose" title="Fermer">✕</button></div>
     <div class="poster-editor">
       <div class="poster-form">
+        <div id="pModelsRow"><span class="lbl">Partir d'un modèle (complétez ensuite les parties entre crochets)</span><div class="chips" id="pModels" style="margin-top:6px"></div></div>
         <div class="row"><label for="pTitle">Titre</label><input class="field" id="pTitle" type="text" maxlength="120" placeholder="Ex. : Portes ouvertes" autocomplete="off"></div>
         <label class="lbl" for="pText">Texte</label>
         <textarea class="field plain" id="pText" rows="4" maxlength="700" placeholder="Ex. : Venez découvrir le collège, ses classes et ses projets."></textarea>
@@ -1356,6 +1446,7 @@
     // dernière version publiée de la page (mises à jour) et modèle de tableur
     pageUrl: 'https://raw.githubusercontent.com/clem43774/station-meteo-rosa/main/vitrine.html',
     pageDownload: 'https://github.com/clem43774/station-meteo-rosa/raw/main/vitrine.html',
+    helpSheet: 'https://github.com/clem43774/station-meteo-rosa/raw/main/fiche-vitrine.pdf',
     sheetModel: 'https://github.com/clem43774/station-meteo-rosa/raw/main/modele-tableur-vitrine.xlsx',
     espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
     espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
@@ -1381,10 +1472,14 @@
     scores:   ['Tableau des scores', 12],
     viesco:   ['Vie scolaire', 12],
     weekmenu: ['Menus de la semaine', 15],
-    quiz:     ['Quiz du jour', 20]
+    quiz:     ['Quiz du jour', 20],
+    onthisday:['Ça s\'est passé aujourd\'hui', 15],
+    person:   ['Femme ou homme de la semaine', 20],
+    clubs:    ['Clubs du midi', 15],
+    cdi:      ['Coin CDI', 15]
   };
   // diapos faites de plusieurs pages qui se succèdent
-  const PAGED = { sheetposters:true, gallery:true, scores:true };
+  const PAGED = { sheetposters:true, gallery:true, scores:true, cdi:true };
 
   // [français, anglais, espagnol, allemand]
   const VOCAB = /*__VOCAB__*/[];
@@ -1392,6 +1487,10 @@
   const CAPITALS = /*__CAPITALS__*/[];
   // [matière, question, bonne réponse, 3 mauvaises réponses, le saviez-vous]
   const QUIZ = /*__QUIZ__*/[];
+  // [« mois-jour », année (négative : avant J.-C.), événement]
+  const HISTORY = /*__HISTORY__*/[];
+  // [nom, dates, activité, émoji, présentation, à retenir] ; une par semaine, dans l'ordre
+  const PEOPLE = /*__PEOPLE__*/[];
 
   const WEATHER_CODES = {
     0:['☀️','Ciel dégagé'], 1:['🌤️','Plutôt dégagé'], 2:['⛅','Partiellement nuageux'], 3:['☁️','Couvert'],
@@ -1557,6 +1656,8 @@
     weatherTips: true,
     decor: 'auto',
     quiz: { own:'' },
+    clubs: { own:'' },
+    cdi: { own:'' },
     farRead: false,
     autoReload: true
   };
@@ -1752,6 +1853,9 @@
     if (sl) return sl;
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
     if (item.type === 'weekmenu' && weekMenu().days.length < 2) return { ok:false, why:'Moins de 2 menus cette semaine' };
+    if (item.type === 'onthisday' && !historyOn(today).length) return { ok:false, why:'Rien à raconter à cette date' };
+    if (item.type === 'clubs' && !clubsView().rows.length) return { ok:false, why: allClubs().length ? 'Pas de club à annoncer' : 'Aucun club saisi' };
+    if (item.type === 'cdi' && !cdiNow().length) return { ok:false, why:'Aucun livre en cours' };
     if (item.type === 'countdown' && !holidayCountdown() && !eventCountdowns().length) return { ok:false, why: calendar ? 'Rien à décompter' : 'Calendrier indisponible' };
     if (item.type === 'bus'){
       if (!S.bus.stops.length) return { ok:false, why:'Aucun arrêt choisi' };
@@ -1851,6 +1955,7 @@
     if (type === 'weather' && !wx) updateWeather();
     if ((type === 'viesco' || type === 'scores') && !sheetRows(type).length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'viesco' ? 'Vie scolaire' : 'Scores') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
     if ((type === 'sheetposters' || type === 'gallery') && !sheetRows(type === 'gallery' ? 'gallery' : 'posters').length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'gallery' ? 'Galerie' : 'Affiches') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
+    if ((type === 'clubs' && !allClubs().length) || (type === 'cdi' && !cdiNow().length)) toast('Diapo ajoutée : remplissez la liste juste en dessous, ou l\'onglet « ' + (type === 'clubs' ? 'Clubs' : 'CDI') + ' » du tableur partagé.', { timeout:8000 });
     if (type === 'birthday' && !allBirthdays().length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
     if (wasEmpty && S.autoPlay) play();
     else if (wasEmpty) showSlide(firstEligible(), false);
@@ -1981,7 +2086,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓', onthisday:'🕰️', person:'🌟', clubs:'🎲', cdi:'📚' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2151,7 +2256,7 @@
     $('itemDurRow').hidden = item.type === 'video';
     $('itemPosterRow').hidden = item.type !== 'poster';
     $('itemDur').value = PAGED[item.type] ? perPage(item) : durationOf(item);
-    document.querySelector('label[for="itemDur"]').textContent = item.type === 'gallery' ? 'Durée de chaque photo' : item.type === 'sheetposters' ? 'Durée de chaque affiche' : "Durée d'affichage";
+    document.querySelector('label[for="itemDur"]').textContent = item.type === 'gallery' ? 'Durée de chaque photo' : item.type === 'sheetposters' ? 'Durée de chaque affiche' : item.type === 'cdi' ? 'Durée de chaque livre' : "Durée d'affichage";
     $('itemOn').checked = item.enabled !== false;
     $('itemFrom').value = item.from || '';
     $('itemTo').value = item.to || '';
@@ -2360,6 +2465,9 @@
     else if (type === 'agenda') renderAgendaSlide(layer);
     else if (type === 'viesco') renderViescoSlide(layer);
     else if (type === 'weekmenu') renderWeekMenuSlide(layer);
+    else if (type === 'onthisday') renderHistorySlide(layer);
+    else if (type === 'person') renderPersonSlide(layer);
+    else if (type === 'clubs') renderClubsSlide(layer);
     else renderLigue1Slide(layer);
   }
   // Met à jour la diapo affichée quand ses données changent
@@ -2724,6 +2832,7 @@
     }
     if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
     if (path === 'defaultDuration') renderPlaylist();
+    if (path === 'clubs.own' || path === 'cdi.own'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('clubs'); }
     onSettingChangedV7(path);
   }
 
@@ -2851,6 +2960,8 @@
       rot.birthday.next = 0;
       renderPlaylist();
       refreshVisibleSlide('birthday');
+      refreshVisibleSlide('onthisday');
+      refreshVisibleSlide('person');
       if (document.querySelector('.pane.active[data-pane="birthday"]')) renderBirthdayEditor();
       updateCalendar(false);
       refreshCountdown(true);
@@ -3243,6 +3354,135 @@
     wrap.appendChild(grid);
   }
 
+  /* ---------- Ça s'est passé aujourd'hui, personnalité de la semaine ---------- */
+  function historyOn(iso){ return HISTORY.filter((h) => h[0] === iso.slice(5)); }
+  function renderHistorySlide(layer){
+    layer.innerHTML = '';
+    const now = new Date(), list = historyOn(isoDate(now)).slice(0, 2);
+    const wrap = el('div', 'slide-html otd-slide' + (list.length > 1 ? ' two' : ''));
+    layer.appendChild(wrap);
+    wrap.appendChild(el('div', 'duo-head', '🕰️ Ça s\'est passé un ' + now.toLocaleDateString('fr-FR', { day:'numeric', month:'long' }).replace(/^1 /, '1er ')));
+    if (!list.length) wrap.appendChild(el('div', 'l1-empty', 'Rien à raconter à cette date.'));
+    list.forEach((h) => {
+      const r = el('div', 'otd-ev'), y = el('div', 'otd-y', h[1] < 0 ? -h[1] + ' av. J.-C.' : String(h[1])), n = now.getFullYear() - h[1];
+      if (h[1] > 0) y.appendChild(el('small', null, 'il y a ' + n + (n > 1 ? ' ans' : ' an')));
+      r.appendChild(y);
+      r.appendChild(el('div', 'otd-t', h[2]));
+      wrap.appendChild(r);
+    });
+  }
+  // la liste commence la semaine du 4 janvier 2027 (Rosa Luxemburg, déjà affichée avant cette date)
+  function personOfWeek(when){
+    const m = mondayOf(when || new Date());
+    const k = Math.round((Date.UTC(m.getFullYear(), m.getMonth(), m.getDate()) - Date.UTC(2027, 0, 4)) / 6048e5);
+    return PEOPLE[Math.max(0, k) % PEOPLE.length];
+  }
+  function renderPersonSlide(layer){
+    layer.innerHTML = '';
+    const p = personOfWeek(), wrap = el('div', 'slide-html per-slide');
+    layer.appendChild(wrap);
+    const badge = el('div', 'per-badge');
+    badge.appendChild(el('span', null, p[3]));
+    wrap.appendChild(badge);
+    const box = el('div');
+    box.appendChild(el('div', 'per-sub', '🌟 La personnalité de la semaine'));
+    box.appendChild(el('div', 'per-name', p[0]));
+    box.appendChild(el('div', 'per-job', p[2] + ' · ' + p[1]));
+    box.appendChild(el('div', 'per-text', p[4]));
+    box.appendChild(el('div', 'per-plus', '💡 ' + p[5]));
+    wrap.appendChild(box);
+  }
+
+  /* ---------- Clubs du midi ---------- */
+  // « mardi », « lundi et jeudi », « du lundi au vendredi », « tous les jours » → [1…7]
+  function clubDays(s){
+    const f = foldText(s), names = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+    if (/tous les (jours|midis)|chaque jour/.test(f)) return [1, 2, 3, 4, 5];
+    const found = (f.match(/lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/g) || []).map((n) => names.indexOf(n) + 1);
+    if (found.length === 2 && /di\s*(au|a|-|–)\s*\w+di/.test(f) && found[0] < found[1]){
+      const out = [];
+      for (let d = found[0]; d <= found[1]; d++) out.push(d);
+      return out;
+    }
+    return found;
+  }
+  function clubRow(day, club, time, room, info){
+    const days = clubDays(day);
+    return days.length && club ? { days, club, time:time || '', room:room || '', info:info || '' } : null;
+  }
+  const ownLines = (txt) => String(txt || '').split('\n').filter((l) => l.trim()).map((l) => l.split(';').map((x) => x.trim()));
+  function ownClubs(){ return ownLines(S.clubs.own).map((p) => clubRow(p[0], p[1], p[2], p[3], p.slice(4).join(' ; '))).filter(Boolean); }
+  function allClubs(){ return sheetRows('clubs').concat(ownClubs()); }
+  function clubsOn(iso){
+    const wd = isoToDate(iso).getDay() || 7;
+    return allClubs().filter((c) => c.days.indexOf(wd) !== -1 && inDates(c, iso)).sort((a, b) => (parseHM(a.time) || '99') < (parseHM(b.time) || '99') ? -1 : 1);
+  }
+  // le jour même jusqu'à 14 h, puis le prochain jour de cours (dans les 3 jours)
+  function clubsView(when){
+    const now = when || new Date(), today = isoDate(now);
+    if (now.getHours() < 14 && isSchoolDay(today)) return { label:'aujourd\'hui', rows:clubsOn(today) };
+    const next = nextSchoolDay(isoAdd(today, 1));
+    if (next > isoAdd(today, 3)) return { label:'', rows:[] };
+    return { label: next === isoAdd(today, 1) ? 'demain' : isoToDate(next).toLocaleDateString('fr-FR', { weekday:'long' }), rows:clubsOn(next) };
+  }
+  const CLUB_ICONS = [[/echec/, '♟️'], [/theatre|impro/, '🎭'], [/choral|chant/, '🎤'], [/musi|orchestre|guitare/, '🎵'], [/manga|bd|lecture|livre|ecriture/, '📖'], [/dessin|art|peinture/, '🎨'],
+    [/robot|code|informati|numeri/, '🤖'], [/jardin|nature|ecolo|eco/, '🌱'], [/radio|podcast/, '🎙️'], [/journal|presse/, '📰'], [/danse/, '💃'], [/foot/, '⚽'], [/basket/, '🏀'], [/ping|tennis/, '🏓'], [/bad/, '🏸'], [/volley/, '🏐'],
+    [/unss|sport|gym|escalade/, '🏅'], [/science|chimie|astro/, '🔬'], [/math/, '➗'], [/photo|video|cine/, '🎬'], [/devoir|aide|soutien/, '✏️'], [/couture|tricot/, '🧵'], [/cuisine/, '🧑‍🍳'], [/anglais|espagnol|allemand|langue/, '💬'], [/jeu/, '🎲']];
+  function clubIcon(name){ const f = foldText(name), h = CLUB_ICONS.find((x) => new RegExp('(^|[^a-z])(' + x[0].source + ')').test(f)); return h ? h[1] : '⭐'; }
+  function renderClubsSlide(layer){
+    layer.innerHTML = '';
+    const V = clubsView(), max = 8;
+    const wrap = el('div', 'slide-html cl-slide');
+    layer.appendChild(wrap);
+    wrap.appendChild(el('div', 'duo-head', '🎲 Les clubs' + (V.label ? ' ' + (V.label === 'aujourd\'hui' ? 'd\'aujourd\'hui' : 'de ' + V.label) : '')));
+    if (!V.rows.length){ wrap.appendChild(el('div', 'l1-empty', 'Pas de club à annoncer.')); return; }
+    const grid = el('div', 'cl-grid' + (V.rows.length > 6 ? ' many' : ''));
+    grid.style.setProperty('--c', V.rows.length === 1 ? 1 : 2);
+    V.rows.slice(0, max).forEach((c) => {
+      const card = el('div', 'cl-card'), t = el('div');
+      card.appendChild(el('div', 'cl-ic', clubIcon(c.club)));
+      t.appendChild(el('div', 'cl-name', c.club));
+      const when = [prettyHM(c.time), c.room ? capFirst(/^\d|^[a-z]\d/i.test(c.room) ? 'salle ' + c.room : c.room) : ''].filter(Boolean).join(' · ');
+      if (when) t.appendChild(el('div', 'cl-when', when));
+      if (c.info) t.appendChild(el('div', 'cl-info', c.info));
+      card.appendChild(t);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    if (V.rows.length > max) wrap.appendChild(el('div', 'ag-more', '+ ' + (V.rows.length - max) + ' autre(s) club(s)'));
+  }
+
+  /* ---------- Coin CDI ---------- */
+  function ownBooks(){ return ownLines(S.cdi.own).filter((p) => p[1]).map((p) => ({ kind:p[0], title:p[1], author:p[2] || '', text:p[3] || '', by:p.slice(4).join(' ; '), img:'' })); }
+  function cdiNow(iso){ const t = iso || isoDate(new Date()); return sheetRows('cdi').filter((r) => inDates(r, t)).concat(ownBooks()); }
+  function cdiKind(s){
+    const f = foldText(s);
+    return /coeur|cœur/.test(f) ? '❤️ Coup de cœur' : /nouv/.test(f) ? '✨ Nouveauté' : /semaine/.test(f) ? '📖 Le livre de la semaine' : '📚 ' + (s ? capFirst(s) : 'À découvrir');
+  }
+  function cdiNode(b, url, i){
+    const pg = el('div', 'cdi-page'), cover = el('div', 'cdi-cover' + (url ? ' pic' : ''));
+    if (url) cover.style.backgroundImage = cssUrl(url);
+    else {
+      cover.style.backgroundColor = ['#b4452f', '#2f6f5e', '#7a3b78', '#a86a12'][i % 4];
+      cover.appendChild(el('b', null, b.title));
+      cover.appendChild(el('i', null, b.author));
+    }
+    pg.appendChild(cover);
+    const t = el('div');
+    t.appendChild(el('div', 'cdi-kind', cdiKind(b.kind) + ' · au CDI'));
+    t.appendChild(el('div', 'cdi-title', b.title));
+    if (b.author) t.appendChild(el('div', 'cdi-author', b.author));
+    if (b.text) t.appendChild(el('div', 'cdi-text', b.text));
+    if (b.by) t.appendChild(el('div', 'cdi-by', '💬 Proposé par ' + b.by));
+    pg.appendChild(t);
+    return pg;
+  }
+  function renderOwnInfo(){
+    const say = (id, txt, ok, unit, why) => { const n = ownLines(txt).length; $(id).textContent = n ? ok + ' ' + unit + ' reconnu(s)' + (ok < n ? ' · ' + (n - ok) + ' ligne(s) incomplète(s) : ' + why : '') : ''; };
+    say('clubsInfo', S.clubs.own, ownClubs().length, 'club(s)', 'il faut au moins un jour de la semaine et un nom');
+    say('cdiInfo', S.cdi.own, ownBooks().length, 'livre(s)', 'il faut au moins une rubrique et un titre');
+  }
+
   /* ---------- Quiz du jour : 3 questions par jour d'école, la réponse apparaît avant la fin de la diapo ---------- */
   const QUIZ_PER_DAY = 3;
   let quizPass = -1, quizAt = -Infinity;
@@ -3416,6 +3656,193 @@
       chips.appendChild(b);
     });
   }
+
+  /* ---------- Menus du mois collés d'un coup ---------- */
+  const MI_MONTHS = 'janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre';
+  const MI_DAY = new RegExp('^\\W*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\b\\.?(?:\\s+(?:le\\s+)?(\\d{1,2})(?:er)?\\b(?:\\s*[/.\\-]\\s*(\\d{1,2})\\b(?:\\s*[/.\\-]\\s*(\\d{2,4})\\b)?|\\s+(' + MI_MONTHS + ')\\b(?:\\s+(\\d{4})\\b)?)?)?');
+  const MI_DATE = new RegExp('^\\W*()(\\d{1,2})(?:er)?(?:/(\\d{1,2})(?:/(\\d{2,4}))?|\\s+(' + MI_MONTHS + ')(?:\\s+(\\d{4}))?)(?=\\s*$|\\s*[:\\-–])');
+  const MI_LABELS = [['entree', 'entrees?|hors[- ]d.?\\s?(?:oe|œ)uvres?'], ['plat', 'plats?(?: principal| principaux| du jour| chauds?)?'], ['accomp', 'garnitures?|accompagnements?|legumes?'],
+    ['laitage', 'fromages?|laitages?|produits? laitiers?|fromage (?:ou|et|/) laitage'], ['dessert', 'desserts?']];
+  const miFold = (s) => foldText(s).replace(/œ/g, 'œ');
+  function miLabel(cell, alone){
+    const f = miFold(cell).trim();
+    for (const l of MI_LABELS){
+      const m = new RegExp('^(?:' + l[1] + ')\\s*(?:[:–]|-\\s|$)').exec(f);
+      if (m && (f.length > m[0].length || alone)) return { slot:l[0], rest:cell.trim().slice(m[0].length).trim() };
+    }
+    return null;
+  }
+  // texte collé → { days:[{ iso, entree, plat, dessert }], warns:[…] } ; ref : lundi à utiliser pour des jours sans date
+  function parseMenus(text, ref){
+    text = String(text || '').normalize('NFC').replace(/\u00a0|\u202f/g, ' ');
+    const days = {}, warns = [];
+    const warn = (t) => { if (warns.indexOf(t) === -1) warns.push(t); };
+    let mon = mondayOf(ref), last = -1, ctx = null, undated = false;
+
+    function resolve(name, d, m, y){
+      const idx = name ? DAYS.indexOf(name) : -1;
+      let iso = '';
+      if (d && m){
+        if (!validDay(d, m)) return '';
+        iso = dayToIso({ y:y ? (y < 100 ? 2000 + y : y) : ctx && ctx.m === m ? ctx.y : null, m, d });
+        const real = DAYS[(isoToDate(iso).getDay() + 6) % 7];
+        if (idx !== -1 && real !== name) warn('Le ' + frLong(iso).replace(/^\S+ /, '') + ' est un ' + real + ', pas un ' + name + ' : vérifiez la date.');
+      } else if (d){
+        const fits = (x) => +x.slice(8) === d && (isoToDate(x).getDay() + 6) % 7 === idx;
+        const start = ctx && last === -1 ? ctx.y + '-' + pad2(ctx.m) + '-01' : isoDate(mon);
+        for (let k = 0; k < 95 && !iso; k++) if (fits(isoAdd(start, k))) iso = isoAdd(start, k);
+        for (let k = 1; k < 40 && !iso; k++) if (fits(isoAdd(start, -k))) iso = isoAdd(start, -k);
+        if (!iso){ warn('Aucun ' + name + ' ' + d + ' trouvé dans les mois proches : jour ignoré.'); return ''; }
+      } else {
+        if (idx <= last) mon = addDays(mon, 7);
+        iso = isoDate(addDays(mon, idx));
+        undated = true;
+      }
+      mon = mondayOf(isoToDate(iso));
+      last = (isoToDate(iso).getDay() + 6) % 7;
+      if (last > 4){ warn('Les samedis et dimanches sont ignorés.'); return 'x'; }
+      return iso;
+    }
+    // début de ligne ou de case : « Lundi 4 janvier : … » → { iso, rest }
+    function readDay(s){
+      const f = miFold(s), m = MI_DAY.exec(f) || MI_DATE.exec(f);
+      if (!m) return null;
+      const iso = resolve(m[1], +m[2] || 0, +m[3] || (m[5] ? MONTH_IDX[m[5]] : 0), +(m[4] || m[6]) || 0);
+      return { iso, rest:s.slice(m[0].length).replace(/^\s*[:\-–,.)]*\s*/, '').trim() };
+    }
+    // « Semaine du 4 au 8 janvier », « Menus de janvier 2027 »
+    function readHeader(s){
+      const f = miFold(s);
+      if (/semaine/.test(f)){
+        const re = new RegExp('(\\d{1,2})(?:er)?(?:/(\\d{1,2})(?:/(\\d{2,4}))?|\\s+(' + MI_MONTHS + ')(?:\\s+(\\d{4}))?)?', 'g');
+        const at = f.search(/\bdu\b/), all = [];
+        let m;
+        re.lastIndex = Math.max(0, at);
+        while (at !== -1 && (m = re.exec(f))) all.push({ d:+m[1], m:+m[2] || (m[4] ? MONTH_IDX[m[4]] : 0), y:+(m[3] || m[5]) || 0 });
+        const a = all[0], b = all.find((x) => x.m);
+        if (a && b && validDay(a.d, b.m)){
+          mon = mondayOf(isoToDate(dayToIso({ d:a.d, m:b.m, y:b.y && (a === b || a.d <= b.d) ? (b.y < 100 ? 2000 + b.y : b.y) : null })));
+          last = -1;
+        }
+        return true;
+      }
+      const m = new RegExp('^\\W*(?:.*\\bmenus?\\b.*\\s)?(' + MI_MONTHS + ')\\s+(\\d{4})\\W*$').exec(f);
+      if (!m) return false;
+      ctx = { m:MONTH_IDX[m[1]], y:+m[2] };
+      last = -1;
+      return true;
+    }
+    const slotOf = (iso) => days[iso] || (days[iso] = { loose:[], entree:[], plat:[], accomp:[], laitage:[], dessert:[], lab:'' });
+    const clean = (s) => s.replace(/^[\s\-–•*·▪●]+/, '').replace(/\s+/g, ' ').trim();
+    const NOISE = /susceptible|sous reserve|bon appetit|allergene|https?:|www\.|^\W*page \d|^\W*menus?\W*$/;
+    const CLOSED = /^\W*(ferie|vacances|pont\b|pas de (cantine|service)|cantine fermee)/;
+    function push(iso, line, slot){
+      const t = clean(line);
+      if (!t || iso === 'x' || NOISE.test(miFold(t)) || CLOSED.test(miFold(t))) return;
+      const D = slotOf(iso);
+      (slot ? D[slot] : D.loose).push(t);
+    }
+
+    const table = text.indexOf('\t') !== -1 ? parseCsv(text, '\t') : null;
+    const isDay = (c) => { const f = miFold(c); return (MI_DAY.test(f) || MI_DATE.test(f)) && f.length < 40; };
+    const named = table && sheetRowsFrom('menus', table);
+    const wide = table && table.findIndex((r) => r.filter(isDay).length > 1) !== -1;
+    if (named && named.length){
+      named.forEach((r) => { const wd = isoToDate(r.date).getDay(); if (wd === 0 || wd === 6) warn('Les samedis et dimanches sont ignorés.'); else days[r.date] = { done:{ entree:r.entree, plat:r.plat, dessert:r.dessert } }; });
+    } else if (wide){                     // un jour par colonne
+      let cols = null, slot = '';
+      table.forEach((r) => {
+        if (r.filter(isDay).length > 1){
+          cols = {}; slot = '';
+          r.forEach((c, i) => { if (isDay(c)){ const h = readDay(c); if (h.iso) cols[i] = h.iso; } });
+          return;
+        }
+        if (r.some((c) => readHeader(c))) return;
+        if (!cols) return;
+        if (!(0 in cols) && r[0]){ const l = miLabel(r[0], true); slot = l ? l.slot : ''; }
+        r.forEach((c, i) => { if (cols[i]) c.split('\n').forEach((x) => push(cols[i], x, slot)); });
+      });
+    } else {                              // texte, ou un jour par ligne
+      let cur = '', skip = false;
+      const lines = [];
+      if (table) table.forEach((r) => r.forEach((c) => c.split('\n').forEach((x) => lines.push(x)))); else text.split(/\r?\n/).forEach((x) => lines.push(x));
+      lines.forEach((l) => {
+        if (!l.trim()) return;
+        const f = miFold(l);
+        if ((f.match(/\b(lundi|mardi|mercredi|jeudi|vendredi)\b/g) || []).length > 2){ warn('Plusieurs jours sur une même ligne : copiez plutôt le tableau depuis Word ou un tableur, ou un jour à la fois.'); cur = ''; return; }
+        if (readHeader(l)){ cur = ''; return; }
+        const h = readDay(l);
+        if (h){
+          cur = h.iso; skip = false;
+          if (cur && cur !== 'x') slotOf(cur).lab = '';
+          if (!h.rest || !cur) return;
+          // tous les plats sur la ligne du jour : « Lundi : carottes / poulet / pomme »
+          const cut = [/\s+[/|•·]\s+|\s*;\s*/, /\s+[-–]\s+/, /\s*,\s+/].map((re) => h.rest.split(re).filter(Boolean)).find((p) => p.length > 2);
+          (cut || [h.rest]).forEach((x) => { const lb = miLabel(x, false); push(cur, lb ? lb.rest : x, lb ? lb.slot : ''); });
+          return;
+        }
+        if (!cur || cur === 'x') return;
+        const D = slotOf(cur), lone = /^\W*(entrees?|plats?|desserts?|garnitures?|accompagnements?)\W*$/.test(f), lb = miLabel(clean(l), lone);
+        if (lb){ D.lab = lb.slot; push(cur, lb.rest, lb.slot); }
+        else push(cur, l, D.lab);
+      });
+    }
+
+    const out = Object.keys(days).sort().map((iso) => {
+      const D = days[iso];
+      if (D.done) return Object.assign({ iso }, D.done);
+      const L = D.loose, n = L.length;
+      if (n){
+        const milk = (x) => /fromage|yaourt|yogourt|camembert|emmental|comte|brie|petit[- ]suisse|kiri|babybel|gouda|edam|chevre|cantal|tomme|laitage/.test(foldText(x));
+        const labelled = D.entree.length || D.plat.length || D.dessert.length;
+        if (labelled) D.plat = D.plat.concat(L);
+        else if (n === 1) D.plat = L;
+        else if (n === 2){ D.plat = [L[0]]; D.dessert = [L[1]]; }
+        else { D.entree = [L[0]]; D.dessert = [L[n - 1]]; L.slice(1, -1).forEach((x, i) => (i && milk(x) ? D.laitage : D.plat).push(x)); }
+      }
+      return { iso, entree:D.entree.join(', '), plat:D.plat.concat(D.accomp).join(', '), dessert:D.laitage.concat(D.dessert).join(' · ') };
+    }).filter(dayHasContent);
+    if (undated && out.length) warn('Des jours n\'ont pas de date : ils sont comptés à partir de la semaine affichée plus haut (ou indiquée dans le texte). Vérifiez les dates.');
+    return { days:out, warns };
+  }
+  let miDays = [];
+  function renderMenuImport(){
+    const box = $('miResult'), R = parseMenus($('miText').value, editMonday);
+    box.innerHTML = '';
+    miDays = R.days;
+    $('miClear').hidden = false;
+    R.warns.forEach((w) => box.appendChild(el('p', 'hint warn', '⚠ ' + w)));
+    if (!miDays.length){ box.appendChild(el('p', 'hint warn', 'Aucun menu reconnu. Écrivez chaque jour sur sa ligne (« Lundi 4 janvier »), puis les plats en dessous.')); return; }
+    const list = el('div', 'mi-list');
+    miDays.forEach((d) => {
+      const c = el('div', 'mi-day'), old = (canteenWeeks[isoDate(mondayOf(isoToDate(d.iso)))] || {})[WEEKDAY_KEY[isoToDate(d.iso).getDay()]];
+      c.appendChild(el('b', null, capFirst(frLong(d.iso)) + ' ' + d.iso.slice(0, 4)));
+      [['🥗', d.entree], ['🍲', d.plat], ['🍰', d.dessert]].forEach((x) => { if (x[1]) c.appendChild(el('div', null, x[0] + ' ' + x[1])); });
+      if (dayHasContent(old)) c.appendChild(el('small', null, 'Remplacera le menu déjà saisi pour ce jour.'));
+      list.appendChild(c);
+    });
+    box.appendChild(list);
+    const b = el('button', 'btn btn-sm btn-accent', 'Enregistrer ces ' + miDays.length + ' jour(s)');
+    b.type = 'button';
+    b.id = 'miSave';
+    b.addEventListener('click', () => {
+      const n = miDays.length, first = miDays[0].iso;
+      miDays.forEach((d) => {
+        const dt = isoToDate(d.iso), k = isoDate(mondayOf(dt));
+        if (!canteenWeeks[k]) canteenWeeks[k] = {};
+        canteenWeeks[k][WEEKDAY_KEY[dt.getDay()]] = { entree:d.entree, plat:d.plat, dessert:d.dessert };
+      });
+      saveCanteen();
+      editMonday = mondayOf(isoToDate(first));
+      clearMenuImport();
+      renderCanteenEditor();
+      toast(n + ' jour(s) de menu enregistré(s).', { timeout:5000 });
+    });
+    box.appendChild(b);
+  }
+  function clearMenuImport(){ $('miText').value = ''; $('miResult').innerHTML = ''; $('miClear').hidden = true; miDays = []; }
+  $('miRead').addEventListener('click', renderMenuImport);
+  $('miClear').addEventListener('click', clearMenuImport);
   $('weekPrev').addEventListener('click', () => { editMonday = addDays(editMonday, -7); renderCanteenEditor(); });
   $('weekNext').addEventListener('click', () => { editMonday = addDays(editMonday, 7); renderCanteenEditor(); });
   $('weekToday').addEventListener('click', () => { editMonday = mondayOf(new Date()); renderCanteenEditor(); });
@@ -4170,6 +4597,10 @@
     $('quizInfo').textContent = lines ? ok + ' question(s) reconnue(s)' + (ok < lines ? ' · ' + (lines - ok) + ' ligne(s) incomplète(s) : il faut au moins une bonne et une mauvaise réponse' : '') : '';
   }
   $('sQuizOwn').addEventListener('change', () => setTimeout(renderQuizInfo, 0));
+  $('sClubsOwn').addEventListener('change', () => setTimeout(renderOwnInfo, 0));
+  $('sCdiOwn').addEventListener('change', () => setTimeout(renderOwnInfo, 0));
+  ['sClubsOwn', 'sCdiOwn', 'miText'].forEach((id) => $(id).addEventListener('keydown', (e) => e.stopPropagation()));
+  renderOwnInfo();
   $('sQuizOwn').addEventListener('keydown', (e) => e.stopPropagation());
   renderQuizInfo();
   $('svcTestBtn').addEventListener('click', async () => {
@@ -5038,6 +5469,52 @@
     $('pLayoutRow').hidden = !PE.url;
     $('pImgDel').hidden = !PE.url;
   }
+
+  // [bouton, pictogramme, titre, texte, ligne du bas, couleurs]
+  const POSTER_MODELS = [
+    ['Réunion', '👥', 'Réunion parents-professeurs', 'Classes de [niveau]\nRendez-vous avec les professeurs de votre enfant.', '[Date] · [heure] · [lieu]', 'ocean'],
+    ['Sortie', '🚌', 'Sortie : [destination]', 'Classes concernées : [classes]\nPrévoir : [pique-nique, gourde, vêtements adaptés]', 'Départ [date] à [heure]', 'foret'],
+    ['Portes ouvertes', '🎉', 'Portes ouvertes', 'Venez découvrir le collège Rosa Luxemburg, ses classes et ses projets !', '[Date] · [heures]', 'rose'],
+    ['Objets trouvés', '🧤', 'Objets trouvés', 'Vestes, trousses, clés, gourdes…\nVous avez perdu quelque chose ? Passez voir à [lieu].', 'Objets donnés à une association après le [date]', 'soleil'],
+    ['Club', '🎲', 'Rejoins le club [nom] !', 'Tous les [jours] à [heure]\nDébutants bienvenus.', 'Salle [salle] · inscription auprès de [personne]', 'nuit'],
+    ['Spectacle', '🎭', '[Titre du spectacle]', 'Par [les élèves de…]\nEntrée libre, familles bienvenues.', '[Date] · [heure] · [lieu]', 'nuit'],
+    ['Collecte', '🤝', 'Collecte solidaire', 'Nous récoltons : [objets]\nAu profit de [association].', 'Dépôt à [lieu] jusqu\'au [date]', 'foret'],
+    ['Élections', '🗳️', 'Élection des délégués', 'Envie de représenter ta classe ? Présente-toi !\nCandidatures auprès de [personne].', 'Vote le [date]', 'ocean'],
+    ['Photo de classe', '📸', 'Photos de classe', 'N\'oubliez pas votre plus beau sourire !\nOrdre de passage : [classes et heures]', '[Date]', 'rose'],
+    ['Bravo', '🏆', 'Bravo à [nom ou classe] !', '[Ce qui a été réussi]', '[Concours ou compétition]', 'soleil']
+  ];
+  const posterFields = ['pTitle', 'pText', 'pFoot'];
+  function posterHole(){ for (const id of posterFields){ const m = /\[[^\]\n]+\]/.exec($(id).value); if (m) return m[0]; } return ''; }
+  // sélectionne la première partie à compléter : il suffit de taper
+  function focusPosterHole(){
+    for (const id of posterFields){
+      const m = /\[[^\]\n]+\]/.exec($(id).value);
+      if (m){ $(id).focus(); $(id).setSelectionRange(m.index, m.index + m[0].length); return; }
+    }
+    $('pTitle').focus();
+  }
+  const posterSig = () => posterFields.map((id) => $(id).value).join('\u0001');
+  let posterModelSig = '';
+  function renderPosterModels(){
+    const box = $('pModels');
+    box.innerHTML = '';
+    posterModelSig = posterSig();
+    POSTER_MODELS.forEach((m) => {
+      const b = el('button', 'week-chip', m[1] + ' ' + m[0]);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        // texte déjà modifié : on ne l'efface pas sans demander
+        if (posterSig() !== posterModelSig && posterSig().replace(/\u0001/g, '').trim() && !confirm('Remplacer le texte de votre affiche par ce modèle ?')) return;
+        $('pEmoji').value = m[1]; $('pTitle').value = m[2]; $('pText').value = m[3]; $('pFoot').value = m[4];
+        PE.theme = m[5];
+        posterModelSig = posterSig();
+        renderPosterThemes();
+        posterPreview();
+        focusPosterHole();
+      });
+      box.appendChild(b);
+    });
+  }
   function openPoster(item){
     PE.item = item || null;
     PE.blob = null;
@@ -5053,6 +5530,8 @@
     $('posterTitleH').textContent = item ? "Modifier l'affiche" : 'Créer une affiche';
     $('posterSave').textContent = item ? 'Enregistrer' : 'Ajouter au diaporama';
     renderPosterThemes();
+    $('pModelsRow').hidden = !!item;
+    renderPosterModels();
     posterModal.classList.add('show');
     requestAnimationFrame(posterPreview);
     setTimeout(() => $('pTitle').focus(), 30);
@@ -5083,6 +5562,8 @@
   async function savePoster(){
     const p = posterData();
     if (!p.title && !p.text && !PE.url){ toast('Écrivez au moins un titre ou un texte.', { type:'error' }); $('pTitle').focus(); return; }
+    const hole = posterHole();
+    if (hole && !confirm('Il reste une partie à compléter : ' + hole + '\nEnregistrer quand même ?')){ focusPosterHole(); return; }
     let item = PE.item;
     const created = !item;
     const wasEmpty = playlist.length === 0;
@@ -5161,12 +5642,16 @@
                  cols:{ date:['date', 'jour'], time:['heure', 'heures', 'horaire', 'horaires', 'creneau'], cls:['classe', 'classes', 'niveau', 'groupe'], info:['information', 'informations', 'info', 'infos', 'message', 'absence', 'absences', 'changement', 'motif', 'detail'], room:['salle', 'nouvelle salle', 'lieu'] }, need:['date', 'info'] },
     scores:    { names:['Scores', 'Classement', 'Classements'], label:'Scores',
                  cols:{ board:['concours', 'categorie', 'defi', 'epreuve', 'tableau', 'competition'], team:['equipe', 'equipes', 'classe', 'nom', 'participant', 'groupe'], points:['points', 'point', 'score', 'scores', 'pts', 'total'], detail:['detail', 'details', 'commentaire'] }, need:['team', 'points'] },
+    clubs:     { names:['Clubs', 'Clubs du midi'], label:'Clubs',
+                 cols:{ day:['jour', 'jours'], club:['club', 'activite', 'atelier'], time:['heure', 'horaire', 'horaires', 'heures'], room:['salle', 'lieu'], info:['detail', 'details', 'information', 'infos'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['day', 'club'] },
+    cdi:       { names:['CDI', 'Coin CDI'], label:'CDI',
+                 cols:{ kind:['rubrique', 'type', 'categorie'], title:['titre', 'livre'], author:['auteur', 'autrice', 'auteurs'], text:['avis', 'resume', 'texte', 'commentaire', 'description'], by:['propose par', 'conseille par', 'eleve', 'lecteur', 'par'], img:['image', 'couverture', 'lien image', 'photo'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['title', 'author'] },
     urgent:    { names:['Urgence'], label:'Urgence',
                  cols:{ msg:['message d urgence', 'urgence', 'message urgent', 'alerte'], title:['titre'], kind:['type'], until:['jusqu a', 'fin', 'heure de fin'] }, need:['msg'] },
     gallery:   { names:['Galerie', 'Galerie photos', 'Photos'], label:'Galerie',
                  cols:{ img:['image', 'images', 'photo', 'photos', 'lien', 'liens', 'lien image', 'url'], caption:['legende', 'legendes', 'titre', 'texte', 'description'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['img'] }
   };
-  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', urgent:' message(s) en cours' };
+  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', clubs:' club(s)', cdi:' livre(s)', urgent:' message(s) en cours' };
   // couleurs écrites dans le tableur → thèmes d'affiche
   const THEME_WORDS = [['nuit', ['nuit', 'marine', 'noir', 'sombre']], ['rose', ['rose', 'framboise', 'rouge', 'college']], ['ocean', ['ocean', 'bleu', 'mer']],
     ['foret', ['foret', 'vert']], ['soleil', ['soleil', 'jaune', 'orange']], ['ardoise', ['ardoise', 'gris', 'tableau']], ['blanc', ['blanc', 'clair']]];
@@ -5201,7 +5686,8 @@
   function sheetId(url){ const m = /\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/.exec(url || ''); return m ? m[1] : ''; }
   function sheetRows(k){ return (sheet && sheet.id && sheet.id === sheetId(S.sheet.url) && sheet.tabs && sheet.tabs[k] && sheet.tabs[k].rows) || []; }
 
-  function parseCsv(text){
+  function parseCsv(text, sep){
+    sep = sep || ',';
     const rows = [];
     let row = [], f = '', q = false;
     for (let i = 0; i < text.length; i++){
@@ -5209,8 +5695,8 @@
       if (q){
         if (c === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; }
         else f += c;
-      } else if (c === '"') q = true;
-      else if (c === ','){ row.push(f); f = ''; }
+      } else if (c === '"' && (sep === ',' || !f)) q = true;
+      else if (c === sep){ row.push(f); f = ''; }
       else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
       else f += c;
     }
@@ -5290,6 +5776,12 @@
         // « 1 250 », « 700,5 », et « 1,250 » (séparateur de milliers à l'anglaise)
         const pts = parseFloat(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.'));
         if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team, points:pts, detail:get(r, 'detail') });
+      } else if (key === 'clubs'){
+        const c = clubRow(get(r, 'day'), get(r, 'club'), get(r, 'time'), get(r, 'room'), get(r, 'info'));
+        if (c) out.push(Object.assign(c, { from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) }));
+      } else if (key === 'cdi'){
+        const title = get(r, 'title');
+        if (title) out.push({ kind:get(r, 'kind'), title, author:get(r, 'author'), text:get(r, 'text'), by:get(r, 'by'), img: imageUrls(get(r, 'img'))[0] || '', from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
       } else if (key === 'urgent'){
         const msg = get(r, 'msg');
         if (msg) out.push({ msg, title:get(r, 'title'), kind:urgentKind(get(r, 'kind') || get(r, 'title')), untilRaw:get(r, 'until') });
@@ -5736,6 +6228,7 @@
   function perPage(item){ return item.duration || SPECIALS[item.type][1]; }
   function pagedCount(type){
     if (type === 'scores') return scoreBoards().length || 1;
+    if (type === 'cdi') return cdiNow().length || 1;
     if (type === 'gallery') return Math.min(galleryNow().length, S.gallery.perPass) || 1;
     return sheetPostersNow().length || 1;
   }
@@ -5774,8 +6267,8 @@
   const cssUrl = (u) => 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")';
 
   async function renderPagedSlide(layer, item){
-    const gallery = item.type === 'gallery', scores = item.type === 'scores';
-    let list = gallery ? galleryPass() : scores ? scoreBoards() : sheetPostersNow();
+    const gallery = item.type === 'gallery', scores = item.type === 'scores', cdi = item.type === 'cdi';
+    let list = gallery ? galleryPass() : scores ? scoreBoards() : cdi ? cdiNow() : sheetPostersNow();
     const imgs = await Promise.all(list.map((p) => (!scores && p.img && !imgBad(p.img) ? loadImg(p.img, 10000) : Promise.resolve(null))));
     let pages = list.map((p, i) => ({ p, im: imgs[i] }));
     if (gallery) pages = pages.filter((x) => x.im);
@@ -5786,8 +6279,8 @@
     if (!pages.length){
       layer._empty = true;
       const m = el('div', 'gal-msg');
-      m.appendChild(el('div', null, gallery ? '📸' : scores ? '🏆' : '📌'));
-      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : scores ? 'Aucun score dans le tableur.' : 'Aucune affiche en cours dans le tableur.'));
+      m.appendChild(el('div', null, gallery ? '📸' : scores ? '🏆' : cdi ? '📚' : '📌'));
+      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : scores ? 'Aucun score dans le tableur.' : cdi ? 'Aucun livre en cours.' : 'Aucune affiche en cours dans le tableur.'));
       wrap.appendChild(m);
       return;
     }
@@ -5804,6 +6297,8 @@
         if (x.p.caption) pg.appendChild(el('div', 'gal-cap', x.p.caption));
       } else if (scores){
         pg.appendChild(scoreNode(x.p));
+      } else if (cdi){
+        pg.appendChild(cdiNode(x.p, x.im ? x.p.img : '', i));
       } else {
         pg.appendChild(posterNode(x.p, x.im ? x.p.img : null));
       }
@@ -5812,7 +6307,7 @@
     });
     let count = null;
     if (nodes.length > 1){ count = el('div', 'page-count', '1 / ' + nodes.length); wrap.appendChild(count); }
-    if (!gallery && !scores) fitPosters(layer);
+    if (!gallery && !scores && !cdi) fitPosters(layer);
     // page affichée = temps écoulé dans la diapo ÷ durée d'une page
     let cur = 0;
     const iv = setInterval(() => {
@@ -5822,7 +6317,7 @@
       if (k === cur) return;
       nodes[cur].classList.remove('on');
       nodes[k].classList.add('on');
-      if (!gallery && !scores) fitPoster(nodes[k].firstChild);
+      if (!gallery && !scores && !cdi) fitPoster(nodes[k].firstChild);
       if (count) count.textContent = (k + 1) + ' / ' + nodes.length;
       cur = k;
     }, 250);
@@ -6681,6 +7176,10 @@
     }
     if (t === 'canteen') return menuOn(iso) ? { ok:true, why:'' } : { ok:false, why:'Pas de menu ce jour-là' };
     if (t === 'weekmenu') return weekMenu(when).days.length > 1 ? { ok:true, why:'' } : { ok:false, why:'Moins de 2 menus cette semaine-là' };
+    if (t === 'onthisday') return historyOn(iso).length ? { ok:true, why:'' } : { ok:false, why:'Rien à raconter à cette date' };
+    if (t === 'person') return { ok:true, why:personOfWeek(when)[0] };
+    if (t === 'clubs'){ const n = clubsView(when).rows.length; return n ? { ok:true, why:n + ' club(s)' } : { ok:false, why:'Pas de club à annoncer' }; }
+    if (t === 'cdi'){ const n = cdiNow(iso).length; return n ? { ok:true, why:n + ' livre(s)' } : { ok:false, why:'Aucun livre ce jour-là' }; }
     if (t === 'viesco'){ const n = viescoOn(iso).length; return n ? { ok:true, why:n + ' information(s)' } : { ok:false, why:'Rien de prévu dans le tableur' }; }
     if (t === 'sheetposters'){ const n = sheetRows('posters').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:n + ' affiche(s)' } : { ok:false, why:'Aucune affiche ce jour-là' }; }
     if (t === 'gallery'){ const n = sheetRows('gallery').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:Math.min(n, S.gallery.perPass) + ' photo(s) par passage' } : { ok:false, why:'Aucune photo ce jour-là' }; }
@@ -6738,7 +7237,8 @@
   var WIZ_SPECIALS = [
     ['canteen', 'Menu du jour'], ['weather', 'Météo détaillée'], ['countdown', 'Compte à rebours des vacances'], ['birthday', 'Anniversaires du jour'],
     ['agenda', 'Agenda du collège'], ['viesco', 'Vie scolaire (absences, salles)'], ['bus', 'Prochains bus'], ['sheetposters', 'Affiches du tableur'],
-    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1'], ['weekmenu', 'Menus de la semaine'], ['quiz', 'Quiz du jour']
+    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1'], ['weekmenu', 'Menus de la semaine'], ['quiz', 'Quiz du jour'],
+    ['onthisday', 'Ça s\'est passé aujourd\'hui'], ['person', 'Femme ou homme de la semaine'], ['clubs', 'Clubs du midi'], ['cdi', 'Coin CDI']
   ];
   var W = null;
   const wizard = $('wizard');
@@ -6901,6 +7401,7 @@
     renderDecor();
     refreshAutoTicker();
     refreshVisibleSlide('viesco');
+    refreshVisibleSlide('clubs');
   }
   function onSheetChangedV7(){
     setUrgentSheet(sheetRows('urgent'));
@@ -6908,6 +7409,7 @@
     AUTO_SIG = '';
     refreshAutoTicker();
     refreshVisibleSlide('viesco');
+    refreshVisibleSlide('clubs');
   }
   function onSettingChangedV7(path){
     if (path === 'decor'){ renderDecor(); refreshAutoTicker(); }
@@ -7009,6 +7511,7 @@
     checkSlots();
     $('sheetUrl').value = S.sheet.url;
     $('sheetModel').href = CONFIG.sheetModel;
+    $('helpSheet').href = CONFIG.helpSheet;
     sheetSvc();
     renderSheetNotes();
     refreshAgenda(true);

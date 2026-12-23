@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261222-2257-39a340">
+<meta name="vitrine-version" content="20261223-0820-0a84b9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Collège Rosa Luxemburg, Lisses</title>
 <style>
@@ -599,6 +599,53 @@
   .thumb-icon.weekmenu{ background:linear-gradient(135deg,#3a2709,#14110b); }
   .thumb-icon.quiz{ background:linear-gradient(135deg,#4a2470,#0d0a14); }
   .frame[data-slide="weekmenu"] .canteen-card,.frame[data-slide="weekmenu"] .culture-card,.frame[data-slide="weekmenu"] .birthday-card,.frame[data-slide="quiz"] .canteen-card,.frame[data-slide="quiz"] .culture-card,.frame[data-slide="quiz"] .birthday-card{ display:none; }
+  .thumb-icon.onthisday{ background:linear-gradient(135deg,#5a3a1c,#120c07); }
+  .thumb-icon.person{ background:linear-gradient(135deg,#8c2347,#14070d); }
+  .thumb-icon.clubs{ background:linear-gradient(135deg,#12603f,#06130d); }
+  .thumb-icon.cdi{ background:linear-gradient(135deg,#1f4f7a,#070f17); }
+  .frame[data-slide="onthisday"] .canteen-card,.frame[data-slide="onthisday"] .culture-card,.frame[data-slide="onthisday"] .birthday-card,.frame[data-slide="person"] .canteen-card,.frame[data-slide="person"] .culture-card,.frame[data-slide="person"] .birthday-card,.frame[data-slide="clubs"] .canteen-card,.frame[data-slide="clubs"] .culture-card,.frame[data-slide="clubs"] .birthday-card,.frame[data-slide="cdi"] .canteen-card,.frame[data-slide="cdi"] .culture-card,.frame[data-slide="cdi"] .birthday-card{ display:none; }
+  .duo-head{ font-family:var(--font-display); font-size:2.4em; line-height:1.05; text-align:center; }
+  /* Ça s'est passé un… */
+  .otd-slide{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.2em; padding:3em 6em; background:radial-gradient(ellipse at 50% 0%, #5a3a1c 0%, #22160c 50%, #0c0907 100%); }
+  .otd-ev{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:2.4em; align-items:center; width:100%; max-width:84em; }
+  .otd-y{ font-family:var(--font-display); font-size:7em; line-height:1; color:var(--accent); white-space:nowrap; }
+  .otd-y small{ display:block; font-family:inherit; font-size:.24em; line-height:1.3; color:#fff; opacity:.8; margin-top:.4em; }
+  .otd-t{ font-size:3em; font-weight:700; line-height:1.25; }
+  .otd-slide.two{ gap:1.8em; } .otd-slide.two .otd-y{ font-size:5em; } .otd-slide.two .otd-t{ font-size:2.4em; }
+  /* Personnalité de la semaine */
+  .per-slide{ display:grid; grid-template-columns:24em minmax(0,1fr); gap:4em; align-items:center; padding:3em 5em; background:radial-gradient(ellipse at 20% 30%, #8c2347 0%, #330e1c 50%, #0e060a 100%); }
+  .per-badge{ display:grid; place-items:center; width:24em; height:24em; border-radius:50%; background:rgba(255,255,255,.1); border:.35em solid var(--accent); }
+  .per-badge span{ font-size:11em; line-height:1; }
+  .per-sub{ font-size:1.7em; font-weight:700; color:var(--accent); }
+  .per-name{ font-family:var(--font-display); font-size:4.4em; line-height:1.05; margin:.1em 0; }
+  .per-job{ font-size:1.8em; opacity:.85; }
+  .per-text{ font-size:2.15em; line-height:1.35; margin-top:.8em; }
+  .per-plus{ font-size:1.9em; line-height:1.3; font-weight:700; margin-top:.9em; padding:.6em .9em; border-radius:.5em; background:rgba(255,255,255,.12); }
+  /* Clubs du jour */
+  .cl-slide{ display:flex; flex-direction:column; gap:1.8em; padding:2.6em 4em 2.2em; background:radial-gradient(ellipse at 50% 0%, #12603f 0%, #0a2a1d 50%, #06100c 100%); }
+  .cl-grid{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(var(--c,2), minmax(0,1fr)); gap:1.3em; align-content:center; }
+  .cl-card{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:.2em 1.3em; align-items:center; padding:1.2em 1.4em; border-radius:1em; background:rgba(255,255,255,.09); }
+  .cl-ic{ font-size:3.6em; line-height:1; }
+  .cl-name{ font-size:2.3em; font-weight:800; line-height:1.15; overflow-wrap:break-word; }
+  .cl-when{ font-size:1.65em; font-weight:700; color:#8ff0bd; margin-top:.15em; }
+  .cl-info{ font-size:1.4em; opacity:.85; margin-top:.15em; }
+  .cl-grid.many .cl-card{ padding:.75em 1.1em; font-size:.84em; }
+  /* Coin CDI */
+  .cdi-page{ position:absolute; top:0; left:0; right:0; bottom:0; display:grid; grid-template-columns:23em minmax(0,1fr); gap:4.5em; align-items:center; padding:3em 6em; background:radial-gradient(ellipse at 15% 20%, #1f4f7a 0%, #0f2438 50%, #070d14 100%); }
+  .cdi-cover{ width:23em; height:33em; border-radius:.7em; background:#c8553d center/cover no-repeat; box-shadow:0 1.2em 3em rgba(0,0,0,.5); display:flex; flex-direction:column; justify-content:space-between; padding:2em 1.6em; overflow:hidden; }
+  .cdi-cover.pic{ background-color:transparent; background-size:contain; box-shadow:none; }
+  .cdi-cover b{ font-family:var(--font-display); font-weight:400; font-size:2.5em; line-height:1.12; overflow-wrap:break-word; display:-webkit-box; -webkit-line-clamp:7; -webkit-box-orient:vertical; overflow:hidden; }
+  .cdi-cover i{ font-style:normal; font-size:1.5em; opacity:.9; }
+  .cdi-kind{ font-size:1.9em; font-weight:800; color:var(--accent); }
+  .cdi-title{ font-family:var(--font-display); font-size:3.8em; line-height:1.08; margin:.25em 0 .15em; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .cdi-author{ font-size:2em; opacity:.85; }
+  .cdi-text{ font-size:2.1em; line-height:1.38; margin-top:1em; display:-webkit-box; -webkit-line-clamp:7; -webkit-box-orient:vertical; overflow:hidden; }
+  .cdi-by{ font-size:1.8em; font-weight:700; margin-top:1em; }
+  .frame.far .cl-info{ font-size:1.7em; } .frame.far .cl-when{ font-size:1.85em; } .frame.far .otd-t{ font-size:3.3em; } .frame.far .otd-slide.two .otd-t{ font-size:2.6em; } .frame.far .per-text{ font-size:2.35em; } .frame.far .cdi-text{ font-size:2.4em; -webkit-line-clamp:6; }
+  /* Import des menus, modèles d'affiches */
+  .mi-list{ display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto; margin:8px 0; }
+  .mi-day{ border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:13px; line-height:1.4; }
+  .mi-day b{ display:block; } .mi-day small{ color:var(--dim); }
   .wm-slide{ gap:1.6em; padding:2em 3em; }
   .wm-slide .cs-title{ font-size:3.2em; }
   .wm-grid{ display:grid; grid-template-columns:repeat(var(--n,5), minmax(0,1fr)); gap:1.1em; width:100%; flex:1; min-height:0; max-height:32em; }
@@ -628,7 +675,7 @@
   .reveal .qz-bar{ visibility:hidden; }
   .reveal .qz-info{ opacity:1; }
   /* l'alerte est en haut, au centre : les diapos à titre descendent d'autant */
-  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
+  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide,.frame.has-alert .otd-slide,.frame.has-alert .per-slide,.frame.has-alert .cl-slide,.frame.has-alert .cdi-page{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
   .frame.has-alert .slide-html .l1-head{ min-height:0; }
   /* gros caractères : les petits textes des diapos */
   .frame.far .l1-row{ font-size:1.25em; line-height:1.15; } .frame.far .l1-row.hdr{ font-size:1em; } .frame.far .l1-match{ font-size:1.18em; line-height:1.15; }
@@ -902,6 +949,38 @@
                 <p class="hint" id="quizInfo"></p>
               </details>
               <div class="special">
+                <span class="sp-icon">🕰️</span>
+                <span class="sp-text">Ça s'est passé aujourd'hui<small>Un événement marquant à la date du jour, de septembre à début juillet. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="onthisday">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🌟</span>
+                <span class="sp-text">Femme ou homme de la semaine<small>Une personnalité par semaine, en commençant par Rosa Luxemburg. Fonctionne sans internet.</small></span>
+                <button class="btn btn-sm" type="button" data-special="person">Ajouter</button>
+              </div>
+              <div class="special">
+                <span class="sp-icon">🎲</span>
+                <span class="sp-text">Clubs du midi<small>Les clubs du jour ; à partir de 14 h, ceux du prochain jour de cours.</small></span>
+                <button class="btn btn-sm" type="button" data-special="clubs">Ajouter</button>
+              </div>
+              <details class="quiz-own">
+                <summary>Clubs : les saisir ici</summary>
+                <p class="hint">Un par ligne : <b>Jour ; Club ; Heure ; Salle ; Détail</b>. Le jour peut être « mardi », « lundi et jeudi » ou « tous les jours ». Vous pouvez aussi remplir l'onglet « Clubs » du tableur partagé.</p>
+                <textarea class="field plain" id="sClubsOwn" rows="4" data-bind="clubs.own" placeholder="Mardi ; Club échecs ; 12h30-13h20 ; Salle 14 ; Débutants bienvenus"></textarea>
+                <p class="hint" id="clubsInfo"></p>
+              </details>
+              <div class="special">
+                <span class="sp-icon">📚</span>
+                <span class="sp-text">Coin CDI<small>Livre de la semaine, nouveautés, coups de cœur : une page par livre.</small></span>
+                <button class="btn btn-sm" type="button" data-special="cdi">Ajouter</button>
+              </div>
+              <details class="quiz-own">
+                <summary>Coin CDI : saisir les livres ici</summary>
+                <p class="hint">Un par ligne : <b>Rubrique ; Titre ; Auteur ; Avis ; Proposé par</b>. Rubriques : livre de la semaine, nouveauté, coup de cœur. Pour une image de couverture ou des dates, utilisez l'onglet « CDI » du tableur partagé.</p>
+                <textarea class="field plain" id="sCdiOwn" rows="4" data-bind="cdi.own" placeholder="Coup de cœur ; Le Petit Prince ; Antoine de Saint-Exupéry ; Un livre court et très beau ; Léa, 5eB"></textarea>
+                <p class="hint" id="cdiInfo"></p>
+              </details>
+              <div class="special">
                 <span class="sp-icon">🌤️</span>
                 <span class="sp-text">Météo détaillée<small>Maintenant, heure par heure et sur 5 jours.</small></span>
                 <button class="btn btn-sm" type="button" data-special="weather">Ajouter</button>
@@ -1113,6 +1192,13 @@
               <p class="hint">Pictogrammes automatiques : écrivez « bio », « végétarien », « fait maison » ou « local » dans un plat. Les allergènes et les mentions « porc / sans porc » se mettent dans le tableur partagé (colonnes « Pictos » et « Allergènes » de l'onglet Menus).</p>
             </div>
             <div class="section">
+              <h3>Coller les menus du mois</h3>
+              <p class="hint">Copiez le menu depuis un tableur, un document Word, un mail ou un PDF et collez-le ici : la page range les plats par jour, puis vous montre le résultat avant d'enregistrer. Écrivez les jours (« Lundi 4 janvier ») puis les plats, un par ligne ; un tableau avec un jour par colonne ou par ligne fonctionne aussi.</p>
+              <textarea class="field plain" id="miText" rows="6" placeholder="Lundi 4 janvier&#10;Carottes râpées&#10;Poulet rôti, haricots verts&#10;Pomme&#10;&#10;Mardi 5 janvier&#10;…"></textarea>
+              <div class="btn-row"><button class="btn btn-sm btn-accent" type="button" id="miRead">Lire les menus</button><button class="btn btn-sm btn-ghost" type="button" id="miClear" hidden>Annuler</button></div>
+              <div id="miResult" aria-live="polite"></div>
+            </div>
+            <div class="section">
               <h3>Semaines déjà remplies</h3>
               <div class="chips" id="weekChips"></div>
             </div>
@@ -1155,6 +1241,7 @@
                 <li>Bouton « Partager » › Accès général : <b>Tous les utilisateurs disposant du lien</b>, rôle <b>Lecteur</b>. Pour modifier, ajoutez vos collègues comme éditeurs.</li>
                 <li>« Copier le lien » et collez-le ici :</li>
               </ol>
+              <p class="hint">Pour vos collègues : <a id="helpSheet" target="_blank" rel="noopener">la fiche d'une page à imprimer</a> (affiches, menus, message d'urgence).</p>
               <div class="row"><input class="field" id="sheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn btn-sm" type="button" id="sheetLoad">Lire</button></div>
               <div class="sheet-status" id="sheetStatus"></div>
               <details class="sheet-help">
@@ -1169,6 +1256,8 @@
                   <tr><td>Galerie</td><td><b>Image</b> · Légende · Du · Au <small>(un lien par ligne, ou plusieurs liens dans la même case)</small></td></tr>
                   <tr><td>Vie scolaire</td><td><b>Date</b> · Heure · Classe · <b>Information</b> · Salle <small>(ex. : 5eB · 8h-10h · Pas de cours de mathématiques)</small></td></tr>
                   <tr><td>Scores</td><td>Concours · <b>Équipe</b> · <b>Points</b> · Détail <small>(une page de classement par concours)</small></td></tr>
+                  <tr><td>Clubs</td><td><b>Jour</b> · <b>Club</b> · Heure · Salle · Détail · Du · Au <small>(jour : mardi, lundi et jeudi, tous les jours…)</small></td></tr>
+                  <tr><td>CDI</td><td>Rubrique · <b>Titre</b> · <b>Auteur</b> · Avis · Proposé par · Image · Du · Au <small>(rubrique : livre de la semaine, nouveauté ou coup de cœur)</small></td></tr>
                   <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter ; sans heure de fin, arrêt seul au bout de 12 h)</small></td></tr>
                 </table>
                 <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
@@ -1285,6 +1374,7 @@
     <div class="modal-head"><h2 id="posterTitleH">Créer une affiche</h2><button class="icon-btn" type="button" id="posterClose" title="Fermer">✕</button></div>
     <div class="poster-editor">
       <div class="poster-form">
+        <div id="pModelsRow"><span class="lbl">Partir d'un modèle (complétez ensuite les parties entre crochets)</span><div class="chips" id="pModels" style="margin-top:6px"></div></div>
         <div class="row"><label for="pTitle">Titre</label><input class="field" id="pTitle" type="text" maxlength="120" placeholder="Ex. : Portes ouvertes" autocomplete="off"></div>
         <label class="lbl" for="pText">Texte</label>
         <textarea class="field plain" id="pText" rows="4" maxlength="700" placeholder="Ex. : Venez découvrir le collège, ses classes et ses projets."></textarea>
@@ -1356,6 +1446,7 @@
     // dernière version publiée de la page (mises à jour) et modèle de tableur
     pageUrl: 'https://raw.githubusercontent.com/clem43774/station-meteo-rosa/main/vitrine.html',
     pageDownload: 'https://github.com/clem43774/station-meteo-rosa/raw/main/vitrine.html',
+    helpSheet: 'https://github.com/clem43774/station-meteo-rosa/raw/main/fiche-vitrine.pdf',
     sheetModel: 'https://github.com/clem43774/station-meteo-rosa/raw/main/modele-tableur-vitrine.xlsx',
     espnStandings: 'https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings',
     espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard',
@@ -1381,10 +1472,14 @@
     scores:   ['Tableau des scores', 12],
     viesco:   ['Vie scolaire', 12],
     weekmenu: ['Menus de la semaine', 15],
-    quiz:     ['Quiz du jour', 20]
+    quiz:     ['Quiz du jour', 20],
+    onthisday:['Ça s\'est passé aujourd\'hui', 15],
+    person:   ['Femme ou homme de la semaine', 20],
+    clubs:    ['Clubs du midi', 15],
+    cdi:      ['Coin CDI', 15]
   };
   // diapos faites de plusieurs pages qui se succèdent
-  const PAGED = { sheetposters:true, gallery:true, scores:true };
+  const PAGED = { sheetposters:true, gallery:true, scores:true, cdi:true };
 
   // [français, anglais, espagnol, allemand]
   const VOCAB = [
@@ -2143,6 +2238,369 @@
     ["Notre collège", "Pourquoi Rosa Luxemburg a-t-elle été emprisonnée pendant la Première Guerre mondiale ?", "Elle s'opposait à la guerre", "Elle était espionne", "Elle avait fui l'école", "Elle avait volé un tableau", "Elle a été assassinée à Berlin en janvier 1919."],
     ["Notre collège", "Dans quelle ville suisse Rosa Luxemburg a-t-elle fait ses études supérieures ?", "Zurich", "Genève", "Berne", "Lausanne", "Elle y a obtenu un doctorat en 1897, ce qui était rare pour une femme à l'époque."]
   ];
+  // [« mois-jour », année (négative : avant J.-C.), événement]
+  const HISTORY = [
+    ["01-01", 2002, "Les pièces et les billets en euros arrivent dans les porte-monnaie de douze pays, dont la France."],
+    ["01-02", 1959, "Lancement de Luna 1, la première sonde à s'éloigner de la Terre et à passer près de la Lune."],
+    ["01-03", 2019, "La sonde chinoise Chang'e 4 est la première à se poser sur la face cachée de la Lune."],
+    ["01-04", 1809, "Naissance de Louis Braille, inventeur de l'écriture en relief pour les personnes aveugles."],
+    ["01-05", 1933, "Début de la construction du pont du Golden Gate, à San Francisco."],
+    ["01-06", 1907, "Maria Montessori ouvre sa première école à Rome."],
+    ["01-07", 1610, "Galilée découvre des lunes autour de Jupiter avec sa lunette."],
+    ["01-08", 1942, "Naissance de Stephen Hawking, spécialiste des trous noirs."],
+    ["01-09", 2007, "Steve Jobs présente le premier iPhone."],
+    ["01-10", 1946, "Première Assemblée générale des Nations unies, à Londres."],
+    ["01-11", 1922, "Un adolescent diabétique, Leonard Thompson, reçoit la première injection d'insuline."],
+    ["01-12", 1876, "Naissance de Jack London, auteur de « Croc-Blanc »."],
+    ["01-13", 1898, "Émile Zola publie « J'accuse… ! » pour défendre le capitaine Dreyfus."],
+    ["01-14", 2005, "La sonde européenne Huygens se pose sur Titan, une lune de Saturne."],
+    ["01-15", 1919, "Rosa Luxemburg, qui a donné son nom à notre collège, est assassinée à Berlin."],
+    ["01-15", 1929, "Naissance de Martin Luther King, défenseur des droits civiques aux États-Unis."],
+    ["01-17", 1706, "Naissance de Benjamin Franklin, inventeur du paratonnerre."],
+    ["01-18", 1778, "Le navigateur James Cook atteint les îles d'Hawaï."],
+    ["01-19", 1839, "Naissance du peintre Paul Cézanne, à Aix-en-Provence."],
+    ["01-20", 2009, "Barack Obama devient le premier président noir des États-Unis."],
+    ["01-21", 1793, "Le roi Louis XVI est guillotiné à Paris."],
+    ["01-22", 1963, "La France et l'Allemagne signent le traité de l'Élysée, symbole de leur amitié."],
+    ["01-23", 1960, "Jacques Piccard et Don Walsh descendent au point le plus profond des océans, à près de 11 000 mètres."],
+    ["01-24", 1984, "Apple met en vente le premier Macintosh."],
+    ["01-25", 1924, "Ouverture à Chamonix des premiers Jeux olympiques d'hiver."],
+    ["01-26", 1905, "Découverte en Afrique du Sud du Cullinan, le plus gros diamant brut jamais trouvé à l'époque."],
+    ["01-27", 1756, "Naissance de Wolfgang Amadeus Mozart, à Salzbourg."],
+    ["01-27", 1945, "Libération du camp d'Auschwitz. C'est aujourd'hui la journée de la mémoire de l'Holocauste."],
+    ["01-28", 1887, "Début du chantier de la tour Eiffel."],
+    ["01-29", 1886, "Carl Benz dépose le brevet de son automobile à moteur à essence."],
+    ["01-30", 1948, "Gandhi, apôtre de la non-violence, est assassiné à New Delhi."],
+    ["01-31", 1958, "Lancement d'Explorer 1, le premier satellite américain."],
+    ["02-01", 1954, "L'abbé Pierre lance à la radio un appel pour aider les sans-abri."],
+    ["02-02", 1913, "Ouverture de la gare Grand Central, à New York."],
+    ["02-03", 1966, "Luna 9 réussit le premier atterrissage en douceur sur la Lune."],
+    ["02-04", 1913, "Naissance de Rosa Parks, figure de la lutte contre la ségrégation aux États-Unis."],
+    ["02-05", 1971, "La mission Apollo 14 se pose sur la Lune."],
+    ["02-06", 1952, "Elizabeth II devient reine du Royaume-Uni. Elle régnera 70 ans."],
+    ["02-07", 1812, "Naissance de Charles Dickens, auteur d'« Oliver Twist »."],
+    ["02-08", 1828, "Naissance de Jules Verne, à Nantes."],
+    ["02-09", 1969, "Premier vol du Boeing 747, surnommé « Jumbo Jet »."],
+    ["02-10", 1996, "L'ordinateur Deep Blue gagne une partie d'échecs contre le champion du monde Garry Kasparov."],
+    ["02-11", 1990, "Nelson Mandela est libéré après 27 ans de prison."],
+    ["02-12", 1809, "Naissance de Charles Darwin, père de la théorie de l'évolution."],
+    ["02-13", 2012, "Premier vol de la fusée européenne Vega, depuis Kourou, en Guyane."],
+    ["02-14", 1990, "La sonde Voyager 1 photographie la Terre depuis 6 milliards de kilomètres : un minuscule point bleu."],
+    ["02-15", 1564, "Naissance de Galilée, à Pise."],
+    ["02-16", 1923, "Howard Carter ouvre la chambre funéraire de Toutânkhamon."],
+    ["02-17", 1673, "Mort de Molière, quelques heures après une représentation du « Malade imaginaire »."],
+    ["02-18", 1930, "L'astronome Clyde Tombaugh découvre Pluton."],
+    ["02-19", 1473, "Naissance de Nicolas Copernic, qui a placé le Soleil au centre du système solaire."],
+    ["02-20", 1962, "John Glenn est le premier Américain à faire le tour de la Terre en orbite."],
+    ["02-21", 1916, "Début de la bataille de Verdun."],
+    ["02-22", 1997, "Des chercheurs écossais présentent Dolly, une brebis clonée."],
+    ["02-23", 1893, "Rudolf Diesel obtient le brevet de son moteur."],
+    ["02-24", 1582, "Le pape Grégoire XIII crée le calendrier que nous utilisons encore."],
+    ["02-25", 1841, "Naissance du peintre Auguste Renoir, à Limoges."],
+    ["02-26", 1802, "Naissance de Victor Hugo, à Besançon."],
+    ["02-27", 1594, "Henri IV est sacré roi de France à Chartres."],
+    ["02-28", 1953, "Crick et Watson trouvent la structure de l'ADN, grâce notamment aux travaux de Rosalind Franklin."],
+    ["02-29", 1940, "Hattie McDaniel est la première personne noire à recevoir un Oscar."],
+    ["03-01", 1872, "Création du parc de Yellowstone, considéré comme le premier parc national du monde."],
+    ["03-02", 1969, "Premier vol de l'avion Concorde, à Toulouse."],
+    ["03-03", 1847, "Naissance d'Alexander Graham Bell, pionnier du téléphone."],
+    ["03-04", 1678, "Naissance d'Antonio Vivaldi, compositeur des « Quatre Saisons »."],
+    ["03-05", 1871, "Naissance de Rosa Luxemburg, qui a donné son nom à notre collège."],
+    ["03-06", 1475, "Naissance de Michel-Ange, sculpteur du « David »."],
+    ["03-07", 1876, "Alexander Graham Bell obtient le brevet du téléphone."],
+    ["03-08", 1917, "Des ouvrières manifestent à Petrograd, en Russie. Le 8 mars deviendra la Journée internationale des droits des femmes."],
+    ["03-09", 1934, "Naissance de Youri Gagarine, le premier humain dans l'espace."],
+    ["03-10", 1876, "Alexander Graham Bell passe le premier appel téléphonique compréhensible."],
+    ["03-11", 2011, "Un très fort séisme et un tsunami frappent le Japon."],
+    ["03-12", 1930, "Gandhi commence la « marche du sel », une grande protestation non violente."],
+    ["03-13", 1781, "William Herschel découvre la planète Uranus."],
+    ["03-14", 1879, "Naissance d'Albert Einstein, à Ulm, en Allemagne."],
+    ["03-15", -44, "Jules César est assassiné à Rome."],
+    ["03-16", 1926, "Robert Goddard fait décoller la première fusée à carburant liquide."],
+    ["03-17", 1992, "Les Sud-Africains blancs votent par référendum pour la fin de l'apartheid."],
+    ["03-18", 1965, "Alexeï Leonov réalise la première sortie dans l'espace."],
+    ["03-19", 1962, "Un cessez-le-feu entre en vigueur en Algérie, au lendemain des accords d'Évian."],
+    ["03-20", 1815, "Napoléon, échappé de l'île d'Elbe, est de retour à Paris : les Cent-Jours commencent."],
+    ["03-21", 1804, "Promulgation du Code civil."],
+    ["03-22", 1895, "Les frères Lumière montrent un film à Paris lors d'une séance privée."],
+    ["03-23", 1882, "Naissance d'Emmy Noether, l'une des plus grandes mathématiciennes."],
+    ["03-24", 1882, "Robert Koch annonce la découverte de la bactérie responsable de la tuberculose."],
+    ["03-25", 1957, "Six pays, dont la France, signent le traité de Rome, étape clé de la construction européenne."],
+    ["03-26", 1953, "Jonas Salk annonce des essais réussis de son vaccin contre la poliomyélite."],
+    ["03-27", 1845, "Naissance de Wilhelm Röntgen, qui a découvert les rayons X."],
+    ["03-28", 1930, "Constantinople prend officiellement le nom d'Istanbul."],
+    ["03-29", 1974, "Des paysans chinois découvrent en creusant un puits l'armée de terre cuite."],
+    ["03-30", 1853, "Naissance de Vincent van Gogh."],
+    ["03-31", 1889, "Inauguration de la tour Eiffel."],
+    ["04-01", 1976, "Fondation d'Apple par Steve Jobs, Steve Wozniak et Ronald Wayne."],
+    ["04-02", 1805, "Naissance de Hans Christian Andersen, auteur de « La Petite Sirène »."],
+    ["04-03", 1973, "Martin Cooper passe le premier appel avec un téléphone portable, à New York."],
+    ["04-04", 1968, "Martin Luther King est assassiné à Memphis."],
+    ["04-05", 1722, "Le navigateur Jakob Roggeveen aperçoit l'île de Pâques."],
+    ["04-06", 1896, "Ouverture à Athènes des premiers Jeux olympiques modernes."],
+    ["04-07", 1948, "Création de l'Organisation mondiale de la santé."],
+    ["04-08", 1820, "Découverte de la Vénus de Milo, sur une île grecque."],
+    ["04-09", 1821, "Naissance de Charles Baudelaire, auteur des « Fleurs du mal »."],
+    ["04-10", 1912, "Le Titanic part de Southampton pour son premier voyage."],
+    ["04-11", 1970, "Décollage d'Apollo 13, dont l'équipage reviendra de justesse sur Terre."],
+    ["04-12", 1961, "Youri Gagarine est le premier humain à voyager dans l'espace."],
+    ["04-13", 1906, "Naissance de Samuel Beckett, auteur d'« En attendant Godot »."],
+    ["04-14", 1912, "Le Titanic heurte un iceberg, peu avant minuit."],
+    ["04-15", 1452, "Naissance de Léonard de Vinci."],
+    ["04-15", 2019, "Un incendie ravage la cathédrale Notre-Dame de Paris."],
+    ["04-16", 1889, "Naissance de Charlie Chaplin, à Londres."],
+    ["04-17", 1970, "L'équipage d'Apollo 13 revient sain et sauf sur Terre."],
+    ["04-18", 1955, "Mort d'Albert Einstein."],
+    ["04-19", 1971, "Lancement de Saliout 1, la première station spatiale."],
+    ["04-20", 1893, "Naissance du peintre Joan Miró, à Barcelone."],
+    ["04-21", 1944, "Les Françaises obtiennent le droit de vote."],
+    ["04-22", 1970, "Première Journée de la Terre, aux États-Unis."],
+    ["04-23", 2005, "Première vidéo mise en ligne sur YouTube : 19 secondes au zoo."],
+    ["04-24", 1990, "Lancement du télescope spatial Hubble."],
+    ["04-25", 1792, "Dans la nuit, à Strasbourg, Rouget de Lisle compose le chant qui deviendra « La Marseillaise »."],
+    ["04-26", 1986, "Un réacteur de la centrale nucléaire de Tchernobyl explose."],
+    ["04-27", 1848, "La France abolit définitivement l'esclavage dans ses colonies."],
+    ["04-28", 1947, "Thor Heyerdahl quitte le Pérou sur le radeau Kon-Tiki pour traverser le Pacifique."],
+    ["04-29", 1945, "Les Françaises votent pour la première fois, aux élections municipales."],
+    ["04-30", 1993, "Le CERN met le Web à la disposition de tous, gratuitement."],
+    ["05-01", 1886, "Aux États-Unis, une grande grève réclame la journée de travail de 8 heures."],
+    ["05-02", 1519, "Mort de Léonard de Vinci, à Amboise."],
+    ["05-03", 1936, "Le Front populaire remporte les élections. Il accordera deux semaines de congés payés."],
+    ["05-04", 1929, "Naissance de l'actrice Audrey Hepburn."],
+    ["05-05", 1821, "Mort de Napoléon, en exil sur l'île de Sainte-Hélène."],
+    ["05-06", 1994, "Inauguration du tunnel sous la Manche."],
+    ["05-07", 1824, "Première de la 9e symphonie de Beethoven, alors presque totalement sourd."],
+    ["05-08", 1945, "Capitulation de l'Allemagne nazie : la guerre est finie en Europe."],
+    ["05-09", 1950, "Robert Schuman propose d'unir les pays d'Europe. Le 9 mai est devenu la journée de l'Europe."],
+    ["05-10", 1994, "Nelson Mandela devient président de l'Afrique du Sud."],
+    ["05-11", 1997, "L'ordinateur Deep Blue remporte un match d'échecs contre Garry Kasparov."],
+    ["05-12", 1820, "Naissance de Florence Nightingale, pionnière des soins infirmiers."],
+    ["05-13", 1950, "Première course du championnat du monde de Formule 1, à Silverstone."],
+    ["05-14", 1796, "Edward Jenner teste le premier vaccin, contre la variole."],
+    ["05-15", 1859, "Naissance de Pierre Curie."],
+    ["05-16", 1929, "Première cérémonie des Oscars, à Hollywood."],
+    ["05-17", 1990, "L'OMS retire l'homosexualité de la liste des maladies. Le 17 mai est la journée contre l'homophobie."],
+    ["05-18", 1804, "Napoléon Bonaparte est proclamé empereur des Français."],
+    ["05-19", 1798, "Bonaparte quitte Toulon pour l'expédition d'Égypte."],
+    ["05-20", 1927, "Charles Lindbergh décolle de New York pour traverser l'Atlantique seul et sans escale."],
+    ["05-21", 1932, "Amelia Earhart est la première femme à traverser l'Atlantique en avion en solitaire."],
+    ["05-22", 1859, "Naissance d'Arthur Conan Doyle, créateur de Sherlock Holmes."],
+    ["05-23", 1707, "Naissance de Carl von Linné, qui a donné leur nom latin à des milliers d'espèces."],
+    ["05-24", 1883, "Inauguration du pont de Brooklyn, à New York."],
+    ["05-25", 1961, "Le président Kennedy promet d'envoyer un homme sur la Lune avant la fin des années 1960."],
+    ["05-26", 1923, "Départ des premières 24 Heures du Mans."],
+    ["05-27", 1937, "Ouverture du pont du Golden Gate, à San Francisco."],
+    ["05-28", 1871, "Fin de la Commune de Paris."],
+    ["05-29", 1953, "Edmund Hillary et Tensing Norgay atteignent le sommet de l'Everest."],
+    ["05-30", 1431, "Jeanne d'Arc est brûlée à Rouen."],
+    ["05-31", 1911, "La coque du Titanic est mise à l'eau à Belfast."],
+    ["06-01", 1926, "Naissance de Marilyn Monroe."],
+    ["06-02", 1953, "Couronnement d'Elizabeth II, retransmis à la télévision."],
+    ["06-03", 1965, "Edward White est le premier Américain à sortir dans l'espace."],
+    ["06-04", 1783, "Les frères Montgolfier font voler un ballon en public, à Annonay."],
+    ["06-05", 1972, "Ouverture à Stockholm de la première grande conférence de l'ONU sur l'environnement."],
+    ["06-06", 1944, "Débarquement des Alliés en Normandie."],
+    ["06-07", 1848, "Naissance du peintre Paul Gauguin."],
+    ["06-08", 1949, "Parution de « 1984 », le roman de George Orwell."],
+    ["06-09", 1934, "Première apparition de Donald Duck dans un dessin animé."],
+    ["06-10", 1944, "Massacre d'Oradour-sur-Glane, dans le Limousin."],
+    ["06-11", 1910, "Naissance du commandant Cousteau, explorateur des océans."],
+    ["06-12", 1942, "Anne Frank reçoit un journal intime pour ses 13 ans."],
+    ["06-13", 1983, "La sonde Pioneer 10 dépasse l'orbite de Neptune."],
+    ["06-14", 1940, "L'armée allemande entre dans Paris."],
+    ["06-15", 1215, "Le roi Jean sans Terre accepte la Grande Charte, qui limite son pouvoir."],
+    ["06-16", 1963, "Valentina Terechkova devient la première femme dans l'espace."],
+    ["06-17", 1885, "La statue de la Liberté arrive à New York, en pièces détachées."],
+    ["06-18", 1940, "Depuis Londres, le général de Gaulle appelle à continuer le combat."],
+    ["06-19", 1623, "Naissance de Blaise Pascal, inventeur d'une machine à calculer."],
+    ["06-20", 1789, "Serment du Jeu de paume : les députés jurent de donner une Constitution à la France."],
+    ["06-21", 1982, "Première Fête de la musique."],
+    ["06-22", 1633, "Galilée est condamné pour avoir affirmé que la Terre tourne autour du Soleil."],
+    ["06-23", 1912, "Naissance d'Alan Turing, pionnier de l'informatique."],
+    ["06-24", 2010, "Fin du plus long match de tennis : Isner bat Mahut à Wimbledon après 11 h 05 de jeu."],
+    ["06-25", 1852, "Naissance d'Antoni Gaudí, architecte de la Sagrada Família."],
+    ["06-26", 1945, "Signature de la Charte des Nations unies, à San Francisco."],
+    ["06-27", 1880, "Naissance d'Helen Keller, écrivaine sourde et aveugle."],
+    ["06-28", 1914, "Attentat de Sarajevo, qui déclenche la Première Guerre mondiale."],
+    ["06-29", 1900, "Naissance d'Antoine de Saint-Exupéry, auteur du « Petit Prince »."],
+    ["06-30", 1859, "Le funambule Blondin traverse les gorges du Niagara sur une corde."],
+    ["07-01", 1903, "Départ du premier Tour de France cycliste."],
+    ["07-02", 1900, "Premier vol d'un dirigeable Zeppelin."],
+    ["07-03", 1883, "Naissance de Franz Kafka, auteur de « La Métamorphose »."],
+    ["07-04", 1776, "Déclaration d'indépendance des États-Unis."],
+    ["07-05", 1996, "Naissance de la brebis Dolly, premier mammifère cloné à partir d'une cellule adulte."],
+    ["07-06", 1885, "Louis Pasteur vaccine le jeune Joseph Meister contre la rage."],
+    ["07-14", 1789, "Prise de la Bastille."],
+    ["07-16", 1969, "Décollage d'Apollo 11, vers la Lune."],
+    ["07-21", 1969, "Neil Armstrong pose le pied sur la Lune."],
+    ["08-26", 1789, "Déclaration des droits de l'homme et du citoyen."],
+    ["08-28", 1963, "Martin Luther King prononce son discours « I have a dream »."],
+    ["09-01", 1985, "L'épave du Titanic est retrouvée au fond de l'Atlantique."],
+    ["09-02", 1945, "Le Japon signe sa capitulation : fin de la Seconde Guerre mondiale."],
+    ["09-03", 1783, "Le traité de Paris reconnaît l'indépendance des États-Unis."],
+    ["09-04", 1870, "Proclamation de la République, après la défaite de Napoléon III à Sedan."],
+    ["09-04", 1998, "Larry Page et Sergey Brin fondent Google."],
+    ["09-05", 1977, "Lancement de Voyager 1, l'objet humain le plus éloigné de la Terre."],
+    ["09-06", 1522, "Un navire de l'expédition de Magellan achève le premier tour du monde."],
+    ["09-07", 1822, "Le Brésil proclame son indépendance."],
+    ["09-09", 1828, "Naissance de Léon Tolstoï, auteur de « Guerre et Paix »."],
+    ["09-10", 2008, "Mise en route du LHC, le plus grand accélérateur de particules du monde."],
+    ["09-11", 2001, "Attentats du 11-Septembre aux États-Unis."],
+    ["09-12", 1940, "Des adolescents découvrent la grotte de Lascaux, en Dordogne."],
+    ["09-13", 1985, "Sortie au Japon du jeu « Super Mario Bros. »."],
+    ["09-14", 2015, "Première détection d'ondes gravitationnelles, prédites par Einstein un siècle plus tôt."],
+    ["09-15", 1890, "Naissance d'Agatha Christie, la reine du roman policier."],
+    ["09-16", 1987, "Signature du protocole de Montréal, qui protège la couche d'ozone."],
+    ["09-17", 1683, "Antoni van Leeuwenhoek décrit dans une lettre des bactéries vues au microscope."],
+    ["09-18", 1851, "Premier numéro du New York Times."],
+    ["09-19", 1783, "À Versailles, un mouton, un canard et un coq s'envolent en montgolfière."],
+    ["09-20", 1519, "Magellan quitte l'Espagne pour son expédition autour du monde."],
+    ["09-21", 1792, "La royauté est abolie en France."],
+    ["09-22", 1791, "Naissance de Michael Faraday, pionnier de l'électricité."],
+    ["09-23", 1846, "Découverte de Neptune, là où Urbain Le Verrier l'avait calculé."],
+    ["09-24", 1896, "Naissance de Francis Scott Fitzgerald, auteur de « Gatsby le Magnifique »."],
+    ["09-26", 1983, "L'officier soviétique Stanislav Petrov juge qu'une alerte nucléaire est fausse et évite le pire."],
+    ["09-27", 1822, "Jean-François Champollion explique comment lire les hiéroglyphes."],
+    ["09-28", 1928, "Alexander Fleming découvre la pénicilline."],
+    ["09-29", 1513, "Vasco Núñez de Balboa atteint la rive de l'océan Pacifique, après avoir traversé l'isthme de Panama."],
+    ["09-29", 1954, "Création du CERN, le laboratoire européen de physique des particules."],
+    ["09-30", 1791, "Première de « La Flûte enchantée », l'opéra de Mozart."],
+    ["10-01", 1969, "Le Concorde dépasse pour la première fois la vitesse du son."],
+    ["10-02", 1869, "Naissance de Gandhi. Le 2 octobre est la journée internationale de la non-violence."],
+    ["10-03", 1990, "Réunification de l'Allemagne."],
+    ["10-04", 1957, "Lancement de Spoutnik 1, le premier satellite artificiel."],
+    ["10-05", 1789, "Des milliers de Parisiennes marchent sur Versailles pour réclamer du pain."],
+    ["10-06", 1927, "Première du « Chanteur de jazz », l'un des premiers films parlants."],
+    ["10-07", 1959, "La sonde Luna 3 photographie pour la première fois la face cachée de la Lune."],
+    ["10-08", 1871, "Début du grand incendie de Chicago."],
+    ["10-09", 1981, "La loi qui abolit la peine de mort est promulguée en France."],
+    ["10-10", 1846, "William Lassell découvre Triton, la plus grande lune de Neptune."],
+    ["10-11", 1884, "Naissance d'Eleanor Roosevelt, qui a dirigé la rédaction de la Déclaration universelle des droits de l'homme."],
+    ["10-12", 1492, "Christophe Colomb atteint une île des Bahamas."],
+    ["10-13", 1884, "Greenwich est choisi comme méridien de référence pour le monde entier."],
+    ["10-14", 1947, "Chuck Yeager est le premier pilote à franchir le mur du son."],
+    ["10-15", 1582, "L'Espagne, le Portugal et une partie de l'Italie passent au calendrier grégorien : la veille était le 4 octobre !"],
+    ["10-16", 1945, "Création de la FAO, l'organisation de l'ONU contre la faim."],
+    ["10-17", 1987, "À Paris, Joseph Wresinski rassemble 100 000 personnes contre la misère."],
+    ["10-18", 1922, "Création de la BBC, la radio britannique."],
+    ["10-19", 1862, "Naissance d'Auguste Lumière, l'un des inventeurs du cinématographe."],
+    ["10-20", 1854, "Naissance d'Arthur Rimbaud, à Charleville."],
+    ["10-21", 1833, "Naissance d'Alfred Nobel, inventeur de la dynamite et fondateur des prix Nobel."],
+    ["10-22", 1797, "André-Jacques Garnerin saute en parachute depuis un ballon, à Paris."],
+    ["10-23", 2001, "Apple présente le premier iPod."],
+    ["10-24", 1945, "Naissance officielle de l'Organisation des Nations unies."],
+    ["10-25", 1881, "Naissance de Pablo Picasso, à Malaga."],
+    ["10-26", 1863, "Création à Londres de la première fédération de football."],
+    ["10-27", 1904, "Ouverture du métro de New York."],
+    ["10-28", 1886, "Inauguration de la statue de la Liberté, offerte par la France."],
+    ["10-29", 1969, "Premier message envoyé sur Arpanet, l'ancêtre d'Internet."],
+    ["10-30", 1938, "Orson Welles raconte « La Guerre des mondes » à la radio américaine comme si c'était vrai."],
+    ["10-31", 1517, "Martin Luther publie ses 95 thèses : c'est le début de la Réforme."],
+    ["11-01", 1512, "Le plafond de la chapelle Sixtine, peint par Michel-Ange, est montré au public."],
+    ["11-02", 2000, "Le premier équipage s'installe dans la Station spatiale internationale."],
+    ["11-03", 1957, "La chienne Laïka est le premier être vivant mis en orbite autour de la Terre."],
+    ["11-04", 1922, "L'équipe de Howard Carter trouve l'entrée du tombeau de Toutânkhamon."],
+    ["11-05", 1605, "La « conspiration des poudres » échoue à faire sauter le Parlement de Londres."],
+    ["11-06", 1860, "Abraham Lincoln est élu président des États-Unis."],
+    ["11-07", 1867, "Naissance de Marie Curie, à Varsovie."],
+    ["11-08", 1895, "Wilhelm Röntgen découvre les rayons X."],
+    ["11-09", 1989, "Chute du mur de Berlin."],
+    ["11-10", 1969, "Première émission de « Sesame Street », à la télévision américaine."],
+    ["11-11", 1918, "Signature de l'armistice : fin des combats de la Première Guerre mondiale sur le front de l'Ouest."],
+    ["11-12", 2014, "Le robot européen Philae se pose sur une comète, une première."],
+    ["11-13", 1850, "Naissance de Robert Louis Stevenson, auteur de « L'Île au trésor »."],
+    ["11-14", 1840, "Naissance du peintre Claude Monet, à Paris."],
+    ["11-15", 1971, "Intel commercialise le premier microprocesseur."],
+    ["11-16", 1945, "Création de l'Unesco, dont le siège est à Paris."],
+    ["11-17", 1869, "Inauguration du canal de Suez."],
+    ["11-18", 1928, "Sortie de « Steamboat Willie », avec Mickey Mouse."],
+    ["11-19", 1863, "Abraham Lincoln prononce le discours de Gettysburg."],
+    ["11-20", 1989, "L'ONU adopte la Convention internationale des droits de l'enfant."],
+    ["11-21", 1783, "Pilâtre de Rozier et le marquis d'Arlandes réalisent le premier vol humain libre en montgolfière."],
+    ["11-22", 1963, "Le président John F. Kennedy est assassiné à Dallas."],
+    ["11-24", 1859, "Charles Darwin publie « L'Origine des espèces »."],
+    ["11-25", 1844, "Naissance de Carl Benz, pionnier de l'automobile."],
+    ["11-26", 1974, "Simone Veil présente aux députés la loi autorisant l'interruption volontaire de grossesse."],
+    ["11-27", 1895, "Alfred Nobel signe le testament qui crée les prix Nobel."],
+    ["11-28", 1520, "Magellan entre dans l'océan qu'il appellera « Pacifique »."],
+    ["11-29", 1898, "Naissance de C. S. Lewis, auteur du « Monde de Narnia »."],
+    ["11-30", 1872, "Premier match international officiel de football : Écosse – Angleterre, 0-0."],
+    ["12-01", 1955, "Rosa Parks refuse de céder sa place à un passager blanc dans un bus de Montgomery."],
+    ["12-02", 1804, "Sacre de Napoléon, à Notre-Dame de Paris."],
+    ["12-03", 1992, "Envoi du premier SMS : « Merry Christmas »."],
+    ["12-04", 1996, "Lancement de Mars Pathfinder, qui déposera le premier robot mobile sur Mars."],
+    ["12-05", 1901, "Naissance de Walt Disney, à Chicago."],
+    ["12-07", 1972, "L'équipage d'Apollo 17 prend la célèbre photo de la Terre appelée « la Bille bleue »."],
+    ["12-08", 1864, "Naissance de la sculptrice Camille Claudel."],
+    ["12-09", 1905, "Loi de séparation des Églises et de l'État. Le 9 décembre est la journée de la laïcité."],
+    ["12-10", 1948, "Adoption à Paris de la Déclaration universelle des droits de l'homme."],
+    ["12-11", 1946, "Création de l'Unicef, qui protège les enfants du monde entier."],
+    ["12-12", 2015, "Adoption de l'accord de Paris sur le climat."],
+    ["12-13", 1577, "Francis Drake quitte l'Angleterre pour un voyage qui deviendra un tour du monde."],
+    ["12-14", 1911, "Roald Amundsen et son équipe sont les premiers à atteindre le pôle Sud."],
+    ["12-15", 1832, "Naissance de Gustave Eiffel, à Dijon."],
+    ["12-16", 1775, "Naissance de Jane Austen, autrice d'« Orgueil et Préjugés »."],
+    ["12-17", 1903, "Les frères Wright réussissent le premier vol motorisé et contrôlé d'un avion."],
+    ["12-18", 1892, "Première du ballet « Casse-Noisette », de Tchaïkovski."],
+    ["12-19", 1915, "Naissance d'Édith Piaf, à Paris."],
+    ["12-20", 1812, "Parution du premier volume des contes des frères Grimm."],
+    ["12-21", 1968, "Décollage d'Apollo 8, le premier équipage à faire le tour de la Lune."],
+    ["12-22", 1938, "Marjorie Courtenay-Latimer repère un cœlacanthe, un poisson que l'on croyait disparu depuis des millions d'années."],
+    ["12-23", 1947, "Démonstration du premier transistor, à la base de tous nos appareils électroniques."],
+    ["12-24", 1968, "Les astronautes d'Apollo 8 photographient un lever de Terre depuis l'orbite de la Lune."],
+    ["12-25", 1642, "Naissance d'Isaac Newton, selon le calendrier anglais de l'époque."],
+    ["12-26", 1898, "Pierre et Marie Curie annoncent la découverte du radium."],
+    ["12-27", 1822, "Naissance de Louis Pasteur, à Dole."],
+    ["12-28", 1895, "Première séance publique et payante de cinéma des frères Lumière, à Paris."],
+    ["12-29", 1800, "Naissance de Charles Goodyear, inventeur du caoutchouc vulcanisé."],
+    ["12-30", 1865, "Naissance de Rudyard Kipling, auteur du « Livre de la jungle »."],
+    ["12-31", 1869, "Naissance du peintre Henri Matisse."]
+  ];
+  // [nom, dates, activité, émoji, présentation, à retenir] ; une par semaine, dans l'ordre
+  const PEOPLE = [
+    ["Rosa Luxemburg", "1871 – 1919", "Femme politique et philosophe", "✊", "Née en Pologne et installée en Allemagne, elle a obtenu un doctorat à Zurich à une époque où peu de femmes étudiaient. Elle a défendu les ouvriers et s'est opposée à la Première Guerre mondiale, ce qui l'a conduite en prison.", "Notre collège porte son nom."],
+    ["Marie Curie", "1867 – 1934", "Physicienne et chimiste", "⚗️", "Elle a découvert le polonium et le radium avec son mari Pierre, et a fait progresser la connaissance de la radioactivité.", "Seule personne à avoir reçu un prix Nobel de physique et un prix Nobel de chimie."],
+    ["Nelson Mandela", "1918 – 2013", "Homme politique", "🕊️", "Il a lutté contre l'apartheid, le régime qui séparait les Noirs et les Blancs en Afrique du Sud, et a passé 27 ans en prison.", "Premier président noir de son pays, en 1994."],
+    ["Ada Lovelace", "1815 – 1852", "Mathématicienne", "💻", "Elle a écrit, pour une machine à calculer qui n'a jamais été terminée, ce que l'on considère souvent comme le premier programme informatique.", "Un langage de programmation, Ada, porte son nom."],
+    ["Louis Braille", "1809 – 1852", "Inventeur", "⠃", "Devenu aveugle enfant à la suite d'un accident, il a mis au point une écriture en points en relief qui se lit avec les doigts.", "Il avait environ 15 ans quand il a créé son alphabet."],
+    ["Rosa Parks", "1913 – 2005", "Militante des droits civiques", "🚌", "En 1955, elle a refusé de laisser sa place de bus à un passager blanc. Son arrestation a déclenché un boycott des bus de plus d'un an à Montgomery.", "La ségrégation dans les bus y a été déclarée illégale en 1956."],
+    ["Léonard de Vinci", "1452 – 1519", "Peintre, ingénieur et savant", "🎨", "Il a peint « La Joconde » et rempli des milliers de pages de croquis : machines volantes, ponts, corps humain, plantes…", "Il a passé les dernières années de sa vie à Amboise, invité par François Ier."],
+    ["Simone Veil", "1927 – 2017", "Femme politique", "🇪🇺", "Survivante du camp d'Auschwitz, elle est devenue magistrate puis ministre de la Santé. Elle a fait adopter la loi autorisant l'IVG.", "Présidente du Parlement européen en 1979, elle repose au Panthéon."],
+    ["Charles Darwin", "1809 – 1882", "Naturaliste", "🐢", "Pendant un voyage de presque cinq ans autour du monde, il a observé des animaux et des plantes, puis a expliqué comment les espèces évoluent.", "Son livre le plus célèbre : « L'Origine des espèces »."],
+    ["Katherine Johnson", "1918 – 2020", "Mathématicienne", "🚀", "À la Nasa, elle a calculé à la main les trajectoires de missions spatiales, dont celle du vol de John Glenn autour de la Terre.", "Le film « Les Figures de l'ombre » raconte son histoire."],
+    ["Victor Hugo", "1802 – 1885", "Écrivain", "✍️", "Auteur des « Misérables » et de « Notre-Dame de Paris », il a aussi combattu la peine de mort et la misère.", "Il a vécu près de 19 ans en exil parce qu'il s'opposait à Napoléon III."],
+    ["Frida Kahlo", "1907 – 1954", "Peintre", "🌺", "Gravement blessée dans un accident de bus à 18 ans, elle a commencé à peindre pendant sa convalescence.", "Environ un tiers de ses tableaux sont des autoportraits."],
+    ["Thomas Pesquet", "né en 1978", "Spationaute", "👨‍🚀", "Ingénieur et pilote de ligne, il a effectué deux longs séjours à bord de la Station spatiale internationale, en 2016-2017 et en 2021.", "Il est le premier Français à avoir commandé la Station."],
+    ["Joséphine Baker", "1906 – 1975", "Artiste et résistante", "🎭", "Née aux États-Unis et devenue une vedette à Paris, elle a transmis des informations à la Résistance et lutté contre le racisme.", "Elle est la première femme noire entrée au Panthéon, en 2021."],
+    ["Alan Turing", "1912 – 1954", "Mathématicien", "🔐", "Pendant la Seconde Guerre mondiale, il a aidé à déchiffrer les messages secrets allemands codés par la machine Enigma.", "Il est l'un des fondateurs de l'informatique."],
+    ["Malala Yousafzai", "née en 1997", "Militante pour l'éducation", "📚", "Au Pakistan, elle a défendu le droit des filles à aller à l'école. Elle a survécu à une attaque des talibans en 2012.", "Prix Nobel de la paix à 17 ans, le plus jeune lauréat de l'histoire."],
+    ["Jules Verne", "1828 – 1905", "Écrivain", "🌍", "Ses romans d'aventures ont imaginé des voyages extraordinaires : « Vingt Mille Lieues sous les mers », « Le Tour du monde en quatre-vingts jours »…", "Il est l'un des auteurs les plus traduits au monde."],
+    ["Alice Milliat", "1884 – 1957", "Sportive", "🏃‍♀️", "Rameuse française, elle a organisé des Jeux mondiaux féminins à partir de 1922, quand les femmes étaient presque absentes des Jeux olympiques.", "Grâce à son combat, des épreuves d'athlétisme féminin ont été ouvertes aux Jeux de 1928."],
+    ["Mohandas Gandhi", "1869 – 1948", "Avocat et homme politique", "☮️", "Il a conduit l'Inde vers l'indépendance par des actions non violentes : marches, grèves et boycotts.", "Le 2 octobre, jour de sa naissance, est la journée internationale de la non-violence."],
+    ["Jane Goodall", "1934 – 2025", "Primatologue", "🐒", "Elle a observé pendant des années les chimpanzés de Gombe, en Tanzanie, et a montré qu'ils fabriquent et utilisent des outils.", "Elle leur donnait des prénoms plutôt que des numéros."],
+    ["Louis Pasteur", "1822 – 1895", "Savant", "🔬", "Il a montré le rôle des microbes, inventé la pasteurisation et mis au point le vaccin contre la rage.", "L'Institut Pasteur, fondé en 1887, existe toujours."],
+    ["Amelia Earhart", "1897 – 1937", "Aviatrice", "✈️", "En 1932, elle est devenue la première femme à traverser l'Atlantique en avion en solitaire.", "Elle a disparu dans le Pacifique pendant un tour du monde."],
+    ["Martin Luther King", "1929 – 1968", "Pasteur et militant", "🗣️", "Il a mené la lutte non violente pour l'égalité entre Noirs et Blancs aux États-Unis et prononcé le discours « I have a dream ».", "Prix Nobel de la paix en 1964."],
+    ["Rosalind Franklin", "1920 – 1958", "Chimiste", "🧬", "Ses clichés aux rayons X ont été décisifs pour comprendre la structure en double hélice de l'ADN.", "Son rôle n'a été pleinement reconnu qu'après sa mort."],
+    ["Aimé Césaire", "1913 – 2008", "Poète et homme politique", "📖", "Écrivain martiniquais, il a fondé avec d'autres le mouvement de la négritude, qui défend la culture et la dignité des peuples noirs.", "Il a été maire de Fort-de-France pendant plus de 50 ans."],
+    ["Hedy Lamarr", "1914 – 2000", "Actrice et inventrice", "📡", "Star de Hollywood, elle a inventé avec le compositeur George Antheil un système de transmission par changement de fréquence.", "Des techniques proches servent aujourd'hui au Bluetooth."],
+    ["Galilée", "1564 – 1642", "Astronome", "🔭", "Avec sa lunette, il a découvert quatre lunes de Jupiter et soutenu que la Terre tourne autour du Soleil.", "Condamné en 1633, il a fini sa vie assigné à résidence."],
+    ["Wangari Maathai", "1940 – 2011", "Biologiste et écologiste", "🌳", "Au Kenya, elle a fondé un mouvement qui a planté des dizaines de millions d'arbres avec l'aide de femmes des villages.", "Première femme africaine prix Nobel de la paix, en 2004."],
+    ["Antoine de Saint-Exupéry", "1900 – 1944", "Aviateur et écrivain", "🌹", "Pilote de l'Aéropostale, il a raconté ses vols dans plusieurs livres avant d'écrire « Le Petit Prince ».", "Son avion, disparu en 1944, a été retrouvé au large de Marseille."],
+    ["Olympe de Gouges", "1748 – 1793", "Écrivaine", "📜", "En 1791, elle a rédigé la « Déclaration des droits de la femme et de la citoyenne » et dénoncé l'esclavage.", "Elle a été guillotinée pendant la Révolution."],
+    ["Albert Einstein", "1879 – 1955", "Physicien", "💡", "Sa théorie de la relativité a changé notre façon de comprendre le temps, l'espace et la gravitation.", "Prix Nobel de physique 1921, pour ses travaux sur la lumière."],
+    ["Germaine Tillion", "1907 – 2008", "Ethnologue et résistante", "🕯️", "Elle a étudié des populations d'Algérie, puis est entrée dans la Résistance et a survécu au camp de Ravensbrück.", "Elle a été honorée au Panthéon en 2015."],
+    ["Jesse Owens", "1913 – 1980", "Athlète", "🥇", "Aux Jeux de Berlin, en 1936, dans l'Allemagne nazie, cet athlète noir américain a gagné quatre médailles d'or.", "100 m, 200 m, relais 4 × 100 m et saut en longueur."],
+    ["Marguerite Yourcenar", "1903 – 1987", "Écrivaine", "🖋️", "Autrice des « Mémoires d'Hadrien » et de « L'Œuvre au noir », elle a longtemps vécu sur une île des États-Unis.", "Première femme élue à l'Académie française, en 1980."],
+    ["Vincent van Gogh", "1853 – 1890", "Peintre", "🌻", "En une dizaine d'années, il a peint environ 900 tableaux aux couleurs vives, dont « Les Tournesols » et « La Nuit étoilée ».", "Il est mort à Auvers-sur-Oise, au nord de Paris."],
+    ["Valentina Terechkova", "née en 1937", "Cosmonaute", "🛰️", "Ancienne ouvrière du textile et parachutiste, elle est devenue en 1963 la première femme dans l'espace.", "Elle a fait 48 fois le tour de la Terre en près de trois jours."],
+    ["Jean Moulin", "1899 – 1943", "Préfet et résistant", "🎩", "Envoyé par le général de Gaulle, il a unifié les mouvements de la Résistance. Arrêté en 1943, il est mort sans parler.", "Il repose au Panthéon depuis 1964."],
+    ["Camille Claudel", "1864 – 1943", "Sculptrice", "🗿", "Élève puis collaboratrice de Rodin, elle a créé des œuvres très personnelles comme « La Valse » ou « L'Âge mûr ».", "Un musée lui est consacré à Nogent-sur-Seine."],
+    ["Charlie Chaplin", "1889 – 1977", "Acteur et réalisateur", "🎬", "Avec son personnage de Charlot, il a fait rire le monde entier et dénoncé la misère et la dictature.", "Dans « Le Dictateur », en 1940, il se moque ouvertement d'Hitler."],
+    ["Emmy Noether", "1882 – 1935", "Mathématicienne", "➗", "Elle a transformé l'algèbre et démontré un théorème essentiel pour la physique moderne.", "Elle a d'abord enseigné sans être payée, parce qu'elle était une femme."],
+    ["Jacques-Yves Cousteau", "1910 – 1997", "Explorateur des océans", "🤿", "Il a participé à la mise au point du scaphandre autonome et fait découvrir les fonds marins avec son navire, la Calypso.", "Son film « Le Monde du silence » a reçu la Palme d'or en 1956."],
+    ["Lucie Aubrac", "1912 – 2007", "Professeure et résistante", "🇫🇷", "Professeure d'histoire, elle a organisé en 1943 l'évasion de son mari Raymond, arrêté par la Gestapo à Lyon.", "Elle a ensuite témoigné devant des milliers d'élèves."]
+  ];
 
   const WEATHER_CODES = {
     0:['☀️','Ciel dégagé'], 1:['🌤️','Plutôt dégagé'], 2:['⛅','Partiellement nuageux'], 3:['☁️','Couvert'],
@@ -2308,6 +2766,8 @@
     weatherTips: true,
     decor: 'auto',
     quiz: { own:'' },
+    clubs: { own:'' },
+    cdi: { own:'' },
     farRead: false,
     autoReload: true
   };
@@ -2503,6 +2963,9 @@
     if (sl) return sl;
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
     if (item.type === 'weekmenu' && weekMenu().days.length < 2) return { ok:false, why:'Moins de 2 menus cette semaine' };
+    if (item.type === 'onthisday' && !historyOn(today).length) return { ok:false, why:'Rien à raconter à cette date' };
+    if (item.type === 'clubs' && !clubsView().rows.length) return { ok:false, why: allClubs().length ? 'Pas de club à annoncer' : 'Aucun club saisi' };
+    if (item.type === 'cdi' && !cdiNow().length) return { ok:false, why:'Aucun livre en cours' };
     if (item.type === 'countdown' && !holidayCountdown() && !eventCountdowns().length) return { ok:false, why: calendar ? 'Rien à décompter' : 'Calendrier indisponible' };
     if (item.type === 'bus'){
       if (!S.bus.stops.length) return { ok:false, why:'Aucun arrêt choisi' };
@@ -2602,6 +3065,7 @@
     if (type === 'weather' && !wx) updateWeather();
     if ((type === 'viesco' || type === 'scores') && !sheetRows(type).length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'viesco' ? 'Vie scolaire' : 'Scores') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
     if ((type === 'sheetposters' || type === 'gallery') && !sheetRows(type === 'gallery' ? 'gallery' : 'posters').length) toast('Diapo ajoutée : remplissez l\'onglet « ' + (type === 'gallery' ? 'Galerie' : 'Affiches') + ' » du tableur partagé (Réglages › Tableur).', { timeout:8000 });
+    if ((type === 'clubs' && !allClubs().length) || (type === 'cdi' && !cdiNow().length)) toast('Diapo ajoutée : remplissez la liste juste en dessous, ou l\'onglet « ' + (type === 'clubs' ? 'Clubs' : 'CDI') + ' » du tableur partagé.', { timeout:8000 });
     if (type === 'birthday' && !allBirthdays().length) toast("Diapo ajoutée : remplissez la liste dans l'onglet « Anniversaires ».", { timeout:7000 });
     if (wasEmpty && S.autoPlay) play();
     else if (wasEmpty) showSlide(firstEligible(), false);
@@ -2732,7 +3196,7 @@
   }
 
   /* ---------- Affichage des vignettes ---------- */
-  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓' };
+  const TYPE_ICON = { image:'🖼️', video:'🎬', canteen:'🍽️', ligue1:'⚽', weather:'🌤️', birthday:'🎂', countdown:'⏳', bus:'🚌', agenda:'📅', poster:'🎨', sheetposters:'📌', gallery:'📸', viesco:'📢', scores:'🏆', weekmenu:'🗓️', quiz:'❓', onthisday:'🕰️', person:'🌟', clubs:'🎲', cdi:'📚' };
   function renderPlaylist(){
     stripEl.innerHTML = '';
     let total = 0, hasVideo = false, shown = 0;
@@ -2902,7 +3366,7 @@
     $('itemDurRow').hidden = item.type === 'video';
     $('itemPosterRow').hidden = item.type !== 'poster';
     $('itemDur').value = PAGED[item.type] ? perPage(item) : durationOf(item);
-    document.querySelector('label[for="itemDur"]').textContent = item.type === 'gallery' ? 'Durée de chaque photo' : item.type === 'sheetposters' ? 'Durée de chaque affiche' : "Durée d'affichage";
+    document.querySelector('label[for="itemDur"]').textContent = item.type === 'gallery' ? 'Durée de chaque photo' : item.type === 'sheetposters' ? 'Durée de chaque affiche' : item.type === 'cdi' ? 'Durée de chaque livre' : "Durée d'affichage";
     $('itemOn').checked = item.enabled !== false;
     $('itemFrom').value = item.from || '';
     $('itemTo').value = item.to || '';
@@ -3111,6 +3575,9 @@
     else if (type === 'agenda') renderAgendaSlide(layer);
     else if (type === 'viesco') renderViescoSlide(layer);
     else if (type === 'weekmenu') renderWeekMenuSlide(layer);
+    else if (type === 'onthisday') renderHistorySlide(layer);
+    else if (type === 'person') renderPersonSlide(layer);
+    else if (type === 'clubs') renderClubsSlide(layer);
     else renderLigue1Slide(layer);
   }
   // Met à jour la diapo affichée quand ses données changent
@@ -3475,6 +3942,7 @@
     }
     if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
     if (path === 'defaultDuration') renderPlaylist();
+    if (path === 'clubs.own' || path === 'cdi.own'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('clubs'); }
     onSettingChangedV7(path);
   }
 
@@ -3602,6 +4070,8 @@
       rot.birthday.next = 0;
       renderPlaylist();
       refreshVisibleSlide('birthday');
+      refreshVisibleSlide('onthisday');
+      refreshVisibleSlide('person');
       if (document.querySelector('.pane.active[data-pane="birthday"]')) renderBirthdayEditor();
       updateCalendar(false);
       refreshCountdown(true);
@@ -3994,6 +4464,135 @@
     wrap.appendChild(grid);
   }
 
+  /* ---------- Ça s'est passé aujourd'hui, personnalité de la semaine ---------- */
+  function historyOn(iso){ return HISTORY.filter((h) => h[0] === iso.slice(5)); }
+  function renderHistorySlide(layer){
+    layer.innerHTML = '';
+    const now = new Date(), list = historyOn(isoDate(now)).slice(0, 2);
+    const wrap = el('div', 'slide-html otd-slide' + (list.length > 1 ? ' two' : ''));
+    layer.appendChild(wrap);
+    wrap.appendChild(el('div', 'duo-head', '🕰️ Ça s\'est passé un ' + now.toLocaleDateString('fr-FR', { day:'numeric', month:'long' }).replace(/^1 /, '1er ')));
+    if (!list.length) wrap.appendChild(el('div', 'l1-empty', 'Rien à raconter à cette date.'));
+    list.forEach((h) => {
+      const r = el('div', 'otd-ev'), y = el('div', 'otd-y', h[1] < 0 ? -h[1] + ' av. J.-C.' : String(h[1])), n = now.getFullYear() - h[1];
+      if (h[1] > 0) y.appendChild(el('small', null, 'il y a ' + n + (n > 1 ? ' ans' : ' an')));
+      r.appendChild(y);
+      r.appendChild(el('div', 'otd-t', h[2]));
+      wrap.appendChild(r);
+    });
+  }
+  // la liste commence la semaine du 4 janvier 2027 (Rosa Luxemburg, déjà affichée avant cette date)
+  function personOfWeek(when){
+    const m = mondayOf(when || new Date());
+    const k = Math.round((Date.UTC(m.getFullYear(), m.getMonth(), m.getDate()) - Date.UTC(2027, 0, 4)) / 6048e5);
+    return PEOPLE[Math.max(0, k) % PEOPLE.length];
+  }
+  function renderPersonSlide(layer){
+    layer.innerHTML = '';
+    const p = personOfWeek(), wrap = el('div', 'slide-html per-slide');
+    layer.appendChild(wrap);
+    const badge = el('div', 'per-badge');
+    badge.appendChild(el('span', null, p[3]));
+    wrap.appendChild(badge);
+    const box = el('div');
+    box.appendChild(el('div', 'per-sub', '🌟 La personnalité de la semaine'));
+    box.appendChild(el('div', 'per-name', p[0]));
+    box.appendChild(el('div', 'per-job', p[2] + ' · ' + p[1]));
+    box.appendChild(el('div', 'per-text', p[4]));
+    box.appendChild(el('div', 'per-plus', '💡 ' + p[5]));
+    wrap.appendChild(box);
+  }
+
+  /* ---------- Clubs du midi ---------- */
+  // « mardi », « lundi et jeudi », « du lundi au vendredi », « tous les jours » → [1…7]
+  function clubDays(s){
+    const f = foldText(s), names = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+    if (/tous les (jours|midis)|chaque jour/.test(f)) return [1, 2, 3, 4, 5];
+    const found = (f.match(/lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/g) || []).map((n) => names.indexOf(n) + 1);
+    if (found.length === 2 && /di\s*(au|a|-|–)\s*\w+di/.test(f) && found[0] < found[1]){
+      const out = [];
+      for (let d = found[0]; d <= found[1]; d++) out.push(d);
+      return out;
+    }
+    return found;
+  }
+  function clubRow(day, club, time, room, info){
+    const days = clubDays(day);
+    return days.length && club ? { days, club, time:time || '', room:room || '', info:info || '' } : null;
+  }
+  const ownLines = (txt) => String(txt || '').split('\n').filter((l) => l.trim()).map((l) => l.split(';').map((x) => x.trim()));
+  function ownClubs(){ return ownLines(S.clubs.own).map((p) => clubRow(p[0], p[1], p[2], p[3], p.slice(4).join(' ; '))).filter(Boolean); }
+  function allClubs(){ return sheetRows('clubs').concat(ownClubs()); }
+  function clubsOn(iso){
+    const wd = isoToDate(iso).getDay() || 7;
+    return allClubs().filter((c) => c.days.indexOf(wd) !== -1 && inDates(c, iso)).sort((a, b) => (parseHM(a.time) || '99') < (parseHM(b.time) || '99') ? -1 : 1);
+  }
+  // le jour même jusqu'à 14 h, puis le prochain jour de cours (dans les 3 jours)
+  function clubsView(when){
+    const now = when || new Date(), today = isoDate(now);
+    if (now.getHours() < 14 && isSchoolDay(today)) return { label:'aujourd\'hui', rows:clubsOn(today) };
+    const next = nextSchoolDay(isoAdd(today, 1));
+    if (next > isoAdd(today, 3)) return { label:'', rows:[] };
+    return { label: next === isoAdd(today, 1) ? 'demain' : isoToDate(next).toLocaleDateString('fr-FR', { weekday:'long' }), rows:clubsOn(next) };
+  }
+  const CLUB_ICONS = [[/echec/, '♟️'], [/theatre|impro/, '🎭'], [/choral|chant/, '🎤'], [/musi|orchestre|guitare/, '🎵'], [/manga|bd|lecture|livre|ecriture/, '📖'], [/dessin|art|peinture/, '🎨'],
+    [/robot|code|informati|numeri/, '🤖'], [/jardin|nature|ecolo|eco/, '🌱'], [/radio|podcast/, '🎙️'], [/journal|presse/, '📰'], [/danse/, '💃'], [/foot/, '⚽'], [/basket/, '🏀'], [/ping|tennis/, '🏓'], [/bad/, '🏸'], [/volley/, '🏐'],
+    [/unss|sport|gym|escalade/, '🏅'], [/science|chimie|astro/, '🔬'], [/math/, '➗'], [/photo|video|cine/, '🎬'], [/devoir|aide|soutien/, '✏️'], [/couture|tricot/, '🧵'], [/cuisine/, '🧑‍🍳'], [/anglais|espagnol|allemand|langue/, '💬'], [/jeu/, '🎲']];
+  function clubIcon(name){ const f = foldText(name), h = CLUB_ICONS.find((x) => new RegExp('(^|[^a-z])(' + x[0].source + ')').test(f)); return h ? h[1] : '⭐'; }
+  function renderClubsSlide(layer){
+    layer.innerHTML = '';
+    const V = clubsView(), max = 8;
+    const wrap = el('div', 'slide-html cl-slide');
+    layer.appendChild(wrap);
+    wrap.appendChild(el('div', 'duo-head', '🎲 Les clubs' + (V.label ? ' ' + (V.label === 'aujourd\'hui' ? 'd\'aujourd\'hui' : 'de ' + V.label) : '')));
+    if (!V.rows.length){ wrap.appendChild(el('div', 'l1-empty', 'Pas de club à annoncer.')); return; }
+    const grid = el('div', 'cl-grid' + (V.rows.length > 6 ? ' many' : ''));
+    grid.style.setProperty('--c', V.rows.length === 1 ? 1 : 2);
+    V.rows.slice(0, max).forEach((c) => {
+      const card = el('div', 'cl-card'), t = el('div');
+      card.appendChild(el('div', 'cl-ic', clubIcon(c.club)));
+      t.appendChild(el('div', 'cl-name', c.club));
+      const when = [prettyHM(c.time), c.room ? capFirst(/^\d|^[a-z]\d/i.test(c.room) ? 'salle ' + c.room : c.room) : ''].filter(Boolean).join(' · ');
+      if (when) t.appendChild(el('div', 'cl-when', when));
+      if (c.info) t.appendChild(el('div', 'cl-info', c.info));
+      card.appendChild(t);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    if (V.rows.length > max) wrap.appendChild(el('div', 'ag-more', '+ ' + (V.rows.length - max) + ' autre(s) club(s)'));
+  }
+
+  /* ---------- Coin CDI ---------- */
+  function ownBooks(){ return ownLines(S.cdi.own).filter((p) => p[1]).map((p) => ({ kind:p[0], title:p[1], author:p[2] || '', text:p[3] || '', by:p.slice(4).join(' ; '), img:'' })); }
+  function cdiNow(iso){ const t = iso || isoDate(new Date()); return sheetRows('cdi').filter((r) => inDates(r, t)).concat(ownBooks()); }
+  function cdiKind(s){
+    const f = foldText(s);
+    return /coeur|cœur/.test(f) ? '❤️ Coup de cœur' : /nouv/.test(f) ? '✨ Nouveauté' : /semaine/.test(f) ? '📖 Le livre de la semaine' : '📚 ' + (s ? capFirst(s) : 'À découvrir');
+  }
+  function cdiNode(b, url, i){
+    const pg = el('div', 'cdi-page'), cover = el('div', 'cdi-cover' + (url ? ' pic' : ''));
+    if (url) cover.style.backgroundImage = cssUrl(url);
+    else {
+      cover.style.backgroundColor = ['#b4452f', '#2f6f5e', '#7a3b78', '#a86a12'][i % 4];
+      cover.appendChild(el('b', null, b.title));
+      cover.appendChild(el('i', null, b.author));
+    }
+    pg.appendChild(cover);
+    const t = el('div');
+    t.appendChild(el('div', 'cdi-kind', cdiKind(b.kind) + ' · au CDI'));
+    t.appendChild(el('div', 'cdi-title', b.title));
+    if (b.author) t.appendChild(el('div', 'cdi-author', b.author));
+    if (b.text) t.appendChild(el('div', 'cdi-text', b.text));
+    if (b.by) t.appendChild(el('div', 'cdi-by', '💬 Proposé par ' + b.by));
+    pg.appendChild(t);
+    return pg;
+  }
+  function renderOwnInfo(){
+    const say = (id, txt, ok, unit, why) => { const n = ownLines(txt).length; $(id).textContent = n ? ok + ' ' + unit + ' reconnu(s)' + (ok < n ? ' · ' + (n - ok) + ' ligne(s) incomplète(s) : ' + why : '') : ''; };
+    say('clubsInfo', S.clubs.own, ownClubs().length, 'club(s)', 'il faut au moins un jour de la semaine et un nom');
+    say('cdiInfo', S.cdi.own, ownBooks().length, 'livre(s)', 'il faut au moins une rubrique et un titre');
+  }
+
   /* ---------- Quiz du jour : 3 questions par jour d'école, la réponse apparaît avant la fin de la diapo ---------- */
   const QUIZ_PER_DAY = 3;
   let quizPass = -1, quizAt = -Infinity;
@@ -4167,6 +4766,193 @@
       chips.appendChild(b);
     });
   }
+
+  /* ---------- Menus du mois collés d'un coup ---------- */
+  const MI_MONTHS = 'janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre';
+  const MI_DAY = new RegExp('^\\W*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\b\\.?(?:\\s+(?:le\\s+)?(\\d{1,2})(?:er)?\\b(?:\\s*[/.\\-]\\s*(\\d{1,2})\\b(?:\\s*[/.\\-]\\s*(\\d{2,4})\\b)?|\\s+(' + MI_MONTHS + ')\\b(?:\\s+(\\d{4})\\b)?)?)?');
+  const MI_DATE = new RegExp('^\\W*()(\\d{1,2})(?:er)?(?:/(\\d{1,2})(?:/(\\d{2,4}))?|\\s+(' + MI_MONTHS + ')(?:\\s+(\\d{4}))?)(?=\\s*$|\\s*[:\\-–])');
+  const MI_LABELS = [['entree', 'entrees?|hors[- ]d.?\\s?(?:oe|œ)uvres?'], ['plat', 'plats?(?: principal| principaux| du jour| chauds?)?'], ['accomp', 'garnitures?|accompagnements?|legumes?'],
+    ['laitage', 'fromages?|laitages?|produits? laitiers?|fromage (?:ou|et|/) laitage'], ['dessert', 'desserts?']];
+  const miFold = (s) => foldText(s).replace(/œ/g, 'œ');
+  function miLabel(cell, alone){
+    const f = miFold(cell).trim();
+    for (const l of MI_LABELS){
+      const m = new RegExp('^(?:' + l[1] + ')\\s*(?:[:–]|-\\s|$)').exec(f);
+      if (m && (f.length > m[0].length || alone)) return { slot:l[0], rest:cell.trim().slice(m[0].length).trim() };
+    }
+    return null;
+  }
+  // texte collé → { days:[{ iso, entree, plat, dessert }], warns:[…] } ; ref : lundi à utiliser pour des jours sans date
+  function parseMenus(text, ref){
+    text = String(text || '').normalize('NFC').replace(/\u00a0|\u202f/g, ' ');
+    const days = {}, warns = [];
+    const warn = (t) => { if (warns.indexOf(t) === -1) warns.push(t); };
+    let mon = mondayOf(ref), last = -1, ctx = null, undated = false;
+
+    function resolve(name, d, m, y){
+      const idx = name ? DAYS.indexOf(name) : -1;
+      let iso = '';
+      if (d && m){
+        if (!validDay(d, m)) return '';
+        iso = dayToIso({ y:y ? (y < 100 ? 2000 + y : y) : ctx && ctx.m === m ? ctx.y : null, m, d });
+        const real = DAYS[(isoToDate(iso).getDay() + 6) % 7];
+        if (idx !== -1 && real !== name) warn('Le ' + frLong(iso).replace(/^\S+ /, '') + ' est un ' + real + ', pas un ' + name + ' : vérifiez la date.');
+      } else if (d){
+        const fits = (x) => +x.slice(8) === d && (isoToDate(x).getDay() + 6) % 7 === idx;
+        const start = ctx && last === -1 ? ctx.y + '-' + pad2(ctx.m) + '-01' : isoDate(mon);
+        for (let k = 0; k < 95 && !iso; k++) if (fits(isoAdd(start, k))) iso = isoAdd(start, k);
+        for (let k = 1; k < 40 && !iso; k++) if (fits(isoAdd(start, -k))) iso = isoAdd(start, -k);
+        if (!iso){ warn('Aucun ' + name + ' ' + d + ' trouvé dans les mois proches : jour ignoré.'); return ''; }
+      } else {
+        if (idx <= last) mon = addDays(mon, 7);
+        iso = isoDate(addDays(mon, idx));
+        undated = true;
+      }
+      mon = mondayOf(isoToDate(iso));
+      last = (isoToDate(iso).getDay() + 6) % 7;
+      if (last > 4){ warn('Les samedis et dimanches sont ignorés.'); return 'x'; }
+      return iso;
+    }
+    // début de ligne ou de case : « Lundi 4 janvier : … » → { iso, rest }
+    function readDay(s){
+      const f = miFold(s), m = MI_DAY.exec(f) || MI_DATE.exec(f);
+      if (!m) return null;
+      const iso = resolve(m[1], +m[2] || 0, +m[3] || (m[5] ? MONTH_IDX[m[5]] : 0), +(m[4] || m[6]) || 0);
+      return { iso, rest:s.slice(m[0].length).replace(/^\s*[:\-–,.)]*\s*/, '').trim() };
+    }
+    // « Semaine du 4 au 8 janvier », « Menus de janvier 2027 »
+    function readHeader(s){
+      const f = miFold(s);
+      if (/semaine/.test(f)){
+        const re = new RegExp('(\\d{1,2})(?:er)?(?:/(\\d{1,2})(?:/(\\d{2,4}))?|\\s+(' + MI_MONTHS + ')(?:\\s+(\\d{4}))?)?', 'g');
+        const at = f.search(/\bdu\b/), all = [];
+        let m;
+        re.lastIndex = Math.max(0, at);
+        while (at !== -1 && (m = re.exec(f))) all.push({ d:+m[1], m:+m[2] || (m[4] ? MONTH_IDX[m[4]] : 0), y:+(m[3] || m[5]) || 0 });
+        const a = all[0], b = all.find((x) => x.m);
+        if (a && b && validDay(a.d, b.m)){
+          mon = mondayOf(isoToDate(dayToIso({ d:a.d, m:b.m, y:b.y && (a === b || a.d <= b.d) ? (b.y < 100 ? 2000 + b.y : b.y) : null })));
+          last = -1;
+        }
+        return true;
+      }
+      const m = new RegExp('^\\W*(?:.*\\bmenus?\\b.*\\s)?(' + MI_MONTHS + ')\\s+(\\d{4})\\W*$').exec(f);
+      if (!m) return false;
+      ctx = { m:MONTH_IDX[m[1]], y:+m[2] };
+      last = -1;
+      return true;
+    }
+    const slotOf = (iso) => days[iso] || (days[iso] = { loose:[], entree:[], plat:[], accomp:[], laitage:[], dessert:[], lab:'' });
+    const clean = (s) => s.replace(/^[\s\-–•*·▪●]+/, '').replace(/\s+/g, ' ').trim();
+    const NOISE = /susceptible|sous reserve|bon appetit|allergene|https?:|www\.|^\W*page \d|^\W*menus?\W*$/;
+    const CLOSED = /^\W*(ferie|vacances|pont\b|pas de (cantine|service)|cantine fermee)/;
+    function push(iso, line, slot){
+      const t = clean(line);
+      if (!t || iso === 'x' || NOISE.test(miFold(t)) || CLOSED.test(miFold(t))) return;
+      const D = slotOf(iso);
+      (slot ? D[slot] : D.loose).push(t);
+    }
+
+    const table = text.indexOf('\t') !== -1 ? parseCsv(text, '\t') : null;
+    const isDay = (c) => { const f = miFold(c); return (MI_DAY.test(f) || MI_DATE.test(f)) && f.length < 40; };
+    const named = table && sheetRowsFrom('menus', table);
+    const wide = table && table.findIndex((r) => r.filter(isDay).length > 1) !== -1;
+    if (named && named.length){
+      named.forEach((r) => { const wd = isoToDate(r.date).getDay(); if (wd === 0 || wd === 6) warn('Les samedis et dimanches sont ignorés.'); else days[r.date] = { done:{ entree:r.entree, plat:r.plat, dessert:r.dessert } }; });
+    } else if (wide){                     // un jour par colonne
+      let cols = null, slot = '';
+      table.forEach((r) => {
+        if (r.filter(isDay).length > 1){
+          cols = {}; slot = '';
+          r.forEach((c, i) => { if (isDay(c)){ const h = readDay(c); if (h.iso) cols[i] = h.iso; } });
+          return;
+        }
+        if (r.some((c) => readHeader(c))) return;
+        if (!cols) return;
+        if (!(0 in cols) && r[0]){ const l = miLabel(r[0], true); slot = l ? l.slot : ''; }
+        r.forEach((c, i) => { if (cols[i]) c.split('\n').forEach((x) => push(cols[i], x, slot)); });
+      });
+    } else {                              // texte, ou un jour par ligne
+      let cur = '', skip = false;
+      const lines = [];
+      if (table) table.forEach((r) => r.forEach((c) => c.split('\n').forEach((x) => lines.push(x)))); else text.split(/\r?\n/).forEach((x) => lines.push(x));
+      lines.forEach((l) => {
+        if (!l.trim()) return;
+        const f = miFold(l);
+        if ((f.match(/\b(lundi|mardi|mercredi|jeudi|vendredi)\b/g) || []).length > 2){ warn('Plusieurs jours sur une même ligne : copiez plutôt le tableau depuis Word ou un tableur, ou un jour à la fois.'); cur = ''; return; }
+        if (readHeader(l)){ cur = ''; return; }
+        const h = readDay(l);
+        if (h){
+          cur = h.iso; skip = false;
+          if (cur && cur !== 'x') slotOf(cur).lab = '';
+          if (!h.rest || !cur) return;
+          // tous les plats sur la ligne du jour : « Lundi : carottes / poulet / pomme »
+          const cut = [/\s+[/|•·]\s+|\s*;\s*/, /\s+[-–]\s+/, /\s*,\s+/].map((re) => h.rest.split(re).filter(Boolean)).find((p) => p.length > 2);
+          (cut || [h.rest]).forEach((x) => { const lb = miLabel(x, false); push(cur, lb ? lb.rest : x, lb ? lb.slot : ''); });
+          return;
+        }
+        if (!cur || cur === 'x') return;
+        const D = slotOf(cur), lone = /^\W*(entrees?|plats?|desserts?|garnitures?|accompagnements?)\W*$/.test(f), lb = miLabel(clean(l), lone);
+        if (lb){ D.lab = lb.slot; push(cur, lb.rest, lb.slot); }
+        else push(cur, l, D.lab);
+      });
+    }
+
+    const out = Object.keys(days).sort().map((iso) => {
+      const D = days[iso];
+      if (D.done) return Object.assign({ iso }, D.done);
+      const L = D.loose, n = L.length;
+      if (n){
+        const milk = (x) => /fromage|yaourt|yogourt|camembert|emmental|comte|brie|petit[- ]suisse|kiri|babybel|gouda|edam|chevre|cantal|tomme|laitage/.test(foldText(x));
+        const labelled = D.entree.length || D.plat.length || D.dessert.length;
+        if (labelled) D.plat = D.plat.concat(L);
+        else if (n === 1) D.plat = L;
+        else if (n === 2){ D.plat = [L[0]]; D.dessert = [L[1]]; }
+        else { D.entree = [L[0]]; D.dessert = [L[n - 1]]; L.slice(1, -1).forEach((x, i) => (i && milk(x) ? D.laitage : D.plat).push(x)); }
+      }
+      return { iso, entree:D.entree.join(', '), plat:D.plat.concat(D.accomp).join(', '), dessert:D.laitage.concat(D.dessert).join(' · ') };
+    }).filter(dayHasContent);
+    if (undated && out.length) warn('Des jours n\'ont pas de date : ils sont comptés à partir de la semaine affichée plus haut (ou indiquée dans le texte). Vérifiez les dates.');
+    return { days:out, warns };
+  }
+  let miDays = [];
+  function renderMenuImport(){
+    const box = $('miResult'), R = parseMenus($('miText').value, editMonday);
+    box.innerHTML = '';
+    miDays = R.days;
+    $('miClear').hidden = false;
+    R.warns.forEach((w) => box.appendChild(el('p', 'hint warn', '⚠ ' + w)));
+    if (!miDays.length){ box.appendChild(el('p', 'hint warn', 'Aucun menu reconnu. Écrivez chaque jour sur sa ligne (« Lundi 4 janvier »), puis les plats en dessous.')); return; }
+    const list = el('div', 'mi-list');
+    miDays.forEach((d) => {
+      const c = el('div', 'mi-day'), old = (canteenWeeks[isoDate(mondayOf(isoToDate(d.iso)))] || {})[WEEKDAY_KEY[isoToDate(d.iso).getDay()]];
+      c.appendChild(el('b', null, capFirst(frLong(d.iso)) + ' ' + d.iso.slice(0, 4)));
+      [['🥗', d.entree], ['🍲', d.plat], ['🍰', d.dessert]].forEach((x) => { if (x[1]) c.appendChild(el('div', null, x[0] + ' ' + x[1])); });
+      if (dayHasContent(old)) c.appendChild(el('small', null, 'Remplacera le menu déjà saisi pour ce jour.'));
+      list.appendChild(c);
+    });
+    box.appendChild(list);
+    const b = el('button', 'btn btn-sm btn-accent', 'Enregistrer ces ' + miDays.length + ' jour(s)');
+    b.type = 'button';
+    b.id = 'miSave';
+    b.addEventListener('click', () => {
+      const n = miDays.length, first = miDays[0].iso;
+      miDays.forEach((d) => {
+        const dt = isoToDate(d.iso), k = isoDate(mondayOf(dt));
+        if (!canteenWeeks[k]) canteenWeeks[k] = {};
+        canteenWeeks[k][WEEKDAY_KEY[dt.getDay()]] = { entree:d.entree, plat:d.plat, dessert:d.dessert };
+      });
+      saveCanteen();
+      editMonday = mondayOf(isoToDate(first));
+      clearMenuImport();
+      renderCanteenEditor();
+      toast(n + ' jour(s) de menu enregistré(s).', { timeout:5000 });
+    });
+    box.appendChild(b);
+  }
+  function clearMenuImport(){ $('miText').value = ''; $('miResult').innerHTML = ''; $('miClear').hidden = true; miDays = []; }
+  $('miRead').addEventListener('click', renderMenuImport);
+  $('miClear').addEventListener('click', clearMenuImport);
   $('weekPrev').addEventListener('click', () => { editMonday = addDays(editMonday, -7); renderCanteenEditor(); });
   $('weekNext').addEventListener('click', () => { editMonday = addDays(editMonday, 7); renderCanteenEditor(); });
   $('weekToday').addEventListener('click', () => { editMonday = mondayOf(new Date()); renderCanteenEditor(); });
@@ -4921,6 +5707,10 @@
     $('quizInfo').textContent = lines ? ok + ' question(s) reconnue(s)' + (ok < lines ? ' · ' + (lines - ok) + ' ligne(s) incomplète(s) : il faut au moins une bonne et une mauvaise réponse' : '') : '';
   }
   $('sQuizOwn').addEventListener('change', () => setTimeout(renderQuizInfo, 0));
+  $('sClubsOwn').addEventListener('change', () => setTimeout(renderOwnInfo, 0));
+  $('sCdiOwn').addEventListener('change', () => setTimeout(renderOwnInfo, 0));
+  ['sClubsOwn', 'sCdiOwn', 'miText'].forEach((id) => $(id).addEventListener('keydown', (e) => e.stopPropagation()));
+  renderOwnInfo();
   $('sQuizOwn').addEventListener('keydown', (e) => e.stopPropagation());
   renderQuizInfo();
   $('svcTestBtn').addEventListener('click', async () => {
@@ -5789,6 +6579,52 @@
     $('pLayoutRow').hidden = !PE.url;
     $('pImgDel').hidden = !PE.url;
   }
+
+  // [bouton, pictogramme, titre, texte, ligne du bas, couleurs]
+  const POSTER_MODELS = [
+    ['Réunion', '👥', 'Réunion parents-professeurs', 'Classes de [niveau]\nRendez-vous avec les professeurs de votre enfant.', '[Date] · [heure] · [lieu]', 'ocean'],
+    ['Sortie', '🚌', 'Sortie : [destination]', 'Classes concernées : [classes]\nPrévoir : [pique-nique, gourde, vêtements adaptés]', 'Départ [date] à [heure]', 'foret'],
+    ['Portes ouvertes', '🎉', 'Portes ouvertes', 'Venez découvrir le collège Rosa Luxemburg, ses classes et ses projets !', '[Date] · [heures]', 'rose'],
+    ['Objets trouvés', '🧤', 'Objets trouvés', 'Vestes, trousses, clés, gourdes…\nVous avez perdu quelque chose ? Passez voir à [lieu].', 'Objets donnés à une association après le [date]', 'soleil'],
+    ['Club', '🎲', 'Rejoins le club [nom] !', 'Tous les [jours] à [heure]\nDébutants bienvenus.', 'Salle [salle] · inscription auprès de [personne]', 'nuit'],
+    ['Spectacle', '🎭', '[Titre du spectacle]', 'Par [les élèves de…]\nEntrée libre, familles bienvenues.', '[Date] · [heure] · [lieu]', 'nuit'],
+    ['Collecte', '🤝', 'Collecte solidaire', 'Nous récoltons : [objets]\nAu profit de [association].', 'Dépôt à [lieu] jusqu\'au [date]', 'foret'],
+    ['Élections', '🗳️', 'Élection des délégués', 'Envie de représenter ta classe ? Présente-toi !\nCandidatures auprès de [personne].', 'Vote le [date]', 'ocean'],
+    ['Photo de classe', '📸', 'Photos de classe', 'N\'oubliez pas votre plus beau sourire !\nOrdre de passage : [classes et heures]', '[Date]', 'rose'],
+    ['Bravo', '🏆', 'Bravo à [nom ou classe] !', '[Ce qui a été réussi]', '[Concours ou compétition]', 'soleil']
+  ];
+  const posterFields = ['pTitle', 'pText', 'pFoot'];
+  function posterHole(){ for (const id of posterFields){ const m = /\[[^\]\n]+\]/.exec($(id).value); if (m) return m[0]; } return ''; }
+  // sélectionne la première partie à compléter : il suffit de taper
+  function focusPosterHole(){
+    for (const id of posterFields){
+      const m = /\[[^\]\n]+\]/.exec($(id).value);
+      if (m){ $(id).focus(); $(id).setSelectionRange(m.index, m.index + m[0].length); return; }
+    }
+    $('pTitle').focus();
+  }
+  const posterSig = () => posterFields.map((id) => $(id).value).join('\u0001');
+  let posterModelSig = '';
+  function renderPosterModels(){
+    const box = $('pModels');
+    box.innerHTML = '';
+    posterModelSig = posterSig();
+    POSTER_MODELS.forEach((m) => {
+      const b = el('button', 'week-chip', m[1] + ' ' + m[0]);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        // texte déjà modifié : on ne l'efface pas sans demander
+        if (posterSig() !== posterModelSig && posterSig().replace(/\u0001/g, '').trim() && !confirm('Remplacer le texte de votre affiche par ce modèle ?')) return;
+        $('pEmoji').value = m[1]; $('pTitle').value = m[2]; $('pText').value = m[3]; $('pFoot').value = m[4];
+        PE.theme = m[5];
+        posterModelSig = posterSig();
+        renderPosterThemes();
+        posterPreview();
+        focusPosterHole();
+      });
+      box.appendChild(b);
+    });
+  }
   function openPoster(item){
     PE.item = item || null;
     PE.blob = null;
@@ -5804,6 +6640,8 @@
     $('posterTitleH').textContent = item ? "Modifier l'affiche" : 'Créer une affiche';
     $('posterSave').textContent = item ? 'Enregistrer' : 'Ajouter au diaporama';
     renderPosterThemes();
+    $('pModelsRow').hidden = !!item;
+    renderPosterModels();
     posterModal.classList.add('show');
     requestAnimationFrame(posterPreview);
     setTimeout(() => $('pTitle').focus(), 30);
@@ -5834,6 +6672,8 @@
   async function savePoster(){
     const p = posterData();
     if (!p.title && !p.text && !PE.url){ toast('Écrivez au moins un titre ou un texte.', { type:'error' }); $('pTitle').focus(); return; }
+    const hole = posterHole();
+    if (hole && !confirm('Il reste une partie à compléter : ' + hole + '\nEnregistrer quand même ?')){ focusPosterHole(); return; }
     let item = PE.item;
     const created = !item;
     const wasEmpty = playlist.length === 0;
@@ -5912,12 +6752,16 @@
                  cols:{ date:['date', 'jour'], time:['heure', 'heures', 'horaire', 'horaires', 'creneau'], cls:['classe', 'classes', 'niveau', 'groupe'], info:['information', 'informations', 'info', 'infos', 'message', 'absence', 'absences', 'changement', 'motif', 'detail'], room:['salle', 'nouvelle salle', 'lieu'] }, need:['date', 'info'] },
     scores:    { names:['Scores', 'Classement', 'Classements'], label:'Scores',
                  cols:{ board:['concours', 'categorie', 'defi', 'epreuve', 'tableau', 'competition'], team:['equipe', 'equipes', 'classe', 'nom', 'participant', 'groupe'], points:['points', 'point', 'score', 'scores', 'pts', 'total'], detail:['detail', 'details', 'commentaire'] }, need:['team', 'points'] },
+    clubs:     { names:['Clubs', 'Clubs du midi'], label:'Clubs',
+                 cols:{ day:['jour', 'jours'], club:['club', 'activite', 'atelier'], time:['heure', 'horaire', 'horaires', 'heures'], room:['salle', 'lieu'], info:['detail', 'details', 'information', 'infos'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['day', 'club'] },
+    cdi:       { names:['CDI', 'Coin CDI'], label:'CDI',
+                 cols:{ kind:['rubrique', 'type', 'categorie'], title:['titre', 'livre'], author:['auteur', 'autrice', 'auteurs'], text:['avis', 'resume', 'texte', 'commentaire', 'description'], by:['propose par', 'conseille par', 'eleve', 'lecteur', 'par'], img:['image', 'couverture', 'lien image', 'photo'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['title', 'author'] },
     urgent:    { names:['Urgence'], label:'Urgence',
                  cols:{ msg:['message d urgence', 'urgence', 'message urgent', 'alerte'], title:['titre'], kind:['type'], until:['jusqu a', 'fin', 'heure de fin'] }, need:['msg'] },
     gallery:   { names:['Galerie', 'Galerie photos', 'Photos'], label:'Galerie',
                  cols:{ img:['image', 'images', 'photo', 'photos', 'lien', 'liens', 'lien image', 'url'], caption:['legende', 'legendes', 'titre', 'texte', 'description'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['img'] }
   };
-  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', urgent:' message(s) en cours' };
+  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', clubs:' club(s)', cdi:' livre(s)', urgent:' message(s) en cours' };
   // couleurs écrites dans le tableur → thèmes d'affiche
   const THEME_WORDS = [['nuit', ['nuit', 'marine', 'noir', 'sombre']], ['rose', ['rose', 'framboise', 'rouge', 'college']], ['ocean', ['ocean', 'bleu', 'mer']],
     ['foret', ['foret', 'vert']], ['soleil', ['soleil', 'jaune', 'orange']], ['ardoise', ['ardoise', 'gris', 'tableau']], ['blanc', ['blanc', 'clair']]];
@@ -5952,7 +6796,8 @@
   function sheetId(url){ const m = /\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/.exec(url || ''); return m ? m[1] : ''; }
   function sheetRows(k){ return (sheet && sheet.id && sheet.id === sheetId(S.sheet.url) && sheet.tabs && sheet.tabs[k] && sheet.tabs[k].rows) || []; }
 
-  function parseCsv(text){
+  function parseCsv(text, sep){
+    sep = sep || ',';
     const rows = [];
     let row = [], f = '', q = false;
     for (let i = 0; i < text.length; i++){
@@ -5960,8 +6805,8 @@
       if (q){
         if (c === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; }
         else f += c;
-      } else if (c === '"') q = true;
-      else if (c === ','){ row.push(f); f = ''; }
+      } else if (c === '"' && (sep === ',' || !f)) q = true;
+      else if (c === sep){ row.push(f); f = ''; }
       else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
       else f += c;
     }
@@ -6041,6 +6886,12 @@
         // « 1 250 », « 700,5 », et « 1,250 » (séparateur de milliers à l'anglaise)
         const pts = parseFloat(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.'));
         if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team, points:pts, detail:get(r, 'detail') });
+      } else if (key === 'clubs'){
+        const c = clubRow(get(r, 'day'), get(r, 'club'), get(r, 'time'), get(r, 'room'), get(r, 'info'));
+        if (c) out.push(Object.assign(c, { from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) }));
+      } else if (key === 'cdi'){
+        const title = get(r, 'title');
+        if (title) out.push({ kind:get(r, 'kind'), title, author:get(r, 'author'), text:get(r, 'text'), by:get(r, 'by'), img: imageUrls(get(r, 'img'))[0] || '', from: dayToIso(parseDay(get(r, 'from'))), to: dayToIso(parseDay(get(r, 'to'))) });
       } else if (key === 'urgent'){
         const msg = get(r, 'msg');
         if (msg) out.push({ msg, title:get(r, 'title'), kind:urgentKind(get(r, 'kind') || get(r, 'title')), untilRaw:get(r, 'until') });
@@ -6329,7 +7180,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261222-2257-39a340';
+  const VERSION = '20261223-0820-0a84b9';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
@@ -6487,6 +7338,7 @@
   function perPage(item){ return item.duration || SPECIALS[item.type][1]; }
   function pagedCount(type){
     if (type === 'scores') return scoreBoards().length || 1;
+    if (type === 'cdi') return cdiNow().length || 1;
     if (type === 'gallery') return Math.min(galleryNow().length, S.gallery.perPass) || 1;
     return sheetPostersNow().length || 1;
   }
@@ -6525,8 +7377,8 @@
   const cssUrl = (u) => 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")';
 
   async function renderPagedSlide(layer, item){
-    const gallery = item.type === 'gallery', scores = item.type === 'scores';
-    let list = gallery ? galleryPass() : scores ? scoreBoards() : sheetPostersNow();
+    const gallery = item.type === 'gallery', scores = item.type === 'scores', cdi = item.type === 'cdi';
+    let list = gallery ? galleryPass() : scores ? scoreBoards() : cdi ? cdiNow() : sheetPostersNow();
     const imgs = await Promise.all(list.map((p) => (!scores && p.img && !imgBad(p.img) ? loadImg(p.img, 10000) : Promise.resolve(null))));
     let pages = list.map((p, i) => ({ p, im: imgs[i] }));
     if (gallery) pages = pages.filter((x) => x.im);
@@ -6537,8 +7389,8 @@
     if (!pages.length){
       layer._empty = true;
       const m = el('div', 'gal-msg');
-      m.appendChild(el('div', null, gallery ? '📸' : scores ? '🏆' : '📌'));
-      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : scores ? 'Aucun score dans le tableur.' : 'Aucune affiche en cours dans le tableur.'));
+      m.appendChild(el('div', null, gallery ? '📸' : scores ? '🏆' : cdi ? '📚' : '📌'));
+      m.appendChild(el('div', null, gallery ? 'Photos de la galerie inaccessibles pour le moment.' : scores ? 'Aucun score dans le tableur.' : cdi ? 'Aucun livre en cours.' : 'Aucune affiche en cours dans le tableur.'));
       wrap.appendChild(m);
       return;
     }
@@ -6555,6 +7407,8 @@
         if (x.p.caption) pg.appendChild(el('div', 'gal-cap', x.p.caption));
       } else if (scores){
         pg.appendChild(scoreNode(x.p));
+      } else if (cdi){
+        pg.appendChild(cdiNode(x.p, x.im ? x.p.img : '', i));
       } else {
         pg.appendChild(posterNode(x.p, x.im ? x.p.img : null));
       }
@@ -6563,7 +7417,7 @@
     });
     let count = null;
     if (nodes.length > 1){ count = el('div', 'page-count', '1 / ' + nodes.length); wrap.appendChild(count); }
-    if (!gallery && !scores) fitPosters(layer);
+    if (!gallery && !scores && !cdi) fitPosters(layer);
     // page affichée = temps écoulé dans la diapo ÷ durée d'une page
     let cur = 0;
     const iv = setInterval(() => {
@@ -6573,7 +7427,7 @@
       if (k === cur) return;
       nodes[cur].classList.remove('on');
       nodes[k].classList.add('on');
-      if (!gallery && !scores) fitPoster(nodes[k].firstChild);
+      if (!gallery && !scores && !cdi) fitPoster(nodes[k].firstChild);
       if (count) count.textContent = (k + 1) + ' / ' + nodes.length;
       cur = k;
     }, 250);
@@ -7432,6 +8286,10 @@
     }
     if (t === 'canteen') return menuOn(iso) ? { ok:true, why:'' } : { ok:false, why:'Pas de menu ce jour-là' };
     if (t === 'weekmenu') return weekMenu(when).days.length > 1 ? { ok:true, why:'' } : { ok:false, why:'Moins de 2 menus cette semaine-là' };
+    if (t === 'onthisday') return historyOn(iso).length ? { ok:true, why:'' } : { ok:false, why:'Rien à raconter à cette date' };
+    if (t === 'person') return { ok:true, why:personOfWeek(when)[0] };
+    if (t === 'clubs'){ const n = clubsView(when).rows.length; return n ? { ok:true, why:n + ' club(s)' } : { ok:false, why:'Pas de club à annoncer' }; }
+    if (t === 'cdi'){ const n = cdiNow(iso).length; return n ? { ok:true, why:n + ' livre(s)' } : { ok:false, why:'Aucun livre ce jour-là' }; }
     if (t === 'viesco'){ const n = viescoOn(iso).length; return n ? { ok:true, why:n + ' information(s)' } : { ok:false, why:'Rien de prévu dans le tableur' }; }
     if (t === 'sheetposters'){ const n = sheetRows('posters').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:n + ' affiche(s)' } : { ok:false, why:'Aucune affiche ce jour-là' }; }
     if (t === 'gallery'){ const n = sheetRows('gallery').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:Math.min(n, S.gallery.perPass) + ' photo(s) par passage' } : { ok:false, why:'Aucune photo ce jour-là' }; }
@@ -7489,7 +8347,8 @@
   var WIZ_SPECIALS = [
     ['canteen', 'Menu du jour'], ['weather', 'Météo détaillée'], ['countdown', 'Compte à rebours des vacances'], ['birthday', 'Anniversaires du jour'],
     ['agenda', 'Agenda du collège'], ['viesco', 'Vie scolaire (absences, salles)'], ['bus', 'Prochains bus'], ['sheetposters', 'Affiches du tableur'],
-    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1'], ['weekmenu', 'Menus de la semaine'], ['quiz', 'Quiz du jour']
+    ['gallery', 'Galerie photos'], ['scores', 'Tableau des scores'], ['ligue1', 'Ligue 1'], ['weekmenu', 'Menus de la semaine'], ['quiz', 'Quiz du jour'],
+    ['onthisday', 'Ça s\'est passé aujourd\'hui'], ['person', 'Femme ou homme de la semaine'], ['clubs', 'Clubs du midi'], ['cdi', 'Coin CDI']
   ];
   var W = null;
   const wizard = $('wizard');
@@ -7652,6 +8511,7 @@
     renderDecor();
     refreshAutoTicker();
     refreshVisibleSlide('viesco');
+    refreshVisibleSlide('clubs');
   }
   function onSheetChangedV7(){
     setUrgentSheet(sheetRows('urgent'));
@@ -7659,6 +8519,7 @@
     AUTO_SIG = '';
     refreshAutoTicker();
     refreshVisibleSlide('viesco');
+    refreshVisibleSlide('clubs');
   }
   function onSettingChangedV7(path){
     if (path === 'decor'){ renderDecor(); refreshAutoTicker(); }
@@ -7760,6 +8621,7 @@
     checkSlots();
     $('sheetUrl').value = S.sheet.url;
     $('sheetModel').href = CONFIG.sheetModel;
+    $('helpSheet').href = CONFIG.helpSheet;
     sheetSvc();
     renderSheetNotes();
     refreshAgenda(true);

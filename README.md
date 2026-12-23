@@ -38,6 +38,8 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège Rosa
   | Galerie | **Image**, Légende, Du, Au |
   | Vie scolaire | **Date**, Heure, Classe, **Information**, Salle |
   | Scores | Concours, **Équipe**, **Points**, Détail |
+  | Clubs | **Jour** (mardi, lundi et jeudi, tous les jours…), **Club**, Heure, Salle, Détail, Du, Au |
+  | CDI | Rubrique (livre de la semaine, nouveauté, coup de cœur), **Titre**, **Auteur**, Avis, Proposé par, Image, Du, Au |
   | Urgence | **Message d'urgence**, Titre, Type (exercice, abri, évacuation, info), Jusqu'à (heure de fin ; sans heure, arrêt au bout de 12 h) — à laisser vide en temps normal |
 
   Les données saisies dans la page restent affichées en plus ; un menu du tableur passe avant celui saisi dans la page pour le même jour.
@@ -52,6 +54,13 @@ Page unique, sans installation, qui diffuse en boucle sur la TV du collège Rosa
 - **Réglages › Diaporama › État des services** affiche un voyant par service et un bouton « Tester maintenant » pour vérifier depuis le réseau du collège.
 
 - **Quiz du jour** (diapo automatique) : 3 questions par jour d'école tirées d'une réserve de 134 (dont trois sur Rosa Luxemburg), la réponse apparaît avant la fin de la diapo. Vos propres questions s'ajoutent dans Réglages › Diaporama (« Question ; bonne réponse ; mauvaise ; mauvaise »). Fonctionne sans internet.
+- **Ça s'est passé aujourd'hui** (diapo automatique) : un ou deux événements à la date du jour (`source/ressources/ephemerides.json`, surtout de septembre à début juillet ; un jour sans événement est sauté).
+- **Femme ou homme de la semaine** (diapo automatique) : 42 personnalités, une par semaine à partir du 4 janvier 2027, en commençant par Rosa Luxemburg (`source/ressources/personnalites.json`, dans l'ordre d'affichage).
+- **Clubs du midi** (diapo automatique) : les clubs du jour, puis à partir de 14 h ceux du prochain jour de cours. Saisie dans Réglages › Diaporama (« Jour ; Club ; Heure ; Salle ; Détail ») ou dans l'onglet « Clubs » du tableur.
+- **Coin CDI** (diapo automatique) : une page par livre, saisie dans Réglages › Diaporama (« Rubrique ; Titre ; Auteur ; Avis ; Proposé par ») ou dans l'onglet « CDI » du tableur, qui accepte aussi une image de couverture et des dates.
+- **Coller les menus du mois** (Réglages › Cantine) : le menu copié depuis un tableur, Word, un mail ou un PDF est rangé par jour, avec un aperçu avant l'enregistrement. Le texte d'un PDF en colonnes se mélange souvent : la page le signale.
+- **Modèles d'affiches** : dix modèles (réunion, sortie, portes ouvertes, objets trouvés, club…) en haut de « Créer une affiche » ; il reste à compléter les parties entre crochets.
+- **Fiche pour les collègues** : [`fiche-vitrine.pdf`](fiche-vitrine.pdf), une page à imprimer (affiche, menu, message d'urgence). Source : `source/fiche-vitrine.html`, qui contient la commande pour refaire le PDF.
 - **Menus de la semaine** (diapo automatique) : le jour même est mis en avant ; la semaine suivante s'affiche dès le vendredi 14 h.
 - **Gros caractères** (Réglages › Écran › Lecture de loin) : agrandit le bandeau, les encadrés et les petits textes des diapos.
 - **Réseau filtré** : si un site (météo, Ligue 1, vigilance, bus…) est bloqué au collège, la page lit la copie publiée à côté d'elle par la tâche `vitrine-site.yml` ; il suffit alors d'autoriser `clem43774.github.io`. **Le direct passe toujours en premier** (scores chaque minute pendant les matchs, météo toutes les 15 min) : pour l'avoir, autoriser aussi `site.api.espn.com` et `api.open-meteo.com`. La copie, simple secours, date de 30 minutes à une heure en journée ; l'heure du relevé est affichée. Le tableur et ses images ne passent pas par ce relais (les données des élèves deviendraient publiques) : autoriser `docs.google.com`, `drive.google.com` et `lh3.googleusercontent.com`, ou saisir dans la page.
