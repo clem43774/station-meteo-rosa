@@ -1417,13 +1417,14 @@
             </div>
             <div class="section">
               <h3>Sonneries <label class="switch"><input type="checkbox" data-bind="bells.on"><span></span></label></h3>
-              <p class="hint">Avec les horaires du collège, le bandeau affiche le cours en cours et le temps qui reste avant la récré, le repas ou la fin de la journée. Rien ne s'affiche tant que la liste est vide, ni les jours sans cours.</p>
+              <p class="hint">Avec les horaires du collège, le bandeau affiche le cours en cours et le temps qui reste avant la récré, le repas ou la fin de la journée. Les horaires sont déjà remplis : modifiez-les ici s'ils changent. Rien ne s'affiche si la liste est vide, ni les jours sans cours.</p>
               <label class="lbl" for="sBells">Un cours par ligne : <b>Nom ; début ; fin</b></label>
-              <textarea class="field plain" id="sBells" rows="7" data-bind="bells.own" placeholder="M1 ; 8h30 ; 9h25&#10;M2 ; 9h30 ; 10h25&#10;M3 ; 10h40 ; 11h35&#10;(exemple : tapez les vrais horaires)"></textarea>
+              <textarea class="field plain" id="sBells" rows="7" data-bind="bells.own" placeholder="M1 ; 8h30 ; 9h25&#10;M2 ; 9h30 ; 10h25&#10;M3 ; 10h40 ; 11h35"></textarea>
               <label class="lbl" for="sBellsWed">Mercredi, s'il est différent</label>
               <textarea class="field plain" id="sBellsWed" rows="3" data-bind="bells.wed" placeholder="Vide : les cours du matin de la liste du dessus"></textarea>
               <p class="hint">Les récrés et la pause de midi se devinent d'après les trous entre deux cours. Pour leur donner un autre nom, ajoutez une ligne « Récréation ; 10h25 ; 10h40 ». L'onglet « Sonneries » du tableur partagé, s'il est rempli, passe avant cette liste.</p>
               <div id="bellsInfo"></div>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="bellsReset">↺ Remettre les horaires d'origine</button></div>
             </div>
             <div class="section">
               <h3>Créneaux horaires <button class="btn btn-sm" type="button" id="slotAdd">＋ Ajouter</button></h3>
@@ -1740,6 +1741,8 @@
      RÉGLAGES (enregistrés dans le navigateur)
      ===================================================================== */
   const SETTINGS_KEY = 'rosaTv2Settings';
+  // horaires du collège, modifiables dans Réglages › Horaires › Sonneries
+  const SCHOOL_BELLS = 'M1 ; 8h00 ; 8h53\nM2 ; 8h57 ; 9h50\nM3 ; 10h10 ; 11h03\nM4 ; 11h07 ; 12h00\nS1 ; 13h30 ; 14h23\nS2 ; 14h27 ; 15h20\nS3 ; 15h35 ; 16h28';
   const DEFAULTS = {
     defaultDuration: 8,
     fit: 'contain',
@@ -1762,9 +1765,9 @@
     sleep: { on:true, days:[1, 2, 3, 4, 5], start:'07:30', end:'18:00', wedShort:true, wedEnd:'13:00', holidays:true },
     slots: [
       { id:'accueil', name:'Accueil du matin', from:'07:30', to:'08:30', exclusive:false },
-      { id:'recre1', name:'Récré du matin', from:'10:00', to:'10:20', exclusive:false },
-      { id:'midi', name:'Pause méridienne', from:'11:30', to:'13:30', exclusive:false },
-      { id:'recre2', name:"Récré de l'après-midi", from:'15:15', to:'15:30', exclusive:false }
+      { id:'recre1', name:'Récré du matin', from:'09:50', to:'10:10', exclusive:false },
+      { id:'midi', name:'Pause méridienne', from:'12:00', to:'13:30', exclusive:false },
+      { id:'recre2', name:"Récré de l'après-midi", from:'15:20', to:'15:35', exclusive:false }
     ],
     countdown: { ticker:true, events:[] },
     bus: { key:'', stops:[], lines:{} },
@@ -1779,7 +1782,7 @@
     clubs: { own:'' },
     cdi: { own:'' },
     brevet: { own:'', dates:'' },
-    bells: { on:true, own:'', wed:'' },
+    bells: { on:true, own:SCHOOL_BELLS, wed:'', v:1 },
     simple: false,
     farRead: false,
     autoReload: true
@@ -1796,6 +1799,17 @@
       return out;
     }
     return (val !== undefined && val !== null && typeof val === typeof def) ? val : def;
+  }
+
+  // Réglages enregistrés avant que la page connaisse les horaires du collège (« bells.v » absent) :
+  // on remplit la liste restée vide et les créneaux d'exemple, une seule fois. Ce qui a été saisi ne change pas.
+  function mergeSettings(saved){
+    const s = merge(DEFAULTS, saved);
+    if (saved && saved.bells && saved.bells.v) return s;
+    if (!s.bells.own.trim() && !s.bells.wed.trim()) s.bells.own = SCHOOL_BELLS;
+    const old = { recre1:'10:00-10:20', midi:'11:30-13:30', recre2:'15:15-15:30' };
+    s.slots = s.slots.map((x) => (x && old[x.id] && x.from + '-' + x.to === old[x.id] ? Object.assign({}, x, (({ from, to }) => ({ from, to }))(DEFAULTS.slots.find((d) => d.id === x.id))) : x));
+    return s;
   }
 
   // Reprend les réglages de l'ancienne version de la page
@@ -1832,7 +1846,7 @@
   let S = (function loadSettings(){
     const saved = store.json(SETTINGS_KEY, null);
     hadSettings = !!saved;
-    return saved ? merge(DEFAULTS, saved) : migrateOldSettings();
+    return saved ? mergeSettings(saved) : migrateOldSettings();
   })();
   const saveSettings = debounce(() => store.setJson(SETTINGS_KEY, S), 250);
 
@@ -2888,7 +2902,7 @@
     frame.classList.toggle('far', S.farRead);
     $('barClock').hidden = !w.clock.on;
     $('barWeather').hidden = !w.weather.on;
-    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn || !$('barBell').hidden));
+    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn));
 
     $('logoCard').classList.toggle('off', !w.logo.on);
     $('canteenCard').classList.toggle('off', !w.canteen.on);
@@ -5119,7 +5133,15 @@
     }
     if (was !== box.hidden){ applySettings(); setTimeout(buildTicker, 30); }
   }
+  $('bellsReset').addEventListener('click', () => {
+    const was = { own:S.bells.own, wed:S.bells.wed };
+    const put = (v) => { Object.assign(S.bells, v); saveSettings(); syncControls(); onSettingChanged('bells.own'); };
+    put({ own:SCHOOL_BELLS, wed:'' });
+    toast('Horaires d\'origine remis.', { timeout:7000, action:{ label:'Annuler', run:() => put(was) } });
+  });
   function renderBellsInfo(){
+    const own = S.bells.own.trim() === SCHOOL_BELLS && !S.bells.wed.trim();
+    $('bellsReset').hidden = own;
     const box = $('bellsInfo'), sh = sheetRows('bells').length;
     box.innerHTML = '';
     const lines = bellLines(S.bells.own).concat(bellLines(S.bells.wed));
@@ -7064,7 +7086,7 @@
   function writeSettings(data){
     // une saisie en attente ne doit pas écraser ce qu'on restaure
     [saveSettings, saveCanteen, saveMessages].forEach((f) => f.cancel());
-    if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
+    if (data.settings) store.setJson(SETTINGS_KEY, mergeSettings(data.settings));
     if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
     if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
     if (Array.isArray(data.birthdays)) store.setJson(BD_KEY, data.birthdays);
