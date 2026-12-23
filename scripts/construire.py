@@ -3,7 +3,7 @@
 
 - source/page.html : la page (HTML, styles, programme) ; c'est elle qu'on modifie ;
 - source/ressources/ : logo, police, lecteur de PDF (pdf.js), vocabulaire,
-  capitales, quiz, éphémérides, personnalités,
+  capitales, quiz, éphémérides, personnalités, métiers,
   questions de brevet, script du formulaire Google.
 
 Usage : python3 scripts/construire.py             fabrique vitrine.html
@@ -54,6 +54,7 @@ def assembler():
         ('/*__QUIZ__*/[]', tableau('quiz.json')),
         ('/*__HISTORY__*/[]', tableau('ephemerides.json')),
         ('/*__PEOPLE__*/[]', tableau('personnalites.json')),
+        ('/*__JOBS__*/[]', tableau('metiers.json')),
         ('/*__BREVET__*/[]', tableau('brevet.json')),
         ("/*__FORM__*/''", json.dumps(texte('source', 'ressources', 'formulaire.gs'), ensure_ascii=False)),
     ):
