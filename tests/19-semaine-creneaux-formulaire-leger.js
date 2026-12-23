@@ -113,7 +113,7 @@ const ticker = (page) => page.$$eval('#tickerInner .ticker-copy:first-child span
         '05/01/2027 08:00:00,Agenda,Salle polyvalente,Conseil de classe,07/01/2027,,rosa2027',
         '05/01/2027 08:00:00,Agenda,Sans date,,,,rosa2027',
         '05/01/2027 08:00:00,Message dans le bandeau,<b onclick=x>Balise</b>,,,,rosa2027'].join('\n') + '\n' };
-    const page = await open(browser, { time:'2027-01-05T09:33:00+01:00', sheet, settings:{ sheet:{ url:ID }, form:{ code:'rosa2027' }, weatherTips:false, countdown:{ ticker:false, events:[] } } });
+    const page = await open(browser, { time:'2027-01-05T09:33:00+01:00', sheet, settings:{ sheet:{ url:ID }, form:{ code:'rosa2027', approve:false }, weatherTips:false, countdown:{ ticker:false, events:[] } } });
     await page.waitForTimeout(1200);
     const t = await ticker(page);
     console.log('B. bandeau :', t);
@@ -151,7 +151,7 @@ const ticker = (page) => page.$$eval('#tickerInner .ticker-copy:first-child span
     await close(page);
 
     // l'onglet des réponses placé en premier dans le tableur ne se fait pas prendre pour un autre
-    const f = await open(browser, { time:'2027-01-05T09:33:00+01:00', sheet:{ Formulaire:sheet['Réponses au formulaire 1'], 'Flash info':sheet['Flash info'] }, settings:{ sheet:{ url:ID }, form:{ code:'rosa2027' }, weatherTips:false } });
+    const f = await open(browser, { time:'2027-01-05T09:33:00+01:00', sheet:{ Formulaire:sheet['Réponses au formulaire 1'], 'Flash info':sheet['Flash info'] }, settings:{ sheet:{ url:ID }, form:{ code:'rosa2027', approve:false }, weatherTips:false } });
     await f.waitForTimeout(1200);
     const n = await ticker(f);
     assert(n.includes('Réunion à 17 h en salle 12') && !n.includes('Mauvais code'), n.join(' / '));

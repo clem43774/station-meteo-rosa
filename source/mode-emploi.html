@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>La TV du collège : mode d'emploi illustré</title>
+<!-- Refaire le PDF (captures comprises) : node scripts/mode-emploi.js -->
+<style>
+@page{ size:A4; margin:0 }
+*{ box-sizing:border-box }
+body{ margin:0; font:10.8pt/1.45 "Liberation Sans",Arial,Helvetica,sans-serif; color:#1b1b1f }
+.page{ width:210mm; height:297mm; padding:14mm 16mm 20mm; position:relative; overflow:hidden; break-after:page; display:flex; flex-direction:column; gap:5mm }
+.page:last-child{ break-after:auto }
+.page > footer{ position:absolute; left:16mm; right:16mm; bottom:9mm; display:flex; justify-content:space-between; font-size:8.8pt; color:#55555e; border-top:.25mm solid #b9b9c2; padding-top:2mm }
+h1{ font-size:30pt; line-height:1.08; margin:0; color:#a3164f }
+h2{ font-size:20pt; line-height:1.15; margin:0; color:#a3164f }
+h3{ font-size:12.6pt; margin:0 0 1.2mm; color:#a3164f }
+p{ margin:0 } p + p, p + ol, p + ul{ margin-top:1.8mm }
+.chapo{ font-size:12.4pt; line-height:1.4 }
+ol,ul{ margin:0; padding-left:5.5mm } li{ margin:.9mm 0 }
+img{ display:block; width:100%; border-radius:1.6mm; border:.25mm solid #33333b }
+figure{ margin:0; position:relative } figcaption{ font-size:9.2pt; color:#44444c; margin-top:1.4mm }
+.cols{ display:grid; gap:7mm; align-items:start }
+.n{ position:absolute; transform:translate(-50%,-50%) } 
+.n, .k{ width:6mm; height:6mm; border-radius:50%; background:#a3164f; color:#fff; font-size:9.6pt; font-weight:700; display:inline-flex; align-items:center; justify-content:center; border:.4mm solid #fff }
+.k{ position:static; margin-right:1.2mm; vertical-align:-1mm; border:0 }
+.leg{ list-style:none; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.8mm 7mm } .leg li{ padding-left:7.6mm; position:relative } .leg .k{ position:absolute; left:0; top:-.4mm }
+table{ width:100%; border-collapse:collapse; font-size:9.6pt }
+th{ background:#a3164f; color:#fff; text-align:left } th,td{ padding:1.4mm 2mm; border:.25mm solid #b9b9c2; vertical-align:top }
+.box{ border:.5mm solid #a3164f; border-radius:2mm; padding:3.4mm 4.2mm }
+.red{ border-color:#c21a1a } .red h3, h2.red{ color:#c21a1a }
+.trait{ display:inline-block; border-bottom:.3mm dotted #555 }
+.lignes{ line-height:2.1 }
+code{ font:9pt "Liberation Mono",monospace; overflow-wrap:anywhere }
+</style></head><body>
+
+<section class="page">
+<header><h1>La TV du collège</h1><p class="chapo" style="margin-top:2mm">Mode d'emploi illustré, pour prendre le relais sans rien connaître au départ.</p></header>
+<figure><img data-vue="tv-menu" alt="La TV affiche le menu du jour et son bandeau"><span class="n" style="left:50%;top:8%">1</span><span class="n" style="left:90%;top:76.5%">2</span><span class="n" style="left:14%;top:90%">3</span><span class="n" style="left:28.8%;top:90%">4</span><span class="n" style="left:58%;top:90%">5</span><span class="n" style="left:95%;top:90%">6</span></figure>
+<ul class="leg"><li><span class="k">1</span>La diapo en cours : affiche, photo, menu…</li><li><span class="k">2</span>Un encadré : heure du monde, vocabulaire…</li><li><span class="k">3</span>L'heure, la date et la semaine A ou B</li><li><span class="k">4</span>Le cours en cours et le temps restant</li><li><span class="k">5</span>Le flash info, qui défile</li><li><span class="k">6</span>La météo de Lisses</li></ul>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<div><h3>Trois façons d'afficher quelque chose</h3><ul><li><b>Le tableur partagé</b>, depuis n'importe quel ordinateur : c'est l'usage normal (page 4).</li><li><b>Le formulaire</b>, depuis un téléphone (page 5).</li><li><b>L'ordinateur de la TV</b>, pour les photos, les vidéos et les réglages (pages 2 et 3).</li></ul></div>
+<div><h3>Ce qui se fait tout seul</h3><ul><li>La météo, la Ligue 1, les bus, la vigilance</li><li>Le quiz, le brevet, le métier et la personnalité de la semaine</li><li>L'allumage et l'extinction de l'écran</li><li>L'arrêt d'une affiche à sa date de fin</li></ul></div></div>
+<div class="box lignes"><b>Responsable de la TV :</b> <span class="trait" style="width:122mm">&nbsp;</span><br><b>Lien du tableur :</b> <span class="trait" style="width:134mm">&nbsp;</span><br><b>Lien du formulaire :</b> <span class="trait" style="width:128mm">&nbsp;</span></div>
+<footer><span>Collège Rosa Luxemburg · Lisses</span><span>1</span></footer>
+</section>
+
+<section class="page">
+<h2>Allumer la TV et trouver son chemin</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<div><h3>Démarrer</h3><ol><li>Allumez l'ordinateur branché à la TV et ouvrez la page de la vitrine.</li><li>Cliquez sur <b>📺 Lancer la diffusion</b>, ou appuyez sur <b>T</b>.</li></ol><p>Pour que tout parte seul, activez une fois, dans Réglages › Diaporama › Lecture : « Lancer la lecture à l'ouverture » et « Ouvrir directement en mode diffusion ».</p></div>
+<div><h3>Revenir à la page de réglage</h3><ul><li>Appuyez sur <b>Échap</b> (ou <b>T</b>). Si un code a été choisi, il est demandé.</li><li>Si la page est verrouillée, le cadenas 🔒 demande le même code.</li><li>En plein écran permanent (mode kiosque), <b>Alt + F4</b> ferme le navigateur.</li></ul></div></div>
+<figure><img data-vue="regie" alt="La page de réglage, appelée régie"><span class="n" style="left:29.5%;top:7.6%">1</span><span class="n" style="left:65%;top:7%">2</span><span class="n" style="left:75.4%;top:7%">3</span><span class="n" style="left:84.7%;top:7%">4</span><span class="n" style="left:94%;top:7%">5</span><span class="n" style="left:6.2%;top:69.5%">6</span><span class="n" style="left:66%;top:90.5%">7</span></figure>
+<ul class="leg"><li><span class="k">1</span>Ce qui attend une action : erreur dans le tableur, envoi à valider. Cliquez dessus.</li><li><span class="k">2</span>Ajouter des photos, des vidéos ou un PDF</li><li><span class="k">3</span>Créer une affiche</li><li><span class="k">4</span>Tous les réglages. « Essentiel » ne montre que le quotidien.</li><li><span class="k">5</span>Lancer la diffusion</li><li><span class="k">6</span>Lecture, pause, diapo suivante</li><li><span class="k">7</span>La playlist : une vignette par diapo</li></ul>
+<div class="box"><h3>Sur une vignette</h3><p><b>Glissez-la</b> pour changer l'ordre. <b>Double-cliquez</b> dessus, ou cliquez sur <b>✎</b>, pour choisir sa durée, ses dates d'affichage et ses créneaux (récré, midi…).</p></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>2</span></footer>
+</section>
+
+<section class="page">
+<h2>Ajouter des diapos</h2>
+<div><h3>Une affiche en une minute</h3><p>Cliquez sur <b>🎨 Créer une affiche</b>, choisissez un modèle, puis complétez. Le texte s'ajuste tout seul à l'écran. Terminez par « Ajouter au diaporama ».</p></div>
+<figure><img data-vue="affiche" alt="La fenêtre de création d'une affiche" style="width:116mm;margin:0 auto"></figure>
+<div class="cols" style="grid-template-columns:1fr 63mm">
+<div style="display:grid;gap:5mm">
+<div><h3>Des photos, une vidéo ou un PDF</h3><p>Cliquez sur <b>＋ Ajouter des médias</b>, ou glissez les fichiers dans la page. Chaque page d'un PDF devient une diapo.</p></div>
+<div><h3>Des diapos automatiques</h3><p>Dans <b>Réglages › Diaporama</b>, ouvrez une famille et cliquez sur « Ajouter ». Chaque diapo se met à jour seule, et elle est sautée quand elle n'a rien à montrer.</p></div>
+<figure><img data-vue="tv-metier" alt="La diapo Métier de la semaine"><figcaption>Le métier de la semaine change chaque lundi : 40 métiers, du CAP au doctorat.</figcaption></figure></div>
+<div style="display:grid;gap:5mm"><figure><img data-vue="autos" alt="La liste des diapos automatiques"></figure>
+<div class="box"><h3>Droit à l'image</h3><p>Une photo d'élève ne s'affiche qu'avec l'accord écrit de sa famille.</p></div></div></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>3</span></footer>
+</section>
+
+<section class="page">
+<h2>Le tableur partagé</h2>
+<p class="chapo">C'est un tableur Google rempli à plusieurs. La TV le relit toutes les 10 minutes : une ligne remplie s'affiche, une ligne effacée disparaît.</p>
+<table><tr><th>Titre</th><th>Texte</th><th>Ligne du bas</th><th>Couleur</th><th>Du</th><th>Au</th></tr><tr><td>Portes ouvertes</td><td>Venez découvrir le collège !</td><td>Samedi 16 janvier · 9 h - 12 h</td><td>rose</td><td>04/01/2027</td><td>16/01/2027</td></tr></table>
+<div class="cols" style="grid-template-columns:1fr 70mm">
+<div style="display:grid;gap:5mm">
+<table><tr><th>Onglet</th><th>Ce qu'on y met</th></tr>
+<tr><td><b>Flash info</b></td><td>Les messages du bandeau</td></tr><tr><td><b>Menus</b></td><td>Un jour par ligne, avec les allergènes</td></tr><tr><td><b>Affiches</b></td><td>L'exemple ci-dessus : seul le titre est nécessaire</td></tr><tr><td><b>Galerie</b></td><td>Des liens vers des photos</td></tr><tr><td><b>Agenda</b></td><td>Réunions, sorties, conseils</td></tr><tr><td><b>Vie scolaire</b></td><td>Cours déplacés, changements de salle</td></tr><tr><td><b>Anniversaires</b></td><td>Prénom, nom (l'initiale suffit), classe, date de naissance</td></tr><tr><td><b>Clubs, CDI, Scores</b></td><td>Les activités et les classements</td></tr><tr><td><b>Sonneries</b></td><td>Vide, sauf si les horaires changent</td></tr><tr><td><b>Formulaire</b></td><td>Rempli par les téléphones (page 5)</td></tr><tr><td><b>Urgence</b></td><td>Toujours vide en temps normal (page 6)</td></tr></table>
+<div><h3>Les règles</h3><ul><li>Dates au format <b>jj/mm/aaaa</b>, heures comme <b>17:00</b>.</li><li>Ne changez ni le nom des onglets, ni la première ligne.</li><li>Le tableur est lisible par tous ceux qui ont le lien : rien de confidentiel. Écrivez « Pas de cours de maths », pas « M. X absent ».</li></ul></div>
+<div class="box"><h3>Une ligne ne s'affiche pas ?</h3><p>Dans <b>Réglages › Tableur</b>, la page donne le numéro de la ligne et l'erreur. Corrigez, puis cliquez sur « Lire ».</p></div></div>
+<figure><img data-vue="tableur" alt="Réglages, Tableur : ce qui a été lu et ce qu'il faut corriger"><figcaption>Réglages › Tableur : ici, la ligne 4 a ses dates inversées.</figcaption></figure></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>4</span></footer>
+</section>
+
+<section class="page">
+<h2>Envoyer depuis un téléphone</h2>
+<p class="chapo">Un collègue remplit le formulaire. L'envoi attend l'accord du responsable, puis s'affiche en 2 minutes environ.</p>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<div><h3>Le collègue</h3><ol><li>Ouvre le lien du formulaire, à garder sur l'écran d'accueil de son téléphone.</li><li>Choisit : message dans le bandeau, affiche, vie scolaire ou agenda.</li><li>Écrit le message, puis le <b>code</b> donné par le responsable.</li></ol><p>Sans date de fin, le message disparaît à la fin de la journée de cours.</p></div>
+<div><h3>Le responsable</h3><ol><li>Reçoit un e-mail à chaque envoi.</li><li>Ouvre l'onglet « Formulaire » du tableur et coche la case <b>Validé</b> de la ligne.</li></ol><p>Il peut aussi répondre sur l'ordinateur de la TV : la pastille « 📱 envois à valider » ouvre la liste ci-dessous.</p></div></div>
+<figure><img data-vue="valider" alt="Deux envois en attente, avec les boutons Afficher et Refuser" style="width:118mm;margin:0 auto"><figcaption style="text-align:center">« Afficher » ou « Refuser » : la réponse donnée ici ne vaut que sur cet ordinateur.</figcaption></figure>
+<table><tr><th>Dans la colonne « Validé »</th><th>Effet</th></tr><tr><td>Case cochée, ou « oui »</td><td>L'envoi s'affiche.</td></tr><tr><td>Case vide</td><td>L'envoi attend. Sans date, il expire le soir même, ou au prochain jour de cours s'il arrive après 16 h 30.</td></tr><tr><td>« non »</td><td>L'envoi est refusé.</td></tr><tr><td>Ligne supprimée</td><td>Le message quitte l'écran.</td></tr></table>
+<div class="box"><h3>Première installation (une seule fois)</h3><p>Dans <b>Réglages › Tableur › 📱 Envoyer depuis un téléphone</b>, suivez les trois étapes : copier le script, l'exécuter dans le tableur, garder l'adresse affichée. Choisissez ensuite un code, que vous changerez de temps en temps.</p></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>5</span></footer>
+</section>
+
+<section class="page">
+<h2 class="red">Afficher un message d'urgence</h2>
+<p class="chapo">Il passe devant tout le reste, en plein écran rouge, et rallume la TV si elle est en veille.</p>
+<figure><img data-vue="tv-urgence" alt="Le message d'urgence en plein écran" style="width:146mm;margin:0 auto"></figure>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<div><h3>Depuis n'importe quel ordinateur</h3><ol><li>Ouvrez l'onglet <b>Urgence</b> du tableur.</li><li>Écrivez le message sur la ligne 2. Il s'affiche en une minute, ou deux si la TV est en veille.</li><li><b>Pour l'arrêter, effacez la ligne.</b></li></ol></div>
+<div><h3>Sur l'ordinateur de la TV</h3><ol><li>Ouvrez <b>Réglages › Diaporama</b>, tout en haut.</li><li>Choisissez le type et vérifiez la consigne.</li><li>Cliquez sur <b>🚨 Afficher maintenant</b>, puis sur <b>■ Arrêter</b> à la fin.</li></ol></div></div>
+<table><tr><th>Message d'urgence</th><th>Titre</th><th>Type</th><th>Jusqu'à</th></tr><tr><td>Rejoignez la cour dans le calme.</td><td>Exercice incendie</td><td>exercice, abri, évacuation ou info</td><td>10:30</td></tr></table>
+<p>Sans heure de fin dans le tableur, le message s'arrête seul au bout de 12 heures. Une ligne oubliée ne revient donc pas le lendemain.</p>
+<div class="box red"><h3>À savoir</h3><p>Ce message ne remplace ni l'alarme, ni les consignes de sécurité du collège : il dépend d'internet et de l'ordinateur. Faites un essai avec le type « exercice » en début d'année.</p></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>6</span></footer>
+</section>
+
+<section class="page">
+<h2>Les horaires</h2>
+<p class="chapo">Tout se trouve dans <b>Réglages › Horaires</b> (choisissez « Tout » en haut du panneau).</p>
+<div class="cols" style="grid-template-columns:1fr 78mm">
+<div><h3>Allumage et extinction de l'écran</h3><p>Choisissez les jours et les heures de diffusion. En dehors, l'écran devient noir : une touche ou la souris le rallume pour 10 minutes.</p><p>La TV reste aussi en veille pendant les vacances et les jours fériés, si l'option est cochée.</p></div>
+<figure><img data-vue="veille" alt="Les réglages de la veille"></figure>
+<div><h3>Semaine A ou B</h3><p>La lettre s'affiche à côté de la date. La page alterne seule, sans compter les vacances, et montre les semaines suivantes pour vérifier.</p><p><b>À chaque rentrée de septembre</b>, cliquez de nouveau sur A ou B : rien ne s'affiche avant.</p></div>
+<figure><img data-vue="semaine" alt="Le choix de la semaine A ou B"></figure>
+<div><h3>Sonneries et créneaux</h3><p>Les horaires des cours sont déjà remplis. S'ils changent, modifiez la liste « Sonneries » : une ligne par cours, comme « M1 ; 8h00 ; 8h53 ».</p><p>Les <b>créneaux</b> (accueil, récrés, midi) suivent ces horaires. Une diapo peut être réservée à certains créneaux, avec ✎ sur sa vignette.</p>
+<h3 style="margin-top:5mm">Vérifier ce qui passera</h3><p>Dans <b>Réglages › Suivi</b>, le planning montre les diapos prévues pour le jour et l'heure de votre choix. « ✓ » : la diapo passera. « ~ » : elle passera si ses données sont disponibles.</p></div>
+<figure><img data-vue="planning" alt="Le planning de diffusion"></figure></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>7</span></footer>
+</section>
+
+<section class="page">
+<h2>En cas de problème</h2>
+<table><tr><th style="width:56mm">Ce que vous voyez</th><th>Ce qu'il faut faire</th></tr>
+<tr><td>Écran noir</td><td>Bougez la souris : la TV est sans doute en veille. Vérifiez ensuite les heures (page 7) et que la TV est sur la bonne entrée.</td></tr>
+<tr><td>Une diapo ne passe pas</td><td>Regardez le planning (page 7). Elle peut avoir une date dépassée, un créneau, ou rien à montrer.</td></tr>
+<tr><td>Le tableur n'est plus lu</td><td>Vérifiez qu'il est partagé avec « Tous les utilisateurs disposant du lien », en lecture.</td></tr>
+<tr><td>Une pastille « en panne »</td><td>Attendez quelques minutes : la page réessaie seule et garde les dernières données. Si cela dure, lancez « Tester cette TV ».</td></tr>
+<tr><td>Une image du tableur manque</td><td>Partagez le fichier dans Google Drive avec « Tous les utilisateurs disposant du lien ».</td></tr>
+<tr><td>Le code de verrouillage est perdu</td><td>La marche à suivre est à la fin de la page du projet (adresse ci-dessous).</td></tr></table>
+<div class="cols" style="grid-template-columns:1fr 62mm">
+<div style="display:grid;gap:5mm">
+<div><h3>🩺 Tester cette TV</h3><p>Dans <b>Réglages › Système</b>. La page essaie chaque site dont elle a besoin. En rouge : le réseau du collège le bloque. Un texte prêt à envoyer à l'informaticien donne la liste exacte des sites à autoriser.</p></div>
+<div><h3>Sauvegarder</h3><p>Les photos et les réglages sont <b>dans le navigateur</b> de l'ordinateur de la TV. Une fois par mois : <b>Réglages › Système › Sauvegarde complète</b>, puis copiez le fichier sur une clé USB. « Restaurer… » remet tout en place, même sur un autre ordinateur.</p><p>N'effacez pas les données de navigation de cet ordinateur.</p></div>
+<div class="box"><h3>À chaque rentrée de septembre</h3><ul><li>Redonner la lettre de la semaine, A ou B</li><li>Vérifier les horaires des cours</li><li>Refaire la liste des anniversaires</li><li>Changer le code du formulaire</li><li>Vider les onglets de l'an passé</li><li>Faire une sauvegarde complète</li></ul></div>
+<div><h3>Aller plus loin</h3><p>Chaque réglage est décrit sur la page du projet :<br><code>github.com/clem43774/station-meteo-rosa</code></p></div></div>
+<figure><img data-vue="test" alt="Le résultat de Tester cette TV"><figcaption>Exemple : quatre sites bloqués.</figcaption></figure></div>
+<footer><span>La TV du collège · mode d'emploi</span><span>8</span></footer>
+</section>
+</body></html>
