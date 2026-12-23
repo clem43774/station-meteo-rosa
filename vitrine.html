@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261223-0920-e0c485">
+<meta name="vitrine-version" content="20261223-1229-362f27">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Collège Rosa Luxemburg, Lisses</title>
 <style>
@@ -215,6 +215,7 @@
   .bar-time{ font-family:var(--font-display); font-size:2.35em; line-height:1; letter-spacing:.02em; white-space:nowrap; }
   .bar-time small{ font-size:.5em; opacity:.7; margin-left:.1em; }
   .bar-date{ font-size:.82em; font-weight:700; white-space:nowrap; margin-top:.2em; }
+  .bar-week{ margin-left:.6em; padding:.05em .5em; border-radius:.35em; background:var(--accent-ink); color:var(--accent); }
   .bar-bell{ display:flex; flex-direction:column; justify-content:center; padding:0 1.1em; background:rgba(255,255,255,.09); border-right:1px solid rgba(255,255,255,.12); flex-shrink:0; max-width:26em; }
   .bb-now{ font-size:.95em; font-weight:700; color:rgba(255,255,255,.8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bb-next{ font-size:1.35em; font-weight:800; line-height:1.15; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -500,9 +501,10 @@
   .sleep-text{ position:absolute; color:rgba(255,255,255,.22); font-size:15px; white-space:nowrap; }
   /* Horaires, bus */
   .slot-list{ display:flex; flex-direction:column; gap:6px; }
-  .slot-row{ display:grid; grid-template-columns:minmax(0,1fr) 80px 80px auto auto; gap:6px; align-items:center; }
+  .slot-row{ display:grid; grid-template-columns:minmax(0,1fr) 100px 100px auto; gap:6px; align-items:center; }
   .slot-row .field{ width:100%; }
-  .slot-ex{ font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
+  .slot-row .slot-link{ grid-column:1 / 3; font-size:12px; padding-top:4px; padding-bottom:4px; margin-bottom:6px; }
+  .slot-ex{ grid-column:3 / -1; margin-bottom:6px; font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
   .bus-live,.quiz-own{margin-top:10px}.bus-live summary,.quiz-own summary{cursor:pointer;font-weight:600}.bd-item .warn{color:#b45309;font-size:.85em}
     .bus-results{ display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; }
   /* Diapo compte à rebours */
@@ -791,6 +793,14 @@
     .brand-mark,.status{ display:none; }
     .btn{ padding:8px 10px; }
   }
+  /* mode léger : pas d'animation continue ni de flou */
+  body.light .layer,body.light .idle,body.light .paged > .page{ transition:none; }
+  body.light .swap,body.light .alert-card,body.light .page.on .gal-img,body.light .urgent,body.light .page.on .sc-bar i{ animation:none; }
+  body.light .gal-bg{ display:none; }
+  body.light .decor{ display:none; }
+  body.light .qz-bar i{ animation-timing-function:steps(12); }
+  body.light .ticker-inner{ will-change:auto; }
+  body.light .ticker-track{ -webkit-mask-image:none; mask-image:none; }
   @media (prefers-reduced-motion:reduce){
     .layer,.idle{ transition:none; }
     .swap,.alert-card,.page.on .gal-img,.urgent,.page.on .sc-bar i{ animation:none; }
@@ -866,7 +876,7 @@
           <div class="bar" id="bar">
             <div class="bar-clock" id="barClock">
               <div class="bar-time" id="barTime">00:00</div>
-              <div class="bar-date" id="barDate"></div>
+              <div class="bar-date"><span id="barDate"></span><span class="bar-week" id="barWeek" hidden></span></div>
             </div>
             <div class="bar-bell" id="barBell" hidden><span class="bb-now" id="bellNow"></span><span class="bb-next" id="bellNext"></span></div>
             <div class="bar-ticker empty" id="barTicker">
@@ -1203,6 +1213,13 @@
               <p class="hint">Agrandit le bandeau, les encadrés et les petits textes des diapos.</p>
             </div>
 
+            <div class="section">
+              <h3>Fluidité</h3>
+              <div class="row"><label for="sLight">Mode léger (ordinateur ancien ou lent)</label><select class="field" id="sLight" data-bind="light"><option value="auto">Automatique</option><option value="on">Toujours</option><option value="off">Jamais</option></select></div>
+              <p class="hint">Coupe les fondus, les zooms, les flous et les décors. Les messages du bandeau s'affichent l'un après l'autre au lieu de défiler. En automatique, il s'active seul si l'affichage saccade pendant la diffusion.</p>
+              <p class="hint" id="lightInfo"></p>
+            </div>
+
             <p class="hint">Astuce : sur l'aperçu, faites glisser les encadrés (logo, menu, coin culture, alerte) pour les placer où vous voulez.</p>
 
             <div class="section">
@@ -1363,11 +1380,27 @@
                   <tr><td>Clubs</td><td><b>Jour</b> · <b>Club</b> · Heure · Salle · Détail · Du · Au <small>(jour : mardi, lundi et jeudi, tous les jours…)</small></td></tr>
                   <tr><td>CDI</td><td>Rubrique · <b>Titre</b> · <b>Auteur</b> · Avis · Proposé par · Image · Du · Au <small>(rubrique : livre de la semaine, nouveauté ou coup de cœur)</small></td></tr>
                   <tr><td>Sonneries</td><td>Jour · <b>Cours</b> · <b>Début</b> · <b>Fin</b> <small>(M1 · 8h30 · 9h25 ; jour vide = tous les jours ; « mercredi » pour un horaire à part)</small></td></tr>
+                  <tr><td>Formulaire</td><td><b>Horodateur</b> · Type · <b>Message</b> · Titre · Jour · Jusqu'au · Code <small>(rempli par le formulaire : voir « Envoyer depuis un téléphone »)</small></td></tr>
                   <tr><td>Urgence</td><td><b>Message d'urgence</b> · Titre · Type · Jusqu'à <small>(une ligne remplie = message plein écran en moins d'une minute ; effacez-la pour l'arrêter ; sans heure de fin, arrêt seul au bout de 12 h)</small></td></tr>
                 </table>
                 <p class="hint">Images : lien de partage Google Drive (fichier partagé « Tous les utilisateurs disposant du lien »), lien Dropbox, fichier d'un dépôt GitHub, ou lien direct vers une image (.jpg, .png). Une image introuvable est sautée.</p>
                 <p class="hint warn">Droit à l'image : ne mettez que des photos d'élèves dont les familles ont donné leur accord. Les liens sont lisibles par toute personne qui les connaît : pas de documents confidentiels.</p>
                 <p class="hint">Les colonnes en gras sont obligatoires ; l'ordre des colonnes et les majuscules ne comptent pas. Un onglet absent est simplement ignoré.</p>
+              </details>
+            </div>
+            <div class="section adv" id="formSection">
+              <h3>📱 Envoyer depuis un téléphone</h3>
+              <p class="hint">Un formulaire Google relié au tableur : un collègue l'ouvre sur son téléphone, écrit son message, et la TV l'affiche en 2 minutes environ. Quatre types : message dans le bandeau, affiche, vie scolaire, agenda.</p>
+              <ol class="steps">
+                <li>Dans le tableur : « Extensions › Apps Script ». Effacez ce qui s'y trouve et collez le script : <button class="btn btn-sm" type="button" id="formScript">📋 Copier le script</button></li>
+                <li>Cliquez sur « Exécuter » et acceptez les autorisations. Google signale une application non validée : c'est normal, c'est votre propre script («&nbsp;Paramètres avancés&nbsp;», puis «&nbsp;Accéder&nbsp;»).</li>
+                <li>Revenez au tableur : l'adresse du formulaire y est affichée. Envoyez-la à vos collègues, qui l'ajoutent à l'écran d'accueil de leur téléphone.</li>
+              </ol>
+              <div class="row"><label for="sFormCode">Code demandé dans le formulaire</label><input class="field" id="sFormCode" type="text" maxlength="30" data-bind="form.code" placeholder="ex. : rosa2027" autocomplete="off" spellcheck="false"></div>
+              <p class="hint" id="formInfo"></p>
+              <p class="hint">Pour retirer un message avant sa date de fin, supprimez sa ligne dans l'onglet « Formulaire » du tableur. Le message d'urgence ne passe pas par ce formulaire.</p>
+              <details class="sheet-help"><summary>Sans script : créer le formulaire à la main</summary>
+                <p class="hint">Dans le tableur, « Outils › Créer un formulaire », avec ces questions, au mot près : <b>Type</b> (choix : Message dans le bandeau, Affiche plein écran, Vie scolaire, Agenda), <b>Message</b>, <b>Titre</b>, <b>Jour</b> (date), <b>Jusqu'au</b> (date) et <b>Code</b>. Seul « Message » est obligatoire. Laissez l'onglet des réponses sous le nom « Réponses au formulaire 1 », ou renommez-le « Formulaire ».</p>
               </details>
             </div>
             <div class="section">
@@ -1417,17 +1450,24 @@
             </div>
             <div class="section">
               <h3>Sonneries <label class="switch"><input type="checkbox" data-bind="bells.on"><span></span></label></h3>
-              <p class="hint">Avec les horaires du collège, le bandeau affiche le cours en cours et le temps qui reste avant la récré, le repas ou la fin de la journée. Rien ne s'affiche tant que la liste est vide, ni les jours sans cours.</p>
+              <p class="hint">Avec les horaires du collège, le bandeau affiche le cours en cours et le temps qui reste avant la récré, le repas ou la fin de la journée. Les horaires sont déjà remplis : modifiez-les ici s'ils changent. Rien ne s'affiche si la liste est vide, ni les jours sans cours.</p>
               <label class="lbl" for="sBells">Un cours par ligne : <b>Nom ; début ; fin</b></label>
-              <textarea class="field plain" id="sBells" rows="7" data-bind="bells.own" placeholder="M1 ; 8h30 ; 9h25&#10;M2 ; 9h30 ; 10h25&#10;M3 ; 10h40 ; 11h35&#10;(exemple : tapez les vrais horaires)"></textarea>
+              <textarea class="field plain" id="sBells" rows="7" data-bind="bells.own" placeholder="M1 ; 8h30 ; 9h25&#10;M2 ; 9h30 ; 10h25&#10;M3 ; 10h40 ; 11h35"></textarea>
               <label class="lbl" for="sBellsWed">Mercredi, s'il est différent</label>
               <textarea class="field plain" id="sBellsWed" rows="3" data-bind="bells.wed" placeholder="Vide : les cours du matin de la liste du dessus"></textarea>
               <p class="hint">Les récrés et la pause de midi se devinent d'après les trous entre deux cours. Pour leur donner un autre nom, ajoutez une ligne « Récréation ; 10h25 ; 10h40 ». L'onglet « Sonneries » du tableur partagé, s'il est rempli, passe avant cette liste.</p>
               <div id="bellsInfo"></div>
+              <div class="btn-row"><button class="btn btn-sm" type="button" id="bellsReset">↺ Remettre les horaires d'origine</button></div>
+            </div>
+            <div class="section" id="abSection">
+              <h3>Semaine A ou B <label class="switch"><input type="checkbox" data-bind="week.on"><span></span></label></h3>
+              <p class="hint">Affichée à côté de la date dans le bandeau, les jours de cours. Indiquez une seule fois la lettre de la semaine : la page continue l'alternance et ne compte pas les semaines de vacances. À refaire à chaque rentrée de septembre.</p>
+              <div class="row"><label id="abLabel"></label><span class="seg" id="abPick"><button type="button" data-week="A">A</button><button type="button" data-week="B">B</button></span></div>
+              <p class="hint" id="abInfo"></p>
             </div>
             <div class="section">
               <h3>Créneaux horaires <button class="btn btn-sm" type="button" id="slotAdd">＋ Ajouter</button></h3>
-              <p class="hint">Pour choisir quand passe une diapo : double-clic sur sa vignette, puis cochez ses créneaux. Une diapo sans créneau passe tout le temps, sauf pendant un créneau « exclusif », où seules les diapos de ce créneau passent (ex. : à midi, uniquement le menu et les anniversaires).</p>
+              <p class="hint">Pour choisir quand passe une diapo : double-clic sur sa vignette, puis cochez ses créneaux. Une diapo sans créneau passe tout le temps, sauf pendant un créneau « exclusif », où seules les diapos de ce créneau passent (ex. : à midi, uniquement le menu et les anniversaires). Un créneau marqué « 🔔 Sonneries » change d'heure tout seul quand vous modifiez les horaires ci-dessus.</p>
               <div class="slot-list" id="slotList"></div>
               <p class="hint" id="slotNow"></p>
             </div>
@@ -2722,7 +2762,7 @@
     ["Maths", "Un triangle rectangle a deux côtés de l'angle droit de 3 cm et 4 cm. Combien mesure l'hypoténuse ?", "5 cm", "Pythagore : 3² + 4² = 9 + 16 = 25, et √25 = 5."],
     ["Histoire", "Quelles sont les dates de la Première Guerre mondiale ?", "1914 – 1918", "L'armistice est signé le 11 novembre 1918."],
     ["Français", "Quelle est la nature du mot « rapidement » ?", "Un adverbe", "Un adverbe est invariable."],
-    ["Géographie", "Comment appelle-t-on une ville et les communes sous son influence ?", "Une aire urbaine (ou aire d'attraction d'une ville)", "Beaucoup d'habitants y travaillent dans la ville-centre."],
+    ["Géographie", "Comment appelle-t-on une ville et les communes sous son influence ?", "L'aire d'attraction d'une ville (on disait « aire urbaine »)", "Elle réunit un pôle et sa couronne, d'où beaucoup d'habitants vont y travailler."],
     ["Maths", "Développer 3(x + 5)", "3x + 15", "On multiplie chaque terme de la parenthèse par 3."],
     ["Histoire", "Quelle bataille de 1916 est devenue le symbole de la guerre des tranchées ?", "Verdun", "Elle dure de février à décembre 1916."],
     ["EMC", "Quelle est la devise de la République française ?", "Liberté, Égalité, Fraternité", "Elle est inscrite à l'article 2 de la Constitution."],
@@ -2730,7 +2770,6 @@
     ["Physique-chimie", "Quelle est la formule qui relie tension, résistance et intensité ?", "U = R × I (loi d'Ohm)", "U en volts, R en ohms, I en ampères."],
     ["Français", "Comment appelle-t-on une comparaison sans outil (« comme », « tel »…) ?", "Une métaphore", "« Cet homme est un lion » : métaphore. « Fort comme un lion » : comparaison."],
     ["Maths", "Factoriser x² − 9", "(x − 3)(x + 3)", "a² − b² = (a − b)(a + b)."],
-    ["Histoire", "Quel peuple est victime d'un génocide dans l'Empire ottoman à partir de 1915 ?", "Les Arméniens", "Le génocide fait plus d'un million de morts."],
     ["Maths", "Résoudre 2x + 7 = 15", "x = 4", "On enlève 7 des deux côtés, puis on divise par 2."],
     ["Technologie", "Quel composant mesure une grandeur (température, lumière…) dans un objet ?", "Un capteur", "L'actionneur, lui, agit : moteur, lampe, haut-parleur…"],
     ["Français", "Quelle figure de style attribue des traits humains à une chose ou à un animal ?", "La personnification", "Exemple : « le vent hurle »."],
@@ -2802,21 +2841,21 @@
     ["Histoire", "En quelle année l'Algérie devient-elle indépendante ?", "1962", "Après une guerre commencée en 1954 et les accords d'Évian."],
     ["Maths", "Calculer 10³ × 10⁻⁵", "10⁻², soit 0,01", "On additionne les exposants : 3 + (−5) = −2."],
     ["Français", "Comment appelle-t-on les indications de mise en scène dans une pièce de théâtre ?", "Les didascalies", "Elles sont souvent en italique et ne sont pas dites par les acteurs."],
-    ["Géographie", "Qu'est-ce que l'espace Schengen ?", "Un espace où l'on circule sans contrôle aux frontières intérieures", "Tous les pays de l'UE n'en font pas partie, et des pays hors UE y sont."],
+    ["Géographie", "Qu'est-ce que l'espace Schengen ?", "Un espace où l'on circule sans contrôle aux frontières intérieures", "La Suisse en fait partie sans être dans l'UE ; l'Irlande est dans l'UE, mais pas dans Schengen."],
     ["Maths", "Un prix augmente de 10 % puis baisse de 10 %. Revient-il au prix de départ ?", "Non, il est 1 % plus bas", "1,10 × 0,90 = 0,99."],
-    ["Histoire", "Quel pays devient indépendant en 1947 et se sépare en deux États ?", "L'Inde (Inde et Pakistan)", "Gandhi en est la grande figure, par la non-violence."],
+    ["Histoire", "Quelle colonie britannique devient indépendante en 1947 et est partagée en deux États ?", "L'Inde (Inde et Pakistan)", "Gandhi en est la grande figure, par la non-violence."],
     ["Maths", "Quel théorème utilise deux droites parallèles pour calculer une longueur ?", "Le théorème de Thalès", "Il faut deux sécantes coupées par deux parallèles."],
     ["Français", "Mettre au discours indirect : Il dit : « Je suis prêt. »", "Il dit qu'il est prêt.", "Les guillemets disparaissent et les pronoms changent."],
     ["Histoire", "Quel traité crée la Communauté économique européenne en 1957 ?", "Le traité de Rome", "Il réunit six pays, dont la France."],
-    ["EMC", "Que doit-on faire à 16 ans pour participer ensuite à la JDC ?", "Se faire recenser à la mairie", "JDC : Journée défense et citoyenneté."],
+    ["EMC", "Quelle démarche est obligatoire à 16 ans pour les jeunes Français ?", "Le recensement citoyen", "À la mairie ou en ligne, dans les trois mois qui suivent l'anniversaire."],
     ["SVT", "Qu'est-ce qui provoque un séisme ?", "Une rupture brutale de roches le long d'une faille", "Elle se produit au foyer ; l'épicentre est juste au-dessus, en surface."],
     ["Physique-chimie", "Comment calcule-t-on l'énergie consommée par un appareil électrique ?", "E = P × t", "Avec P en kilowatts et t en heures, on obtient des kilowattheures."],
-    ["Méthode", "Comment bien retenir une leçon ?", "S'interroger sans regarder le cours, plusieurs jours de suite", "C'est plus efficace que de relire la leçon."],
+    ["Méthode", "Comment bien retenir une leçon ?", "S'interroger sans regarder le cours, puis recommencer quelques jours plus tard", "C'est plus efficace que de relire la leçon."],
     ["Maths", "Un triangle a des côtés de 6, 8 et 10 cm. Est-il rectangle ?", "Oui", "6² + 8² = 100 = 10² : réciproque du théorème de Pythagore."],
     ["Géographie", "Que veut dire « aménager un territoire » ?", "Le transformer pour mieux répondre aux besoins des habitants", "Exemples : ligne de train, hôpital, zone d'activités."],
     ["Histoire", "Quel traité crée l'Union européenne en 1992 ?", "Le traité de Maastricht", "Il prévoit aussi la monnaie unique et la citoyenneté européenne."],
     ["Français", "Comment appelle-t-on un narrateur qui sait tout des personnages ?", "Un narrateur omniscient", "Son point de vue n'est limité à celui d'aucun personnage."],
-    ["Maths", "Quel est le PGCD de 24 et 36 ?", "12", "C'est le plus grand nombre qui divise à la fois 24 et 36."],
+    ["Maths", "Quel est le plus grand diviseur commun à 24 et 36 ?", "12", "Il sert à simplifier une fraction : 24/36 = 2/3."],
     ["Technologie", "Que contient un cahier des charges ?", "Les besoins et les contraintes à respecter pour un produit", "On le rédige avant de concevoir l'objet."],
     ["Histoire", "En quelle année naît la Ve République ?", "1958", "De Gaulle en est le premier président."],
     ["Maths", "Quelle transformation agrandit ou réduit une figure à partir d'un centre ?", "L'homothétie", "Son rapport dit par combien les longueurs sont multipliées."],
@@ -2962,6 +3001,8 @@
      RÉGLAGES (enregistrés dans le navigateur)
      ===================================================================== */
   const SETTINGS_KEY = 'rosaTv2Settings';
+  // horaires du collège, modifiables dans Réglages › Horaires › Sonneries
+  const SCHOOL_BELLS = 'M1 ; 8h00 ; 8h53\nM2 ; 8h57 ; 9h50\nM3 ; 10h10 ; 11h03\nM4 ; 11h07 ; 12h00\nS1 ; 13h30 ; 14h23\nS2 ; 14h27 ; 15h20\nS3 ; 15h35 ; 16h28';
   const DEFAULTS = {
     defaultDuration: 8,
     fit: 'contain',
@@ -2984,9 +3025,9 @@
     sleep: { on:true, days:[1, 2, 3, 4, 5], start:'07:30', end:'18:00', wedShort:true, wedEnd:'13:00', holidays:true },
     slots: [
       { id:'accueil', name:'Accueil du matin', from:'07:30', to:'08:30', exclusive:false },
-      { id:'recre1', name:'Récré du matin', from:'10:00', to:'10:20', exclusive:false },
-      { id:'midi', name:'Pause méridienne', from:'11:30', to:'13:30', exclusive:false },
-      { id:'recre2', name:"Récré de l'après-midi", from:'15:15', to:'15:30', exclusive:false }
+      { id:'recre1', name:'Récré du matin', from:'09:50', to:'10:10', exclusive:false, link:'recre1' },
+      { id:'midi', name:'Pause méridienne', from:'12:00', to:'13:30', exclusive:false, link:'midi' },
+      { id:'recre2', name:"Récré de l'après-midi", from:'15:20', to:'15:35', exclusive:false, link:'recre2' }
     ],
     countdown: { ticker:true, events:[] },
     bus: { key:'', stops:[], lines:{} },
@@ -3001,7 +3042,10 @@
     clubs: { own:'' },
     cdi: { own:'' },
     brevet: { own:'', dates:'' },
-    bells: { on:true, own:'', wed:'' },
+    bells: { on:true, own:SCHOOL_BELLS, wed:'', v:2 },
+    week: { on:true, ref:'2027-01-04', letter:'A' },   // semaine du 4 janvier 2027 = A (emploi du temps du collège)
+    form: { code:'' },
+    light: 'auto',
     simple: false,
     farRead: false,
     autoReload: true
@@ -3018,6 +3062,21 @@
       return out;
     }
     return (val !== undefined && val !== null && typeof val === typeof def) ? val : def;
+  }
+
+  // Réglages enregistrés par une version plus ancienne (« bells.v » absent ou plus petit), mis à niveau une seule fois :
+  // liste de sonneries restée vide remplie, créneaux d'origine reliés aux sonneries. Ce qui a été saisi ne change pas.
+  function mergeSettings(saved){
+    const s = merge(DEFAULTS, saved), v = (saved && saved.bells && saved.bells.v) || 0;
+    if (v >= 2) return s;
+    s.bells.v = 2;
+    if (!v && !s.bells.own.trim() && !s.bells.wed.trim()) s.bells.own = SCHOOL_BELLS;
+    const old = { recre1:'10:00-10:20', midi:'11:30-13:30', recre2:'15:15-15:30' };
+    s.slots = s.slots.map((x) => {
+      const d = x && DEFAULTS.slots.find((k) => k.id === x.id && k.link), t = x && x.from + '-' + x.to;
+      return d && (t === old[x.id] || t === d.from + '-' + d.to) ? Object.assign({}, x, { from:d.from, to:d.to, link:d.link }) : x;
+    });
+    return s;
   }
 
   // Reprend les réglages de l'ancienne version de la page
@@ -3054,7 +3113,7 @@
   let S = (function loadSettings(){
     const saved = store.json(SETTINGS_KEY, null);
     hadSettings = !!saved;
-    return saved ? merge(DEFAULTS, saved) : migrateOldSettings();
+    return saved ? mergeSettings(saved) : migrateOldSettings();
   })();
   const saveSettings = debounce(() => store.setJson(SETTINGS_KEY, S), 250);
 
@@ -4110,7 +4169,7 @@
     frame.classList.toggle('far', S.farRead);
     $('barClock').hidden = !w.clock.on;
     $('barWeather').hidden = !w.weather.on;
-    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn || !$('barBell').hidden));
+    frame.classList.toggle('no-bar', !(w.clock.on || w.weather.on || tickerOn));
 
     $('logoCard').classList.toggle('off', !w.logo.on);
     $('canteenCard').classList.toggle('off', !w.canteen.on);
@@ -4177,7 +4236,10 @@
     }
     if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
     if (path === 'defaultDuration') renderPlaylist();
-    if (path.indexOf('bells.') === 0){ updateBell(); renderBellsInfo(); }
+    if (path.indexOf('bells.') === 0){ updateBell(); renderBellsInfo(); slotsMoved(); }
+    if (path === 'week.on') updateWeek();
+    if (path === 'light') applyLight();
+    if (path === 'form.code'){ SHEET.formNext = 0; onSheetChanged(); }
     if (path === 'clubs.own' || path === 'cdi.own'){ renderPlaylist(); recheckIdle(); refreshVisibleSlide('clubs'); }
     onSettingChangedV7(path);
   }
@@ -4214,13 +4276,13 @@
     if (name === 'flash') renderMessages();
     if (name === 'birthday') renderBirthdayEditor();
     if (name === 'flash') renderCountdownEditor();
-    if (name === 'hours'){ renderBellsInfo(); renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
+    if (name === 'hours'){ renderBellsInfo(); renderWeekInfo(); renderSleepDays(); renderSlotsEditor(); updateSleep(); checkSlots(); }
     if (name === 'show') renderBusStops();
     if (name === 'system'){ renderUpdateInfo(); renderServices(); }
     if (name === 'sheet'){ renderSheetStatus(); renderSheetIssues(); renderAgendaPreview(); }
     if (name === 'stats'){ renderPlanning(); renderStats(); }
     if (name === 'show'){ renderUrgentStatus(); urgentPreset(); }
-    if (name === 'screen') renderDecor();
+    if (name === 'screen'){ renderDecor(); renderLightInfo(); }
     if (name === 'flash' || name === 'canteen' || name === 'birthday') renderSheetNotes();
   }
   // « Essentiel » : seulement ce qui sert tous les jours ; « Tout » : tous les réglages
@@ -4321,7 +4383,7 @@
       updateCalendar(false);
       refreshCountdown(true);
     }
-    try{ updateBell(); }catch(e){ console.error(e); }
+    try{ updateBell(); updateWeek(); lightProbe(); pollForm(); }catch(e){ console.error(e); }
     try{ everyMinuteV7(now); renderSvcWarn(); }catch(e){ console.error(e); }
     updateSleep();
     checkSlots();
@@ -5307,8 +5369,69 @@
   }
   $('msgAdd').addEventListener('click', () => { messages.push(''); saveMessages(); renderMessages(messages.length - 1); });
 
+  /* =====================================================================
+     MODE LÉGER : pour un ordinateur ancien. En automatique, on mesure la fluidité
+     pendant la diffusion ; trois mesures lentes de suite l'activent pour 30 jours.
+     ===================================================================== */
+  var LIGHT_KEY = 'rosaTvLight';
+  var LIGHT = { auto:store.json(LIGHT_KEY, null), slow:0, next:0, fps:0 };
+  function lightOn(){ return S.light === 'on' || (S.light === 'auto' && !!LIGHT.auto && Date.now() - LIGHT.auto.at < 30 * 864e5); }
+  function applyLight(){
+    const on = lightOn();
+    LIGHT.slow = 0;
+    renderLightInfo();
+    if (document.body.classList.contains('light') === on) return;
+    document.body.classList.toggle('light', on);
+    buildTicker();
+  }
+  function renderLightInfo(){
+    const d = LIGHT.auto && S.light === 'auto' && lightOn();
+    $('lightInfo').textContent = d ? 'Activé tout seul le ' + new Date(LIGHT.auto.at).toLocaleDateString('fr-FR') + ' : ' + LIGHT.auto.fps + ' images par seconde. Choisissez « Jamais » pour le couper.' : lightOn() ? 'Mode léger actif.' : LIGHT.fps ? 'Dernière mesure : ' + LIGHT.fps + ' images par seconde.' : '';
+  }
+  // images affichées par seconde, mesurées pendant 2 s ; 0 = mesure impossible
+  function measureFps(){
+    return new Promise((done) => {
+      let n = 0, t0 = 0, out = false;
+      const end = (v) => { if (!out){ out = true; done(v); } };
+      setTimeout(() => end(0), 8000);
+      const step = (t) => { if (!t0) t0 = t; else n++; if (t - t0 < 2000) requestAnimationFrame(step); else end(Math.round(n * 1000 / (t - t0))); };
+      requestAnimationFrame(step);
+    });
+  }
+  async function lightProbe(){
+    if (S.light !== 'auto' || lightOn() || !isTv() || sleeping || document.hidden || Date.now() < LIGHT.next) return;
+    LIGHT.next = Date.now() + 3 * 60e3;
+    const fps = await measureFps();
+    if (!fps || document.hidden || S.light !== 'auto') return;
+    LIGHT.fps = fps;
+    LIGHT.slow = fps < 20 ? LIGHT.slow + 1 : 0;
+    if (LIGHT.slow >= 3){
+      LIGHT.auto = { at:Date.now(), fps };
+      store.setJson(LIGHT_KEY, LIGHT.auto);
+      statLog('info', 'Mode léger activé : affichage lent (' + fps + ' images par seconde)');
+      applyLight();
+    }
+  }
+
   /* Bandeau défilant fluide (Web Animations, calculé sur la largeur réelle du texte) */
-  let tickerAnim = null;
+  let tickerAnim = null, tickerTimer = null;
+  // mode léger : un message à la fois, coupé aux espaces s'il est trop long
+  function stepTicker(inner, msgs, trackW){
+    const box = el('div', 'ticker-copy'), sp = el('span');
+    box.appendChild(sp); inner.appendChild(box);
+    const parts = [];
+    msgs.forEach((m) => {
+      let cur = '';
+      m.split(/\s+/).forEach((w) => {
+        sp.textContent = cur ? cur + ' ' + w : w;
+        if (cur && box.getBoundingClientRect().width > trackW * .97){ parts.push(cur + ' …'); cur = w; } else cur = sp.textContent;
+      });
+      parts.push(cur);
+    });
+    let i = 0;
+    const show = () => { const p = parts[i++ % parts.length]; sp.textContent = p; if (parts.length > 1) tickerTimer = setTimeout(show, Math.max(4000, 2000 + p.length * 90) * 5 / (S.w.flash.speed || 5)); };
+    show();
+  }
   function buildTicker(){
     const box = $('barTicker');
     const inner = $('tickerInner');
@@ -5317,6 +5440,7 @@
     const on = S.w.flash.on && msgs.length > 0;
     box.classList.toggle('empty', !on);
     if (tickerAnim){ tickerAnim.cancel(); tickerAnim = null; }
+    clearTimeout(tickerTimer);
     inner.innerHTML = '';
     if (!on) return;
     const makeCopy = () => {
@@ -5324,9 +5448,10 @@
       msgs.forEach((m) => { c.appendChild(el('span', null, m)); c.appendChild(el('i', null, '◆')); });
       return c;
     };
+    const trackW = track.clientWidth;
+    if (lightOn()){ if (trackW) stepTicker(inner, msgs, trackW); return; }
     const first = makeCopy();
     inner.appendChild(first);
-    const trackW = track.clientWidth;
     if (!trackW) return;
     // on répète le texte pour qu'il remplisse toujours toute la largeur
     let guard = 0;
@@ -6097,6 +6222,8 @@
     }
     const w = Math.round(screen.width * (window.devicePixelRatio || 1)), h = Math.round(screen.height * (window.devicePixelRatio || 1));
     add(w >= 1280 ? 'ok' : 'mid', 'Écran', w + ' × ' + h + (w >= 1280 ? '' : ' : définition faible, le texte peut paraître flou'));
+    const fps = document.hidden ? 0 : await measureFps();
+    if (fps) add(fps < 20 ? 'mid' : 'ok', 'Fluidité', fps + ' images par seconde' + (fps < 20 ? ' : c\'est lent, activez le mode léger (Réglages › Écran)' : ''));
     const wake = 'wakeLock' in navigator;
     add(wake ? 'ok' : 'mid', 'Écran toujours allumé', wake ? 'la page empêche la mise en veille pendant la diffusion' : 'à régler sur l\'ordinateur : désactivez la mise en veille dans ses paramètres d\'alimentation');
     add(document.fullscreenEnabled ? 'ok' : 'mid', 'Plein écran', document.fullscreenEnabled ? 'autorisé' : 'refusé par le navigateur : utilisez F11 ou le mode kiosque');
@@ -6341,7 +6468,15 @@
     }
     if (was !== box.hidden){ applySettings(); setTimeout(buildTicker, 30); }
   }
+  $('bellsReset').addEventListener('click', () => {
+    const was = { own:S.bells.own, wed:S.bells.wed };
+    const put = (v) => { Object.assign(S.bells, v); saveSettings(); syncControls(); onSettingChanged('bells.own'); };
+    put({ own:SCHOOL_BELLS, wed:'' });
+    toast('Horaires d\'origine remis.', { timeout:7000, action:{ label:'Annuler', run:() => put(was) } });
+  });
   function renderBellsInfo(){
+    const own = S.bells.own.trim() === SCHOOL_BELLS && !S.bells.wed.trim();
+    $('bellsReset').hidden = own;
     const box = $('bellsInfo'), sh = sheetRows('bells').length;
     box.innerHTML = '';
     const lines = bellLines(S.bells.own).concat(bellLines(S.bells.wed));
@@ -6351,6 +6486,47 @@
     const iso = nextSchoolDay(isoDate(new Date())), tl = bellTimeline(iso).filter((x) => x.kind !== 'inter');
     if (tl.length) box.appendChild(el('p', 'hint', capFirst(frLong(iso)) + ' : ' + tl.map((x) => x.name + ' ' + hShort(x.start) + '–' + hShort(x.end)).join(' · ') + '.'));
   }
+
+  /* =====================================================================
+     SEMAINE A OU B
+     Une semaine de référence et sa lettre ; on alterne ensuite de semaine de
+     cours en semaine de cours. Valable pour l'année scolaire de la référence :
+     après l'été, rien ne s'affiche tant que la lettre n'est pas redonnée.
+     ===================================================================== */
+  const mondayIso = (iso) => isoAdd(iso, -((isoToDate(iso).getDay() + 6) % 7));
+  const schoolYear = (iso) => +iso.slice(0, 4) - (+iso.slice(5, 7) < 8 ? 1 : 0);
+  const weekHasClass = (mon) => [0, 1, 2, 3, 4].some((k) => isSchoolDay(isoAdd(mon, k)));
+  function weekLetter(iso){
+    const w = S.week, mon = mondayIso(iso);
+    if (!/^\d{4}-\d\d-\d\d$/.test(w.ref) || !/^[AB]$/.test(w.letter) || !weekHasClass(mon) || schoolYear(isoAdd(mon, 4)) !== schoolYear(w.ref)) return '';
+    const ref = mondayIso(w.ref);
+    let n = 0;
+    for (let d = mon < ref ? mon : ref, end = mon < ref ? ref : mon; d < end; d = isoAdd(d, 7)) if (weekHasClass(d)) n++;
+    return n % 2 ? (w.letter === 'A' ? 'B' : 'A') : w.letter;
+  }
+  function updateWeek(){
+    const iso = isoDate(new Date()), l = S.week.on && isSchoolDay(iso) ? weekLetter(iso) : '', box = $('barWeek'), txt = l ? 'Semaine ' + l : '';
+    if (box.textContent === txt) return;
+    box.textContent = txt;
+    box.hidden = !l;
+    setTimeout(buildTicker, 30);
+  }
+  // la semaine que l'on règle : celle-ci, ou la prochaine semaine de cours
+  const weekToSet = () => mondayIso(nextWeekDay(isoDate(new Date())));
+  function nextWeekDay(iso){ let d = iso; for (let k = 0; k < 90 && !isSchoolDay(d); k++) d = isoAdd(d, 1); return d; }
+  function renderWeekInfo(){
+    const mon = weekToSet(), cur = weekLetter(mon), day = (iso) => isoToDate(iso).toLocaleDateString('fr-FR', { day:'numeric', month:'short' }).replace(/^1 /, '1er ');
+    $('abLabel').textContent = 'La semaine du ' + isoToDate(mon).toLocaleDateString('fr-FR', { day:'numeric', month:'long' }).replace(/^1 /, '1er ') + ' est une semaine';
+    document.querySelectorAll('#abPick button').forEach((b) => { b.classList.toggle('on', b.dataset.week === cur); b.setAttribute('aria-pressed', String(b.dataset.week === cur)); });
+    const next = [];
+    for (let d = isoAdd(mon, 7), k = 0; k < 30 && next.length < 8; k++, d = isoAdd(d, 7)){ const l = weekLetter(d); if (l) next.push(day(d) + ' : ' + l); }
+    $('abInfo').textContent = cur ? 'Ensuite : ' + next.join(' · ') + '.' : 'Nouvelle année scolaire : cliquez sur A ou B. Rien ne s\'affiche en attendant.';
+    $('abInfo').classList.toggle('warn', !cur);
+  }
+  document.querySelectorAll('#abPick button').forEach((b) => b.addEventListener('click', () => {
+    S.week.ref = weekToSet(); S.week.letter = b.dataset.week;
+    saveSettings(); updateWeek(); renderWeekInfo();
+  }));
 
   /* =====================================================================
      COMPTES À REBOURS (vacances + événements saisis : brevet…)
@@ -6398,6 +6574,7 @@
   }
   let countdownSig = '';
   function refreshCountdown(force){
+    updateWeek();
     const sig = countdownMessages().join('|');
     if (!force && sig === countdownSig) return;
     countdownSig = sig;
@@ -6578,9 +6755,33 @@
      Une diapo sans créneau passe tout le temps, sauf pendant un créneau
      « exclusif » : là, seules les diapos cochées pour ce créneau passent.
      ===================================================================== */
+  const SLOT_LINKS = { recre1:'récré matin', midi:'pause de midi', recre2:'récré après-midi' };
+  let slotMemo = { sig:'', t:{} };
+  function bellPause(iso, link){
+    const l = bellTimeline(iso).filter((x) => (link === 'midi' ? x.kind === 'repas' : x.kind === 'recre' && (x.start < '12:00') === (link === 'recre1')));
+    return l[0] ? { from:l[0].start, to:l[0].end } : null;
+  }
+  // Heures d'un créneau ce jour-là. Relié aux sonneries : la pause du jour, sinon celle d'un autre jour de la
+  // semaine (le mercredi n'a pas de pause de midi), sinon les heures enregistrées.
+  function slotTimes(s, iso){
+    if (!SLOT_LINKS[s.link]) return s;
+    const sig = [S.bells.own, S.bells.wed, sheet && sheet.at, S.sheet.url].join('|'), k = iso + s.link;
+    if (slotMemo.sig !== sig || Object.keys(slotMemo.t).length > 200) slotMemo = { sig, t:{} };
+    if (!(k in slotMemo.t)){
+      let p = null;
+      for (let n = 0; n < 7 && !p; n++) p = bellPause(isoAdd(iso, n), s.link);
+      slotMemo.t[k] = p;
+    }
+    return slotMemo.t[k] || s;
+  }
   function activeSlots(now){
-    const hm = nowHM(now);
-    return S.slots.filter((s) => s && s.from && s.to && hm >= s.from && hm < s.to);
+    const hm = nowHM(now), iso = isoDate(now || new Date());
+    return S.slots.filter((s) => { const t = s && slotTimes(s, iso); return t && t.from && t.to && hm >= t.from && hm < t.to; });
+  }
+  // les sonneries ont changé : les créneaux reliés aussi
+  function slotsMoved(){
+    if (document.querySelector('.pane.active[data-pane="hours"]')) renderSlotsEditor();
+    if (checkSlots()) everySlotChange();
   }
   const slotName = (id) => { const s = S.slots.find((x) => x.id === id); return s ? s.name : ''; };
   function itemSlots(item){ return Array.isArray(item.slots) ? item.slots.filter((id) => S.slots.some((s) => s.id === id)) : []; }
@@ -6614,8 +6815,13 @@
       const row = el('div', 'slot-row');
       const name = el('input', 'field');
       name.type = 'text'; name.value = s.name; name.placeholder = 'Nom';
-      const from = el('input', 'field'); from.type = 'time'; from.value = s.from;
-      const to = el('input', 'field'); to.type = 'time'; to.value = s.to;
+      const linked = !!SLOT_LINKS[s.link], t = slotTimes(s, isoDate(new Date()));
+      const from = el('input', 'field'); from.type = 'time'; from.value = t.from; from.disabled = linked;
+      const to = el('input', 'field'); to.type = 'time'; to.value = t.to; to.disabled = linked;
+      const link = el('select', 'field slot-link');
+      link.title = 'Heures du créneau';
+      [['', 'Heures fixes, choisies ci-dessus']].concat(Object.keys(SLOT_LINKS).map((k) => [k, '🔔 Sonneries : ' + SLOT_LINKS[k]])).forEach((o) => { const x = el('option', null, o[1]); x.value = o[0]; link.appendChild(x); });
+      link.value = linked ? s.link : '';
       const ex = el('label', 'slot-ex');
       const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!s.exclusive;
       ex.appendChild(cb); ex.appendChild(document.createTextNode(' exclusif'));
@@ -6627,11 +6833,13 @@
       from.addEventListener('change', () => { if (from.value) s.from = from.value; changed(); });
       to.addEventListener('change', () => { if (to.value) s.to = to.value; changed(); });
       cb.addEventListener('change', () => { s.exclusive = cb.checked; changed(); });
+      // en repassant aux heures fixes, on garde celles qui étaient affichées
+      link.addEventListener('change', () => { const n = slotTimes(s, isoDate(new Date())); s.from = n.from; s.to = n.to; s.link = link.value; changed(); renderSlotsEditor(); });
       del.addEventListener('click', () => {
         if (!confirm('Supprimer le créneau « ' + s.name + ' » ?')) return;
         S.slots.splice(i, 1); renderSlotsEditor(); changed();
       });
-      [name, from, to, ex, del].forEach((n) => row.appendChild(n));
+      [name, from, to, del, link, ex].forEach((n) => row.appendChild(n));
       box.appendChild(row);
     });
   }
@@ -7274,6 +7482,8 @@
      ===================================================================== */
   const SHEET_KEY = 'rosaTvSheet';
   // onglets : noms possibles, colonnes reconnues (en-têtes sans accents ni majuscules), colonnes obligatoires
+  // script à coller dans Google Apps Script (source/ressources/formulaire.gs)
+  const FORM_SCRIPT = "/**\n * Crée le formulaire « Message pour la TV » et le relie à ce tableur.\n * Dans le tableur : Extensions › Apps Script, collez ce texte, puis « Exécuter ».\n * À ne faire qu'une fois. L'adresse du formulaire s'affiche à la fin.\n */\nfunction creerFormulaireTV() {\n  var tableur = SpreadsheetApp.getActiveSpreadsheet();\n  var deja = tableur.getSheetByName('Formulaire');\n  if (deja) throw new Error('L\\'onglet « Formulaire » existe déjà.');\n\n  var f = FormApp.create('Message pour la TV du collège');\n  f.setDescription('Le message s\\'affiche sur la TV en 2 minutes environ. Ne mettez ni information confidentielle, ni nom de famille d\\'élève.');\n  f.addMultipleChoiceItem().setTitle('Type')\n    .setChoiceValues(['Message dans le bandeau', 'Affiche plein écran', 'Vie scolaire', 'Agenda']).setRequired(true);\n  f.addParagraphTextItem().setTitle('Message').setRequired(true);\n  f.addTextItem().setTitle('Titre').setHelpText('Facultatif');\n  f.addDateItem().setTitle('Jour').setHelpText('Facultatif : à partir de quel jour, ou jour de l\\'événement (agenda)');\n  f.addDateItem().setTitle('Jusqu\\'au').setHelpText('Facultatif : sans date, le message disparaît à la fin de la journée de cours');\n  f.addTextItem().setTitle('Code').setHelpText('Le code donné par le responsable de la TV');\n\n  f.setDestination(FormApp.DestinationType.SPREADSHEET, tableur.getId());\n  SpreadsheetApp.flush();\n  // l'onglet des réponses prend le nom que la TV sait lire\n  tableur.getSheets().forEach(function (o) { if (o.getFormUrl()) o.setName('Formulaire'); });\n\n  SpreadsheetApp.getUi().alert('Formulaire créé. Adresse à garder sur les téléphones :\\n\\n' + f.getPublishedUrl());\n}\n";
   const SHEET_TABS = {
     flash:     { names:['Flash info', 'Flash', 'Messages'], label:'Flash info',
                  cols:{ text:['message', 'texte', 'info', 'flash info', 'flash'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['text'] },
@@ -7295,15 +7505,17 @@
                  cols:{ kind:['rubrique', 'type', 'categorie'], title:['titre', 'livre'], author:['auteur', 'autrice', 'auteurs'], text:['avis', 'resume', 'texte', 'commentaire', 'description'], by:['propose par', 'conseille par', 'eleve', 'lecteur', 'par'], img:['image', 'couverture', 'lien image', 'photo'], from:['du', 'debut', 'a partir du'], to:['au', 'fin', 'jusqu au'] }, need:['title', 'author'] },
     bells:     { names:['Sonneries'], label:'Sonneries',
                  cols:{ day:['jour', 'jours'], name:['cours', 'nom', 'sonnerie', 'periode', 'heure de cours'], start:['debut', 'heure de debut'], end:['fin', 'heure de fin'] }, need:['name', 'start', 'end'] },
+    form:      { names:['Formulaire', 'Réponses au formulaire 1', 'Form Responses 1'], label:'Formulaire',
+                 cols:{ at:['horodateur', 'timestamp'], kind:['type', 'rubrique'], msg:['message', 'texte'], title:['titre'], date:['jour', 'date'], to:['jusqu au', 'au', 'date de fin'], code:['code'], mail:['adresse e mail', 'adresse email', 'email address', 'nom d utilisateur'] }, need:['at', 'msg'] },
     urgent:    { names:['Urgence'], label:'Urgence',
                  cols:{ msg:['message d urgence', 'urgence', 'message urgent', 'alerte'], title:['titre'], kind:['type'], until:['jusqu a', 'fin', 'heure de fin'] }, need:['msg'] },
     gallery:   { names:['Galerie', 'Galerie photos', 'Photos'], label:'Galerie',
                  cols:{ img:['image', 'images', 'photo', 'photos', 'lien', 'liens', 'lien image', 'url'], caption:['legende', 'legendes', 'titre', 'texte', 'description'], from:['du', 'debut', 'a partir du', 'date de debut'], to:['au', 'fin', 'jusqu au', 'date de fin'] }, need:['img'] }
   };
-  const SHEET_UNITS = { flash:' message(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', clubs:' club(s)', cdi:' livre(s)', bells:' cours', urgent:' message(s) en cours' };
+  const SHEET_UNITS = { flash:' message(s)', form:' envoi(s)', menus:' jour(s) de menu', birthdays:' élève(s)', agenda:' événement(s)', posters:' affiche(s)', gallery:' photo(s)', viesco:' information(s)', scores:' score(s)', clubs:' club(s)', cdi:' livre(s)', bells:' cours', urgent:' message(s) en cours' };
   // titre affiché d'une colonne obligatoire
   const SHEET_HEADS = { date:'Date', text:'Message', plat:'Plat', title:'Titre', info:'Information', team:'Équipe', points:'Points', day:'Jour', club:'Club', author:'Auteur', msg:'Message d\'urgence', img:'Image', name:'Cours', start:'Début', end:'Fin' };
-  const headName = (key, col) => (key === 'agenda' && col === 'title' ? 'Événement' : key === 'birthdays' && col === 'date' ? 'Date de naissance' : SHEET_HEADS[col] || col);
+  const headName = (key, col) => (key === 'agenda' && col === 'title' ? 'Événement' : key === 'form' ? (col === 'at' ? 'Horodateur' : 'Message') : key === 'birthdays' && col === 'date' ? 'Date de naissance' : SHEET_HEADS[col] || col);
   // couleurs écrites dans le tableur → thèmes d'affiche
   const THEME_WORDS = [['nuit', ['nuit', 'marine', 'noir', 'sombre']], ['rose', ['rose', 'framboise', 'rouge', 'college']], ['ocean', ['ocean', 'bleu', 'mer']],
     ['foret', ['foret', 'vert']], ['soleil', ['soleil', 'jaune', 'orange']], ['ardoise', ['ardoise', 'gris', 'tableau']], ['blanc', ['blanc', 'clair']]];
@@ -7331,12 +7543,14 @@
     return u;
   }
   const imageUrls = (cell) => (String(cell || '').match(/https?:\/\/[^\s,;]+/g) || []).map(imageUrl).filter(Boolean);
-  const SHEET = { busy:null, next:0, miss:{}, checking:'' };
+  const SHEET = { busy:null, next:0, miss:{}, checking:'', formNext:0 };
   // « var » et fonctions déclarées : utilisables par le menu et le bandeau dès le chargement de la page
   var sheet = store.json(SHEET_KEY, null);   // { id, at, tabs:{ flash:{ ok, msg, rows }, … } }
 
   function sheetId(url){ const m = /\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/.exec(url || ''); return m ? m[1] : ''; }
-  function sheetRows(k){ return (sheet && sheet.id && sheet.id === sheetId(S.sheet.url) && sheet.tabs && sheet.tabs[k] && sheet.tabs[k].rows) || []; }
+  function tabRows(k){ return (sheet && sheet.id && sheet.id === sheetId(S.sheet.url) && sheet.tabs && sheet.tabs[k] && sheet.tabs[k].rows) || []; }
+  // les envois du formulaire s'ajoutent aux lignes de l'onglet correspondant
+  function sheetRows(k){ return /^(flash|posters|viesco|agenda)$/.test(k) ? tabRows(k).concat(formRows(k)) : tabRows(k); }
 
   function parseCsv(text, sep){
     sep = sep || ',';
@@ -7413,7 +7627,9 @@
     rows.slice(1).forEach((r) => {
       const cells = used.map((i) => r[i]).filter(Boolean);
       if (!cells.length) return;
-      const say = (why) => issues.push({ line:r.line, why, what: cells.join(' · ').slice(0, 90) });
+      // le code du formulaire ne s'affiche jamais
+      const shown = key === 'form' && 'code' in map ? used.filter((i) => i !== map.code).map((i) => r[i]).filter(Boolean) : cells;
+      const say = (why) => issues.push({ line:r.line, why, what: shown.join(' · ').slice(0, 90) });
       // date obligatoire
       const day = (k) => {
         const raw = get(r, k), x = parseDay(raw), y = new Date().getFullYear();
@@ -7469,6 +7685,16 @@
       } else if (key === 'bells'){
         const c = bellRow(get(r, 'day'), get(r, 'name'), get(r, 'start'), get(r, 'end'));
         if (c.why) say(c.why); else out.push(c);
+      } else if (key === 'form'){
+        const x = parseDay(get(r, 'at')), msg = get(r, 'msg').replace(/\s+/g, ' ').slice(0, 400), f = foldText(get(r, 'kind'));
+        const kind = /affiche/.test(f) ? 'posters' : /vie scolaire|absence/.test(f) ? 'viesco' : /agenda|evenement/.test(f) ? 'agenda' : 'flash';
+        const opt = (k) => { const raw = get(r, k), d = parseDay(raw); if (raw && !d) say('date « ' + raw + ' » non comprise : elle est ignorée'); return dayToIso(d); };
+        const date = opt('date'), to = opt('to');
+        if (!x) say('horodateur « ' + get(r, 'at') + ' » non compris : dans le tableur, Fichier › Paramètres, choisissez la France');
+        if (!msg) say('message absent');
+        if (kind === 'agenda' && !date) say('agenda : le jour de l\'événement est absent');
+        if (date && to && date > to) say('« Jour » est après « Jusqu\'au » : cet envoi ne s\'affichera jamais');
+        if (x && msg && (kind !== 'agenda' || date)) out.push({ kind, at:dayToIso(x), hm:parseHM(get(r, 'at').replace(/^\S+\s*/, '')) || '00:00', msg, title:get(r, 'title').slice(0, 80), date, to, code:get(r, 'code'), line:r.line });
       } else if (key === 'cdi'){
         const title = get(r, 'title');
         if (title) out.push(Object.assign({ kind:get(r, 'kind'), title, author:get(r, 'author'), text:get(r, 'text'), by:get(r, 'by'), img: pics()[0] || '', line:r.line }, span())); else say('titre absent');
@@ -7533,6 +7759,7 @@
       // l'onglet existe (ce n'est pas le 1er, renvoyé à la place d'un absent), mais une colonne obligatoire manque
       if (!rows && first !== null && txt !== first && csv.length) SHEET.miss[key] = missingCols(csv[0], key);
       if (!rows) continue;
+      rows.name = name;
       if (first === null || txt !== first) return rows;
       // le 1er onglet : peut-être le bon, peut-être renvoyé à la place d'un onglet absent
       if (!fromFirst){ fromFirst = rows; fromFirst.first = true; }
@@ -7570,7 +7797,7 @@
         try{
           if (got[k] instanceof Error) throw got[k];
           const rows = got[k] ? got[k].slice() : null, miss = SHEET.miss[k];
-          tabs[k] = rows ? { ok:true, rows, issues:got[k].issues || [] } : miss && miss.length ? { ok:null, rows:[], msg:'colonne obligatoire introuvable', issues:[{ line:1, why:'colonne obligatoire introuvable : ' + miss.map((m) => '« ' + m + ' »').join(', ') + '. Vérifiez les titres de la première ligne', tab:true }] } : { ok:null, rows:[], msg:'onglet « ' + SHEET_TABS[k].names[0] + ' » absent ou colonnes non reconnues' };
+          tabs[k] = rows ? { ok:true, name:got[k].name, rows, issues:got[k].issues || [] } : miss && miss.length ? { ok:null, rows:[], msg:'colonne obligatoire introuvable', issues:[{ line:1, why:'colonne obligatoire introuvable : ' + miss.map((m) => '« ' + m + ' »').join(', ') + '. Vérifiez les titres de la première ligne', tab:true }] } : { ok:null, rows:[], msg:'onglet « ' + SHEET_TABS[k].names[0] + ' » absent ou colonnes non reconnues' };
         }catch(err){
           tabs[k] = { ok:false, rows: (prev && prev.tabs[k] && prev.tabs[k].rows) || [], issues: (prev && prev.tabs[k] && prev.tabs[k].issues) || [], msg: sheetErr(err) };
         }
@@ -7700,6 +7927,8 @@
     renderSheetNotes();
     updateBell();
     renderBellsInfo();
+    slotsMoved();
+    renderFormInfo();
     rot.canteen.sig = ''; rot.canteen.next = 0;
     rot.birthday.sig = ''; rot.birthday.next = 0;
     buildTicker();
@@ -7716,6 +7945,44 @@
     return sheetRows('flash').filter((r) => (!r.from || r.from <= today) && (!r.to || r.to >= today)).map((r) => r.text);
   }
   function sheetMenu(iso){ return sheetRows('menus').find((r) => r.date === iso) || null; }
+  /* ---------- Formulaire Google : envois depuis un téléphone ---------- */
+  const formOk = (r) => !S.form.code.trim() || foldText(r.code || '').trim() === foldText(S.form.code).trim();
+  function formRows(k){
+    return tabRows('form').filter((r) => r.kind === k && formOk(r)).reduce((out, r) => {
+      // sans date de fin : jusqu'au soir ; envoyé après les cours, jusqu'au soir du prochain jour de cours
+      const from = r.date || r.at, last = r.to || r.date || (isSchoolDay(r.at) && r.hm < '16:30' ? r.at : nextWeekDay(isoAdd(r.at, 1)));
+      const full = (r.title ? r.title + ' : ' : '') + r.msg;
+      if (k === 'flash') out.push({ text:full, from, to:last });
+      else if (k === 'posters') out.push({ title:r.title || r.msg, text:r.title ? r.msg : '', foot:'', emoji:'', theme:themeOf('', r.line), layout:'side', img:'', line:r.line, from, to:last });
+      else if (k === 'agenda') out.push({ date:r.date, time:'', end:'', title:r.title || r.msg, place:r.title ? r.msg : '' });
+      else for (let d = r.date || (r.to ? r.at : last), n = 0; d <= last && n < 31; d = isoAdd(d, 1), n++) if (isSchoolDay(d)) out.push({ date:d, time:'', cls:'', info:full, room:'' });
+      return out;
+    }, []);
+  }
+  // l'onglet du formulaire est relu plus souvent que le reste du tableur
+  async function pollForm(){
+    const id = sheetId(S.sheet.url), t = sheet && sheet.id === id && sheet.tabs && sheet.tabs.form;
+    if (!id || !t || !t.ok || !t.name || sleeping || SHEET.busy || Date.now() < SHEET.formNext) return;
+    SHEET.formNext = Date.now() + 110e3;
+    try{
+      const txt = await fetchText(gvizUrl(id, t.name), 15000), rows = /^\s*</.test(txt) ? null : sheetRowsFrom('form', parseCsv(txt));
+      if (!rows || SHEET.busy || !sheet || sheet.id !== id || sheet.tabs.form !== t) return;
+      const next = { ok:true, name:t.name, rows:rows.slice(), issues:rows.issues };
+      if (JSON.stringify(next) === JSON.stringify(t)) return;
+      sheet.tabs.form = next;
+      store.setJson(SHEET_KEY, sheet);
+      onSheetChanged();
+    }catch(e){ /* on garde le dernier état connu */ }
+  }
+  function renderFormInfo(){
+    const box = $('formInfo'), t = sheet && sheet.id === sheetId(S.sheet.url) && sheet.tabs && sheet.tabs.form, on = !!(t && t.ok), all = tabRows('form'), bad = all.filter((r) => !formOk(r)).length;
+    const n = (x) => x + ' envoi' + (x > 1 ? 's' : '');
+    box.className = 'hint' + (on && S.form.code.trim() ? ' ok' : on ? ' warn' : '');
+    box.textContent = !on ? 'Formulaire pas encore trouvé dans le tableur.' : !S.form.code.trim() ? '⚠ Formulaire relié (' + n(all.length) + '), mais sans code : toute personne qui a l\'adresse du formulaire peut écrire sur la TV.'
+      : '✓ Formulaire relié : ' + n(all.length) + (bad ? ', dont ' + bad + ' refusé' + (bad > 1 ? 's' : '') + ' (code faux ou absent)' : '') + '.';
+  }
+  $('formScript').addEventListener('click', () => copyText(FORM_SCRIPT, 'Script copié : collez-le dans Apps Script.'));
+
   function inDates(r, today){ return (!r.from || r.from <= today) && (!r.to || r.to >= today); }
   function sheetPostersNow(){ const t = isoDate(new Date()); return sheetRows('posters').filter((r) => inDates(r, t)); }
   function galleryNow(){ const t = isoDate(new Date()); return sheetRows('gallery').filter((r) => inDates(r, t) && !imgBad(r.img)); }
@@ -7853,7 +8120,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261223-0920-e0c485';
+  const VERSION = '20261223-1229-362f27';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
@@ -8286,7 +8553,7 @@
   function writeSettings(data){
     // une saisie en attente ne doit pas écraser ce qu'on restaure
     [saveSettings, saveCanteen, saveMessages].forEach((f) => f.cancel());
-    if (data.settings) store.setJson(SETTINGS_KEY, merge(DEFAULTS, data.settings));
+    if (data.settings) store.setJson(SETTINGS_KEY, mergeSettings(data.settings));
     if (data.canteenWeeks && typeof data.canteenWeeks === 'object') store.setJson(CANTEEN_KEY, data.canteenWeeks);
     if (Array.isArray(data.flashMessages)) store.setJson(FLASH_KEY, data.flashMessages);
     if (Array.isArray(data.birthdays)) store.setJson(BD_KEY, data.birthdays);
@@ -8985,10 +9252,11 @@
     chips.innerHTML = '';
     const act = activeSlots(when);
     S.slots.filter((s) => s && s.from).forEach((s) => {
-      const b = el('button', 'week-chip' + (act.includes(s) ? ' current' : ''), s.name + ' · ' + hmLabel(s.from));
-      b.title = 'Voir ce qui passe à ' + hmLabel(s.from);
+      const t = slotTimes(s, isoDate(when)).from;
+      const b = el('button', 'week-chip' + (act.includes(s) ? ' current' : ''), s.name + ' · ' + hmLabel(t));
+      b.title = 'Voir ce qui passe à ' + hmLabel(t);
       b.type = 'button';
-      b.addEventListener('click', () => { $('plTime').value = s.from; renderPlanning(); });
+      b.addEventListener('click', () => { $('plTime').value = t; renderPlanning(); });
       chips.appendChild(b);
     });
     const box = $('plResult');
@@ -9282,6 +9550,7 @@
     renderPlaylist();
     updateSpecialButtons();
     updateSleep();   // avant l'horloge : rien n'est téléchargé si la TV démarre en veille
+    applyLight();
     startClock();
     buildTicker();
     renderServices();
@@ -9301,6 +9570,7 @@
     sheetSvc();
     renderSheetIssues();
     renderSheetNotes();
+    renderFormInfo();
     refreshAgenda(true);
     renderUpdateInfo();
     if (resumeInfo && resumeInfo.tv) body.classList.add('tv');

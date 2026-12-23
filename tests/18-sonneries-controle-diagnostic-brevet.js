@@ -73,6 +73,27 @@ const add = async (page, t) => { await page.evaluate((x) => { document.querySele
     assert(/Récré dans 1 min/.test(await bell(page)), await bell(page));
     await page.click('[data-bind="bells.on"] + span'); assert.strictEqual(await bell(page), null);
     errors.push(...page.errors); await page.context().close();
+
+    // horaires du collège : inscrits d'office, modifiables, jamais remis tout seuls
+    const lu = (p) => p.evaluate(() => ({ own:document.getElementById('sBells').value, slots:JSON.parse(localStorage.getItem('rosaTv2Settings') || '{}').slots, bell:document.getElementById('barBell').hidden ? null : document.getElementById('bellNext').textContent }));
+    for (const [nom, settings, attendu] of [
+      ['réglages anciens', {}, 'Récré dans 17 min'],
+      ['liste restée vide', { bells:{ on:true, own:'', wed:'' }, slots:[{ id:'recre1', name:'Récré', from:'10:00', to:'10:20', exclusive:true }, { id:'midi', name:'Midi', from:'11:45', to:'13:30' }] }, 'Récré dans 17 min'],
+      ['liste saisie', { bells:{ on:true, own:'X ; 9h ; 10h', wed:'' } }, 'Fin des cours dans 27 min'],
+      ['liste vidée exprès', { bells:{ on:true, own:'', wed:'', v:1 } }, null]]){
+      const p = await open(browser, { time:'2027-01-04T09:33:00+01:00', settings });
+      let L = await lu(p); assert.strictEqual(L.bell, attendu, nom + ' : ' + L.bell);
+      if (nom === 'liste restée vide'){
+        await tab(p, 'hours'); assert(!(await p.isVisible('#bellsReset')));
+        const cr = await p.$$eval('#slotList .slot-row', (x) => x.map((r) => [...r.querySelectorAll('input[type=time]')].map((i) => i.value).join('-')));
+        assert.deepStrictEqual(cr, ['09:50-10:10', '11:45-13:30']);   // l'exemple est corrigé, le créneau modifié reste
+        await p.fill('#sBells', ''); await p.dispatchEvent('#sBells', 'change'); assert.strictEqual((await lu(p)).bell, null);
+        await p.clock.runFor(1000); await p.reload(); await p.waitForTimeout(500); assert.strictEqual((await lu(p)).own, '', 'une liste vidée doit le rester');
+        await tab(p, 'hours'); await p.click('#bellsReset'); L = await lu(p); assert(/^M1 ; 8h00/.test(L.own) && L.bell === 'Récré dans 17 min');
+      }
+      errors.push(...p.errors); await p.context().close();
+    }
+    console.log('A. horaires d\'office : bons');
   }
 
   // ---------- B. contrôle du tableur

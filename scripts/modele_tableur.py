@@ -53,7 +53,7 @@ ONGLETS = [
         ['Livre de la semaine', 'Vingt Mille Lieues sous les mers', 'Jules Verne', 'Une aventure au fond des océans, à bord du sous-marin du capitaine Nemo.', '', '', '04/01/2027', '10/01/2027'],
         ['Coup de cœur', 'Le Petit Prince', 'Antoine de Saint-Exupéry', "Court, drôle et touchant : on peut le relire à tout âge.", 'Léa, 5eB', '', '', ''],
     ]),
-    # vide exprès : les vrais horaires du collège, sinon la TV annoncerait de fausses sonneries
+    # vide exprès : la TV garde les horaires inscrits dans la page
     ('Sonneries', ['Jour', 'Cours', 'Début', 'Fin'], [16, 22, 12, 12], []),
     # vide exprès : une ligne remplie = message plein écran sur la TV en moins d'une minute
     ('Urgence', ["Message d'urgence", 'Titre', 'Type', "Jusqu'à"], [60, 24, 16, 14], []),
