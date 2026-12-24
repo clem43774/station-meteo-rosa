@@ -173,6 +173,7 @@
   .ag-title{ font-weight:600; }
   .ag-title small{ display:block; font-size:.7em; font-weight:400; opacity:.7; margin-top:.15em; }
   .ag-more{ font-size:1.6em; opacity:.7; text-align:right; }
+  .ag-more[hidden],.ag-ev[hidden],.ag-day[hidden],.vs-row[hidden],.vs-day[hidden],.cl-card[hidden]{ display:none; }
 
   /* ---- Tableur ---- */
   .steps{ margin:0 0 6px; padding-left:20px; font-size:13px; line-height:1.5; color:var(--muted, #9aa0aa); }
@@ -596,11 +597,11 @@
   .vs-slide{ display:flex; flex-direction:column; gap:.8em; padding:2em 3em 1.6em; background:radial-gradient(ellipse at 15% 0%, #1d3b6b 0%, #0b1220 60%, #07090f 100%); }
   .vs-list{ flex:1; min-height:0; display:flex; flex-direction:column; gap:.2em; }
   .vs-day{ font-size:1.7em; font-weight:800; color:var(--accent); margin:.4em 0 .1em; }
-  .vs-row{ display:grid; grid-template-columns:7.5em 6em minmax(0,1fr) auto; gap:1em; align-items:center; font-size:1.55em; padding:.4em .6em; border-bottom:1px solid rgba(255,255,255,.1); }
+  .vs-row{ display:grid; grid-template-columns:7em 7.5em minmax(0,1fr) auto; gap:1em; align-items:center; font-size:1.55em; padding:.4em .6em; border-bottom:1px solid rgba(255,255,255,.1); }
   .vs-time{ font-variant-numeric:tabular-nums; opacity:.85; }
-  .vs-cls{ font-weight:800; background:rgba(255,255,255,.13); border-radius:.4em; text-align:center; padding:.1em .3em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vs-cls{ font-weight:800; background:rgba(255,255,255,.13); border-radius:.4em; text-align:center; padding:.1em .3em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .vs-info{ font-weight:600; }
-  .vs-room{ font-weight:800; color:#7ee08a; text-align:right; white-space:nowrap; }
+  .vs-room{ font-weight:800; color:#7ee08a; text-align:right; max-width:14em; }
   /* Menu : pictogrammes et allergènes */
   .cs-extra{ display:flex; flex-direction:column; align-items:center; gap:.8em; margin-top:1.4em; max-width:90em; }
   .cs-tags{ display:flex; gap:.7em; flex-wrap:wrap; justify-content:center; }
@@ -703,13 +704,14 @@
   .reveal .qz-bar{ visibility:hidden; }
   .reveal .qz-info{ opacity:1; }
   /* l'alerte est en haut, au centre : les diapos à titre descendent d'autant */
-  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide,.frame.has-alert .br-slide,.frame.has-alert .otd-slide,.frame.has-alert .per-slide,.frame.has-alert .cl-slide,.frame.has-alert .cdi-page{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
+  .frame.has-alert .l1-slide,.frame.has-alert .wx-slide,.frame.has-alert .bus-slide,.frame.has-alert .ag-slide,.frame.has-alert .vs-slide,.frame.has-alert .sc-slide,.frame.has-alert .canteen-slide,.frame.has-alert .quiz-slide,.frame.has-alert .br-slide,.frame.has-alert .otd-slide,.frame.has-alert .per-slide,.frame.has-alert .cl-slide,.frame.has-alert .bd-slide,.frame.has-alert .cd-slide,.frame.has-alert .cdi-page{ padding-top:calc(1.9em + 3.6em * var(--alert-s,1)); }
   .frame.has-alert .slide-html .l1-head{ min-height:0; }
   /* gros caractères : les petits textes des diapos */
   .frame.far .l1-row{ font-size:1.25em; line-height:1.15; } .frame.far .l1-row.hdr{ font-size:1em; } .frame.far .l1-match{ font-size:1.18em; line-height:1.15; }
   .frame.far .l1-title{ font-size:2.1em; } .frame.far.has-alert .l1-slide{ gap:.4em; padding-bottom:.6em; } .frame.far.has-alert .l1-legend{ display:none; } .frame.far .l1-when{ font-size:.8em; }
   .frame.far .l1-sec-title,.frame.far .l1-updated{ font-size:1.2em; } .frame.far .l1-legend{ font-size:1em; }
   .frame.far .wxs-fact small,.frame.far .wxs-hour .p,.frame.far .wxs-day .r{ font-size:1em; } .frame.far .wxs-hour .h,.frame.far .wxs-day .d{ font-size:1.15em; } .frame.far .wxs-now-feel{ font-size:1.35em; }
+  .frame.has-alert .cdi-text{ -webkit-line-clamp:6; } .frame.far.has-alert .cdi-text{ -webkit-line-clamp:5; } .frame.far .wm-tx{ -webkit-line-clamp:3; }
   .frame.far .ag-title small,.frame.far .sc-name small{ font-size:.82em; }
   .frame.far .wm-dish{ font-size:2em; } .frame.far .wm-grid.five .wm-dish{ font-size:1.7em; } .frame.far .cs-allerg{ font-size:1.6em; }
   .frame.far .bar-date,.frame.far .wx-place{ font-size:.92em; }
@@ -1411,7 +1413,7 @@
               <p class="hint" id="formInfo"></p>
               <div class="row"><label for="sFormApprove">Demander mon accord avant d'afficher un envoi</label><label class="switch"><input type="checkbox" id="sFormApprove" data-bind="form.approve"><span></span></label></div>
               <div class="si-list" id="formWait" hidden></div>
-              <p class="hint">Pour donner votre accord : ici, avec « ✓ Afficher », ou de n'importe où dans le tableur, en cochant la case « Validé » de l'envoi (ou en écrivant « oui »). Le script vous prévient par e-mail à chaque envoi. « non » dans cette colonne refuse l'envoi. Un envoi sans date n'attend que jusqu'au soir (ou jusqu'au prochain jour de cours s'il arrive après 16 h 30).</p>
+              <p class="hint">Pour donner votre accord : ici, avec « ✓ Afficher », ou de n'importe où dans le tableur, en cochant la case « Validé » de l'envoi (ou en écrivant « oui »). Le script vous prévient par e-mail à chaque envoi. « non » dans cette colonne refuse l'envoi. Un envoi sans date n'attend que jusqu'au soir (ou jusqu'au prochain jour de cours s'il arrive après la fin des cours).</p>
               <p class="hint warn" id="formColInfo" hidden>L'onglet du formulaire n'a pas de colonne « Validé » : ajoutez ce titre dans la première colonne libre de la ligne 1 (ou relancez le script) pour valider depuis le tableur.</p>
               <p class="hint">Pour retirer un message avant sa date de fin, supprimez sa ligne dans l'onglet « Formulaire » du tableur. Le message d'urgence ne passe pas par ce formulaire.</p>
               <details class="sheet-help"><summary>Sans script : créer le formulaire à la main</summary>
@@ -2026,7 +2028,7 @@
      ===================================================================== */
   let playlist = [];   // { id, type:'image'|'video'|'canteen'|'ligue1', name, duration, order, enabled, from, to, url }
 
-  const IMAGE_EXT = ['png','jpg','jpeg','gif','webp','bmp','svg','avif'];
+  const IMAGE_EXT = ['png','jpg','jpeg','gif','webp','bmp','svg','avif','heic','heif','tif','tiff'];
   const VIDEO_EXT = ['mp4','mov','m4v','webm','ogv','avi','mkv'];
   function kindOf(file){
     const type = (file.type || '').toLowerCase();
@@ -2053,6 +2055,7 @@
     if (item.to && today > item.to) return { ok:false, why:'Terminée le ' + frDate(item.to) };
     const sl = slotStatus(item);
     if (sl) return sl;
+    if (item.type === 'image' && imgBad(item.url)) return { ok:false, why:'Image illisible' };
     if (item.type === 'canteen' && !todayMenu()) return { ok:false, why:"Pas de menu aujourd'hui" };
     if (item.type === 'weekmenu' && weekMenu().days.length < 2) return { ok:false, why:'Moins de 2 menus cette semaine' };
     if (item.type === 'onthisday' && !historyOn(today).length) return { ok:false, why:'Rien à raconter à cette date' };
@@ -2105,7 +2108,8 @@
             for (const pg of pages){ await addMedia('image', pg.name, pg.blob); added++; }
           }catch(err){
             console.error(err);
-            toast('Impossible de lire le PDF « ' + f.name + ' ». ' + (err.message || ''), { type:'error', timeout:8000 });
+            const why = err.name === 'PasswordException' ? 'Il est protégé par un mot de passe : enregistrez-en une copie sans mot de passe.' : err.name === 'InvalidPDFException' ? 'Le fichier est abîmé.' : err.message || '';
+            toast('Impossible de lire le PDF « ' + f.name + ' ». ' + why, { type:'error', timeout:8000 });
           }
           continue;
         }
@@ -2113,7 +2117,15 @@
           const probe = document.createElement('video');
           if (f.type && !probe.canPlayType(f.type)) toast('« ' + f.name + ' » risque de ne pas être lisible. Préférez le format MP4 (H.264).', { type:'error', timeout:8000 });
         }
-        await addMedia(kind, f.name, f);
+        let file = f;
+        if (kind === 'image'){
+          try{ file = await shrinkImage(f, 2560); }
+          catch(err){
+            toast('« ' + f.name + ' » ne peut pas être affichée par ce navigateur' + (/hei[cf]/i.test(f.type + f.name) ? ' (photo d\'iPhone au format HEIC)' : '') + ' : enregistrez-la en JPEG, puis ajoutez-la de nouveau.', { type:'error', timeout:12000 });
+            continue;
+          }
+        }
+        await addMedia(kind, f.name, file);
         added++;
       }
     } finally {
@@ -2600,7 +2612,8 @@
       img.decoding = 'async';
       img.src = item.url;
       layer.appendChild(img);
-      ready = (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
+      // image illisible : écartée une heure au lieu de laisser un écran noir
+      ready = (img.decode ? img.decode() : Promise.resolve()).catch(() => { if (img.complete && !img.naturalWidth){ IMG_BAD[item.url] = Date.now() + 3600e3; layer._empty = true; } });
     } else if (item.type === 'video'){
       const v = document.createElement('video');
       v.playsInline = true;
@@ -2624,6 +2637,7 @@
       });
     } else if (item.type === 'canteen'){
       layer._cleanup = renderCanteenSlide(layer, false, durationOf(item));
+      fitCentered(layer);
       ready = Promise.resolve();
     } else if (item.type === 'poster'){
       renderPosterSlide(layer, item);
@@ -2641,7 +2655,7 @@
 
     ready.then(() => {
       if (tok !== player.token){ destroyLayer(layer); return; }
-      // galerie dont aucune photo n'a pu être chargée : on passe (elle est écartée un moment)
+      // galerie dont aucune photo n'a pu être chargée, ou image illisible : on passe (elle est écartée un moment)
       if (layer._empty && player.playing){ destroyLayer(layer); renderPlaylist(); advance(1); return; }
       // fondu enchaîné : la nouvelle diapo apparaît, l'ancienne disparaît ensuite
       const old = Array.prototype.filter.call(mediaEl.querySelectorAll('.layer'), (l) => l !== layer);
@@ -2661,8 +2675,8 @@
   // Diapos générées par la page (météo, Ligue 1, anniversaires)
   function renderHtmlSlide(type, layer){
     if (type === 'weather') renderWeatherSlide(layer);
-    else if (type === 'birthday') renderBirthdaySlide(layer);
-    else if (type === 'countdown') renderCountdownSlide(layer);
+    else if (type === 'birthday'){ renderBirthdaySlide(layer); fitCentered(layer); }
+    else if (type === 'countdown'){ renderCountdownSlide(layer); fitCentered(layer); }
     else if (type === 'bus') renderBusSlide(layer);
     else if (type === 'agenda') renderAgendaSlide(layer);
     else if (type === 'viesco') renderViescoSlide(layer);
@@ -3124,7 +3138,7 @@
     const now = new Date();
     const ms = Date.now();
     const hh = pad2(now.getHours()), mm = pad2(now.getMinutes());
-    const dateTxt = now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+    const dateTxt = day1(now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }));
     $('barTime').innerHTML = hh + ':' + mm + '<small>' + pad2(now.getSeconds()) + '</small>';
     $('barDate').textContent = capFirst(dateTxt);
     $('idleTime').textContent = hh + ':' + mm;
@@ -3488,7 +3502,7 @@
     const day = dayHasContent(sm) ? sm : week && week[WEEKDAY_KEY[now.getDay()]];
     if (!dayHasContent(day)) return null;
     return {
-      date: capFirst(now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' })),
+      date: capFirst(frLong(isoDate(now))),
       courses: [['Entrée', trimStr(day.entree), '🥗'], ['Plat', trimStr(day.plat), '🍲'], ['Dessert', trimStr(day.dessert), '🍰']].filter((c) => c[1]),
       tags: menuTags(day), allerg: trimStr(day.allerg)
     };
@@ -3501,7 +3515,7 @@
     container.appendChild(wrap);
     const menu = todayMenu();
     const head = el('div', 'cs-head');
-    head.appendChild(el('div', 'cs-day', menu ? menu.date : capFirst(new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }))));
+    head.appendChild(el('div', 'cs-day', menu ? menu.date : capFirst(frLong(isoDate(new Date())))));
     head.appendChild(el('div', 'cs-title', '🍽️ Menu du jour'));
     wrap.appendChild(head);
     if (!menu){ wrap.appendChild(el('div', 'cs-empty', "Aucun menu renseigné pour aujourd'hui.")); return null; }
@@ -3657,6 +3671,60 @@
     [/robot|code|informati|numeri/, '🤖'], [/jardin|nature|ecolo|eco/, '🌱'], [/radio|podcast/, '🎙️'], [/journal|presse/, '📰'], [/danse/, '💃'], [/foot/, '⚽'], [/basket/, '🏀'], [/ping|tennis/, '🏓'], [/bad/, '🏸'], [/volley/, '🏐'],
     [/unss|sport|gym|escalade/, '🏅'], [/science|chimie|astro/, '🔬'], [/math/, '➗'], [/photo|video|cine/, '🎬'], [/devoir|aide|soutien/, '✏️'], [/couture|tricot/, '🧵'], [/cuisine/, '🧑‍🍳'], [/anglais|espagnol|allemand|langue/, '💬'], [/jeu/, '🎲']];
   function clubIcon(name){ const f = foldText(name), h = CLUB_ICONS.find((x) => new RegExp('(^|[^a-z])(' + x[0].source + ')').test(f)); return h ? h[1] : '⭐'; }
+  // Ajuste tout de suite, puis à chaque changement de place (alerte affichée, gros caractères, fenêtre)
+  function keepFitted(nodes, fit){
+    let raf = 0;
+    fit();
+    if (!window.ResizeObserver) return;
+    const ro = new ResizeObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fit(); }); });
+    nodes.forEach((n) => ro.observe(n));
+  }
+  // Liste trop longue pour l'écran : ce qui dépasse est retiré et compté dans « + N autre(s)… ».
+  function fitList(wrap, list, sel, total, unit){
+    const more = el('div', 'ag-more');
+    wrap.appendChild(more);
+    const rows = Array.prototype.slice.call(list.querySelectorAll(sel));
+    const days = Array.prototype.slice.call(list.querySelectorAll('.ag-day,.vs-day'));
+    const count = (n) => { more.hidden = n <= 0; more.textContent = '+ ' + n + ' autre(s) ' + unit; };
+    const fit = () => {
+      if (!list.clientHeight) return;
+      let on = rows.slice();
+      rows.concat(days).forEach((r) => { r.hidden = false; });
+      count(total - on.length);
+      while (on.length > 1){
+        const top = list.firstElementChild.getBoundingClientRect().top;
+        // la ligne la plus basse (la dernière en cas d'égalité)
+        const low = on.map((r) => ({ r, b:r.getBoundingClientRect().bottom })).reduce((a, x) => (x.b >= a.b - 1 ? x : a));
+        if (low.b - top <= list.getBoundingClientRect().height + 1) break;
+        low.r.hidden = true;
+        on = on.filter((r) => r !== low.r);
+        // un jour dont plus rien n'est affiché perd aussi son titre
+        days.forEach((d) => { let n = d.classList.contains('ag-day') ? d.querySelector(sel + ':not([hidden])') : d.nextElementSibling; while (n && n.hidden && n.matches(sel)) n = n.nextElementSibling; d.hidden = !(n && n.matches(sel)); });
+        count(total - on.length);
+      }
+    };
+    count(total - rows.length);
+    keepFitted([wrap, list], fit);
+  }
+  // Diapo centrée trop remplie : on réduit le tout jusqu'à ce que rien ne passe sous l'alerte ni sous le bandeau.
+  function fitCentered(layer){
+    const w = layer.querySelector('.slide-html');
+    if (!w) return;
+    const grid = w.querySelector('.cs-courses');
+    keepFitted(grid ? [w, grid] : [w], () => {
+      w.style.fontSize = ''; w.style.paddingTop = '';
+      if (!w.clientHeight || !w.firstElementChild) return;
+      const cs = getComputedStyle(w), base = parseFloat(cs.fontSize), kids = Array.prototype.slice.call(w.children);
+      // le haut réservé à l'alerte ne rétrécit pas avec le texte
+      const al = frame.classList.contains('has-alert') ? parseFloat(cs.paddingTop) : 0;
+      for (let k = 1; k > 0.5; k -= 0.05){
+        if (k < 1){ w.style.fontSize = (base * k) + 'px'; if (al) w.style.paddingTop = al + 'px'; }
+        const box = w.getBoundingClientRect(), z = box.height / w.offsetHeight || 1;
+        const r = kids.map((c) => c.getBoundingClientRect());
+        if (Math.min.apply(null, r.map((x) => x.top)) >= box.top + (al || 0.8 * base) * z - 1 && Math.max.apply(null, r.map((x) => x.bottom)) <= box.bottom - 0.8 * base * z) return;
+      }
+    });
+  }
   function renderClubsSlide(layer){
     layer.innerHTML = '';
     const V = clubsView(), max = 8;
@@ -3677,7 +3745,7 @@
       grid.appendChild(card);
     });
     wrap.appendChild(grid);
-    if (V.rows.length > max) wrap.appendChild(el('div', 'ag-more', '+ ' + (V.rows.length - max) + ' autre(s) club(s)'));
+    fitList(wrap, grid, '.cl-card', V.rows.length, 'club(s)');
   }
 
   /* ---------- Coin CDI ---------- */
@@ -3847,6 +3915,7 @@
   let wasPlayingBeforeMenu = false;
   function showCanteenOverlay(){
     canteenOverlayCleanup = renderCanteenSlide(canteenOverlay, true, 0);
+    fitCentered(canteenOverlay);
     canteenOverlay.classList.add('show');
     frame.classList.add('canteen-on');
     document.querySelectorAll('[data-cmd="menu"]').forEach((b) => b.classList.add('on'));
@@ -3888,7 +3957,7 @@
 
   function weekRangeLabel(monday){
     const opts = { day:'numeric', month:'long' };
-    return 'Semaine du ' + monday.toLocaleDateString('fr-FR', opts) + ' au ' + addDays(monday, EDIT_DAYS - 1).toLocaleDateString('fr-FR', opts);
+    return 'Semaine du ' + day1(monday.toLocaleDateString('fr-FR', opts)) + ' au ' + day1(addDays(monday, EDIT_DAYS - 1).toLocaleDateString('fr-FR', opts));
   }
   function renderCanteenEditor(){
     const key = isoDate(editMonday);
@@ -3902,7 +3971,7 @@
       const date = addDays(editMonday, i);
       const box = el('div', 'day' + (isoDate(date) === todayKey ? ' today' : ''));
       const name = el('div', 'day-name');
-      name.appendChild(el('span', null, capFirst(date.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }))));
+      name.appendChild(el('span', null, capFirst(frLong(isoDate(date)))));
       if (isoDate(date) === todayKey) name.appendChild(el('span', null, "aujourd'hui"));
       box.appendChild(name);
       const inputs = el('div', 'day-inputs');
@@ -3939,7 +4008,7 @@
     if (!keys.length){ chips.appendChild(el('span', 'hint', 'Aucune semaine remplie pour le moment.')); return; }
     keys.forEach((k) => {
       const d = new Date(k + 'T00:00:00');
-      const b = el('button', 'week-chip' + (k === current ? ' current' : ''), d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' }));
+      const b = el('button', 'week-chip' + (k === current ? ' current' : ''), day1(d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' })));
       b.type = 'button';
       b.title = weekRangeLabel(d);
       b.addEventListener('click', () => { editMonday = d; renderCanteenEditor(); });
@@ -4684,7 +4753,7 @@
     const now = new Date();
     const out = birthdaysOn(now).map((b) => ({ b, when:'' }));
     const wd = now.getDay(), mode = S.w.birthday.weekend;
-    const label = (dt) => dt.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric' });
+    const label = (dt) => day1(dt.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric' }));
     const extra = mode === 'friday' && wd === 5 ? [1, 2] : (mode === 'monday' && wd === 1 ? [-2, -1] : []);
     extra.forEach((k) => { const dt = addDays(now, k); birthdaysOn(dt).forEach((b) => out.push({ b, when: label(dt) })); });
     return out;
@@ -4709,7 +4778,7 @@
     const list = birthdaysToday();
     const wrap = el('div', 'slide-html bd-slide');
     container.appendChild(wrap);
-    wrap.appendChild(el('div', 'bd-date', capFirst(new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }))));
+    wrap.appendChild(el('div', 'bd-date', capFirst(frLong(isoDate(new Date())))));
     wrap.appendChild(el('div', 'bd-title', '🎂 Joyeux anniversaire !'));
     if (!list.length){ wrap.appendChild(el('div', 'l1-empty', "Pas d'anniversaire aujourd'hui.")); return; }
     const grid = el('div', 'bd-grid');
@@ -5203,7 +5272,10 @@
   }
   // premier jour de cours à partir de cette date (saute week-ends et jours fériés)
   function nextSchoolDay(iso){ let d = iso; for (let k = 0; k < 30 && !isSchoolDay(d); k++) d = isoAdd(d, 1); return d; }
-  const frLong = (iso) => isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+  // fonctions déclarées : le menu du jour s'en sert dès l'ouverture de la page
+  function frLong(iso){ return day1(isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' })); }
+  // « lundi 1 février » → « lundi 1er février »
+  function day1(t){ return t.replace(/(^|\s)1(?=\s[a-zé]|$)/, (m, a) => a + '1er'); }
 
   /* =====================================================================
      SONNERIES : cours en cours et temps restant, dans le bandeau
@@ -5345,10 +5417,11 @@
   function holidayIcon(name){ const n = name.toLowerCase(); const f = HOLIDAY_ICON.find((x) => n.indexOf(x[0]) !== -1); return f ? f[1] : '🎉'; }
   function holidayLabel(name){
     // « Vacances de Noël » → « les vacances de Noël » ; « Pont de l'Ascension » → « le pont de l'Ascension »
-    let n = name.replace(/^début des\s+/i, '').replace(/\bÉté\b/, 'été').replace(/\bHiver\b/, 'hiver').replace(/\bPrintemps\b/, 'printemps');
+    let n = name.replace(/^début des\s+/i, '').replace(/Été/, 'été').replace(/\bHiver\b/, 'hiver').replace(/\bPrintemps\b/, 'printemps');
     n = n.charAt(0).toLowerCase() + n.slice(1);
     return (/^pont/.test(n) ? 'le ' : 'les ') + n;
   }
+  function holidayWish(name){ return (/^pont/i.test(name) ? 'Bon ' + name.charAt(0).toLowerCase() + name.slice(1) : 'Bonnes vacances') + ' !'; }
   // État du compte à rebours des vacances pour aujourd'hui
   function holidayCountdown(){
     if (!calendar) return null;
@@ -5373,7 +5446,7 @@
     const h = holidayCountdown();
     if (h){
       const lbl = holidayLabel(h.p.name), ic = holidayIcon(h.p.name);
-      if (h.during) out.push(ic + ' Bonnes vacances ! Reprise ' + frLong(nextSchoolDay(h.p.end)) + '.');
+      if (h.during) out.push(ic + ' ' + holidayWish(h.p.name) + ' Reprise ' + frLong(nextSchoolDay(h.p.end)) + '.');
       else if (h.days <= 1 && h.last === isoDate(new Date())) out.push(ic + ' Dernier jour de cours avant ' + lbl + ' !');
       else if (h.days > 0 && h.days <= 60) out.push(ic + ' Plus que ' + h.days + ' jour' + (h.days > 1 ? 's' : '') + ' de cours avant ' + lbl);
     }
@@ -5402,7 +5475,7 @@
     const main = el('div', 'cd-main');
     if (h && h.during){
       main.appendChild(el('div', 'cd-icon', holidayIcon(h.p.name)));
-      main.appendChild(el('div', 'cd-title', 'Bonnes vacances !'));
+      main.appendChild(el('div', 'cd-title', holidayWish(h.p.name)));
       main.appendChild(el('div', 'cd-sub', 'Reprise des cours ' + frLong(nextSchoolDay(h.p.end))));
     } else if (h){
       main.appendChild(el('div', 'cd-icon', holidayIcon(h.p.name)));
@@ -5508,7 +5581,10 @@
     // texte d'information dans les réglages
     const info = $('sleepInfo');
     if (info){
-      if (!S.sleep.on) info.textContent = 'Veille désactivée : la TV diffuse en permanence.';
+      const inv = S.sleep.on && (S.sleep.start >= S.sleep.end ? 'chaque jour' : S.sleep.wedShort && S.sleep.start >= S.sleep.wedEnd ? 'le mercredi' : '');
+      info.classList.toggle('warn', !!inv);
+      if (inv) info.textContent = '⚠ L\'extinction doit être après l\'allumage : avec ces heures, la TV reste en veille ' + inv + '.';
+      else if (!S.sleep.on) info.textContent = 'Veille désactivée : la TV diffuse en permanence.';
       else if (st.asleep) info.textContent = '🌙 En ce moment : veille' + (st.why ? ' (' + st.why + ')' : '') + '. Reprise ' + wakeLabel(st) + '.';
       else info.textContent = '📺 En ce moment : diffusion. Mise en veille à ' + hmLabel(st.at) + '.';
     }
@@ -5690,7 +5766,7 @@
     const keyNote = S.bus.key && BUS.error ? ' — temps réel indisponible : ' + BUS.error : '';
     if (plan){
       const old = Date.now() - Date.parse(plan.generated) > 36 * 3600e3;
-      svcSet('bus', !old && !keyNote, 'horaires prévus du ' + new Date(plan.generated).toLocaleDateString('fr-FR', { day:'numeric', month:'long' }) +
+      svcSet('bus', !old && !keyNote, 'horaires prévus du ' + day1(new Date(plan.generated).toLocaleDateString('fr-FR', { day:'numeric', month:'long' })) +
         (old ? ' (fichier ancien : vérifiez la tâche GitHub « Horaires des bus »)' : '') + keyNote);
       return;
     }
@@ -6207,21 +6283,22 @@
     PE.item = null; PE.blob = null; PE.url = null;
     posterModal.classList.remove('show');
   }
-  // réduit les grandes photos (un appareil photo fait souvent 4 à 8 Mo)
-  async function shrinkImage(file){
+  // réduit les grandes photos (un appareil photo fait souvent 4 à 8 Mo) ; erreur si l'image est illisible
+  // max : taille d'une photo du diaporama, où seuls les JPEG trop grands sont réduits
+  async function shrinkImage(file, max){
     const src = URL.createObjectURL(file);
     try{
       const img = new Image();
       img.src = src;
-      await (img.decode ? img.decode() : new Promise((r, j) => { img.onload = r; img.onerror = j; }));
-      const k = Math.min(1, 1920 / (img.naturalWidth || 1), 1920 / (img.naturalHeight || 1));
-      if (k === 1 && file.size < 1.5e6 && /jpe?g|png|webp/i.test(file.type)) return file;
+      await (img.decode ? img.decode() : new Promise((r, j) => { img.onload = r; img.onerror = j; })).catch((e) => { if (!img.naturalWidth) throw e; });
+      const k = Math.min(1, (max || 1920) / (img.naturalWidth || 1), (max || 1920) / (img.naturalHeight || 1));
+      if (max ? k === 1 || !/jpe?g/i.test(file.type) : k === 1 && file.size < 1.5e6 && /jpe?g|png|webp/i.test(file.type)) return file;
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * k));
       c.height = Math.max(1, Math.round(img.naturalHeight * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       const keepAlpha = /png|gif|svg|webp/i.test(file.type);
-      return await new Promise((res) => c.toBlob((b) => res(b || file), keepAlpha ? 'image/png' : 'image/jpeg', 0.86));
+      return await new Promise((res) => c.toBlob((b) => res(b && !(max && b.size >= file.size) ? b : file), keepAlpha ? 'image/png' : 'image/jpeg', max ? 0.9 : 0.86));
     } finally { URL.revokeObjectURL(src); }
   }
   async function savePoster(){
@@ -6496,6 +6573,7 @@
         const c = bellRow(get(r, 'day'), get(r, 'name'), get(r, 'start'), get(r, 'end'));
         if (c.why) say(c.why); else out.push(c);
       } else if (key === 'form'){
+        if (!get(r, 'at') && !get(r, 'msg')) return;   // cases à cocher posées d'avance sur des lignes vides
         const x = parseDay(get(r, 'at')), msg = get(r, 'msg').replace(/\s+/g, ' ').slice(0, 400), f = foldText(get(r, 'kind'));
         const kind = /affiche/.test(f) ? 'posters' : /vie scolaire|absence/.test(f) ? 'viesco' : /agenda|evenement/.test(f) ? 'agenda' : 'flash';
         const opt = (k) => { const raw = get(r, k), d = parseDay(raw); if (raw && !d) say('date « ' + raw + ' » non comprise : elle est ignorée'); return dayToIso(d); };
@@ -6587,10 +6665,13 @@
   async function updateSheet(force){
     const id = sheetId(S.sheet.url);
     if (!id) return;
-    if (SHEET.busy) return SHEET.busy;
+    // lecture en cours : on l'attend, et on relit si le lien a changé entre-temps
+    if (SHEET.busy) return SHEET.busyId === id ? SHEET.busy : SHEET.busy.then(() => updateSheet(force));
     if (!force && (sleeping || Date.now() < SHEET.next)) return;
     SHEET.next = Date.now() + 10 * 60e3;
+    SHEET.busyId = id;
     SHEET.busy = (async () => {
+      const t0 = Date.now();
       const prev = sheet && sheet.id === id ? sheet : null;
       const tabs = {};
       let first = null;
@@ -6614,6 +6695,8 @@
           tabs[k] = { ok:false, rows: (prev && prev.tabs[k] && prev.tabs[k].rows) || [], issues: (prev && prev.tabs[k] && prev.tabs[k].issues) || [], msg: sheetErr(err) };
         }
       });
+      // « Urgence », relue chaque minute, l'a été pendant ce temps : c'est elle la plus récente
+      if (URG.got > t0 && prev && prev.tabs.urgent) tabs.urgent.rows = prev.tabs.urgent.rows;
       // 1er onglet que rien ne reconnaît : sans doute une première ligne sans titres de colonnes
       const top = !owner && first && !/^\s*</.test(first) ? parseCsv(first)[0] : null;
       sheet = { id, at: Date.now(), tabs, top: top ? top.filter(Boolean).slice(0, 8).join(', ').slice(0, 120) : '' };
@@ -6769,7 +6852,8 @@
     return v === 'non' ? 'non' : v === 'oui' || !S.form.approve ? 'oui' : 'attente';
   }
   // sans date de fin : jusqu'au soir ; envoyé après les cours, jusqu'au soir du prochain jour de cours
-  const formLast = (r) => r.to || r.date || (isSchoolDay(r.at) && r.hm < '16:30' ? r.at : nextWeekDay(isoAdd(r.at, 1)));
+  const classEnd = (iso) => bellsOn(iso).reduce((a, b) => (b.end > a ? b.end : a), '') || (isoToDate(iso).getDay() === 3 ? '12:00' : '16:30');
+  const formLast = (r) => r.to || r.date || (isSchoolDay(r.at) && r.hm < classEnd(r.at) ? r.at : nextWeekDay(isoAdd(r.at, 1)));
   const formWaiting = () => tabRows('form').filter((r) => formState(r) === 'attente' && formLast(r) >= isoDate(new Date()));
   function formDecide(r, v){
     const all = store.json(FORM_OK_KEY, null) || {}, keep = {};
@@ -6816,7 +6900,7 @@
   }
   const FORM_LABEL = { flash:'Bandeau', posters:'Affiche', viesco:'Vie scolaire', agenda:'Agenda' };
   function renderFormWait(all){
-    const w = formWaiting(), n = w.length, box = $('formWait'), day = (iso) => isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'short', day:'numeric', month:'short' });
+    const w = formWaiting(), n = w.length, box = $('formWait'), day = (iso) => day1(isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'short', day:'numeric', month:'short' }));
     $('formWarn').hidden = !n;
     $('formWarn').textContent = '📱 ' + n + ' envoi' + (n > 1 ? 's' : '') + ' à valider';
     $('formColInfo').hidden = !(S.form.approve && all.length && !all[0].col);
@@ -6889,7 +6973,7 @@
     const today = isoDate(new Date());
     if (iso === today) return "Aujourd'hui";
     if (iso === isoAdd(today, 1)) return 'Demain';
-    return capFirst(isoToDate(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }));
+    return capFirst(frLong(iso));
   }
   function agendaTicker(){
     if (!S.agenda.ticker) return [];
@@ -6920,7 +7004,7 @@
     if (!list.length){ wrap.appendChild(el('div', 'l1-empty', 'Aucun événement prévu.')); return; }
     const MAX = 10;
     const grid = el('div', 'ag-list');
-    let shown = 0, day = '', block = null;
+    let day = '', block = null;
     list.slice(0, MAX).forEach((e) => {
       if (e.date !== day){
         day = e.date;
@@ -6934,10 +7018,9 @@
       if (e.place) t.appendChild(el('small', null, e.place));
       r.appendChild(t);
       block.appendChild(r);
-      shown++;
     });
     wrap.appendChild(grid);
-    if (list.length > shown) wrap.appendChild(el('div', 'ag-more', '+ ' + (list.length - shown) + ' autre(s) événement(s)'));
+    fitList(wrap, grid, '.ag-ev', list.length, 'événement(s)');
   }
   function renderAgendaPreview(){
     const box = $('agPreview');
@@ -7485,15 +7568,22 @@
     if (!confirm('Restaurer la sauvegarde complète du ' + when + ' ?\n\n' + metas.length + ' diapo(s), dont ' + head.files.length + ' fichier(s) (' + fmtSize(total) + '), avec les réglages, menus, flash infos et anniversaires.\n\nTout ce qui se trouve actuellement dans cette page sera remplacé.')) return;
     if (!db) throw new Error('stockage local du navigateur indisponible');
     const progress = toast('Restauration en cours…', { timeout:0 });
+    const copied = [], mine = playlist.map((p) => p.id);
     try{
-      await dbTx(['media', 'blobs'], 'readwrite', (t) => { t.objectStore('media').clear(); t.objectStore('blobs').clear(); });
-      // les infos d'abord : une diapo dont le fichier manque est simplement retirée au démarrage
-      await dbTx(['media'], 'readwrite', (t) => { const st = t.objectStore('media'); metas.forEach((m) => st.put(m)); });
+      // les fichiers d'abord, à côté des anciens : en cas d'échec, les diapos actuelles restent en place
       for (let i = 0; i < head.files.length; i++){
         const x = head.files[i];
         progress.set('Restauration des fichiers : ' + (i + 1) + ' / ' + head.files.length + '…');
         await dbTx(['blobs'], 'readwrite', (t) => { t.objectStore('blobs').put({ id:x.id, blob:blobs[x.id] }); });
+        copied.push(x.id);
       }
+      const keep = head.files.map((x) => x.id);
+      await dbTx(['media', 'blobs'], 'readwrite', (t) => {
+        const st = t.objectStore('media'), bl = t.objectStore('blobs');
+        st.clear();
+        metas.forEach((m) => st.put(m));
+        bl.getAllKeys().onsuccess = (e) => e.target.result.forEach((k) => { if (keep.indexOf(k) === -1) bl.delete(k); });
+      });
       writeSettings(head);
       statLog('restore', 'Sauvegarde complète restaurée (' + metas.length + ' diapos)');
       store.setJson(BACKUP_KEY, { at: Date.parse(head.exportedAt) || Date.now(), size: total, n: metas.length });
@@ -7501,8 +7591,10 @@
       setTimeout(() => location.reload(), 600);
     }catch(err){
       progress.close();
+      const extra = copied.filter((id) => mine.indexOf(id) === -1);
+      if (extra.length) dbPurge(extra).catch(() => {});
       const full = err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || ''));
-      throw new Error(full ? 'espace de stockage plein sur cet ordinateur' : (err.message || String(err)));
+      throw new Error((full ? 'espace de stockage plein sur cet ordinateur' : (err && err.message) || 'fichier illisible (clé USB retirée ?)') + '. Vos diapos actuelles n\'ont pas changé.');
     }
   }
 
@@ -7680,7 +7772,11 @@
       const txt = await fetchText(gvizUrl(id, SHEET_TABS.urgent.names[0]), 15000);
       if (/^\s*</.test(txt)) throw new Error('non partagé');
       // onglet absent : Google renvoie le 1er onglet, qui n'a pas de colonne « Message d'urgence »
-      setUrgentSheet((SHEET.first && txt === SHEET.first) ? [] : (sheetRowsFrom('urgent', parseCsv(txt)) || []));
+      const rows = (SHEET.first && txt === SHEET.first) ? [] : (sheetRowsFrom('urgent', parseCsv(txt)) || []);
+      // la copie du tableur suit : sinon le prochain changement ferait revenir un message effacé
+      if (sheet && sheet.id === id && sheet.tabs && sheet.tabs.urgent) sheet.tabs.urgent.rows = rows.slice();
+      URG.got = Date.now();
+      setUrgentSheet(rows);
     }catch(e){ /* on garde le dernier état connu */ }
     finally{ URG.busy = false; }
     renderUrgent();
@@ -7761,7 +7857,7 @@
       });
     });
     wrap.appendChild(list);
-    if (total > shown) wrap.appendChild(el('div', 'ag-more', '+ ' + (total - shown) + ' autre(s) information(s) : voir la vie scolaire'));
+    fitList(wrap, list, '.vs-row', total, 'information(s) : voir la vie scolaire');
   }
 
   /* =====================================================================
@@ -8088,7 +8184,8 @@
     if (t === 'gallery'){ const n = sheetRows('gallery').filter((r) => inDates(r, iso)).length; return n ? { ok:true, why:Math.min(n, S.gallery.perPass) + ' photo(s) par passage' } : { ok:false, why:'Aucune photo ce jour-là' }; }
     if (t === 'birthday'){ const n = birthdaysOn(when).length; return n ? { ok:true, why:n + ' anniversaire(s)' } : { ok:false, why:'Pas d\'anniversaire ce jour-là' }; }
     if (t === 'scores') return scoreBoards().length ? { ok:true, why:'' } : { ok:false, why:'Onglet « Scores » vide' };
-    if (t === 'weather' || t === 'ligue1' || t === 'bus' || t === 'countdown' || t === 'agenda') return { ok:true, maybe:true, why:'si les données sont disponibles' };
+    if (t === 'agenda'){ const n = (iso === isoDate(new Date()) ? agendaUpcoming(S.agenda.days) : agendaEvents().filter((e) => e.date >= iso && e.date < isoAdd(iso, S.agenda.days))).length; return n ? { ok:true, why:n + ' événement(s)' } : { ok:false, why:'Aucun événement à venir' }; }
+    if (t === 'weather' || t === 'ligue1' || t === 'bus' || t === 'countdown') return { ok:true, maybe:true, why:'si les données sont disponibles' };
     return { ok:true, why:'' };
   }
   function planWhen(){
