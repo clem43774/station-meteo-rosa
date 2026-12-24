@@ -9,6 +9,7 @@ import os
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
 
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'modele-tableur-vitrine.xlsx')
 ONGLETS = [
@@ -21,11 +22,11 @@ ONGLETS = [
         ['05/01/2027', 'Potage de légumes', 'Lasagnes végétariennes', '', 'Emmental', 'Galette des rois maison', 'végétarien, fait maison', 'Gluten, lait, œuf, fruits à coque'],
     ]),
     ('Anniversaires', ['Prénom', 'Nom', 'Classe', 'Date de naissance'], [16, 16, 10, 18], [
-        ['Léa', 'M.', '4eB', '12/03/2013'],
-        ['Hugo', 'B.', '6eA', '05/11/2015'],
+        ['Léa', 'M.', '4eme2', '12/03/2013'],
+        ['Hugo', 'B.', '6eme1', '05/11/2015'],
     ]),
     ('Agenda', ['Date', 'Heure', 'Fin', 'Événement', 'Lieu'], [13, 9, 9, 44, 20], [
-        ['07/01/2027', '17:30', '19:00', 'Conseil de classe 3e B', 'Salle 12'],
+        ['07/01/2027', '17:30', '19:00', 'Conseil de classe 3eme2', 'Salle 12'],
         ['15/01/2027', '', '', 'Sortie au musée du Louvre (5e)', ''],
     ]),
     ('Affiches', ['Titre', 'Texte', 'Ligne du bas', 'Pictogramme', 'Couleur', 'Image', 'Disposition', 'Du', 'Au'],
@@ -37,13 +38,13 @@ ONGLETS = [
         ['(collez ici le lien de partage Google Drive de la photo)', 'Cross du collège', '', ''],
     ]),
     ('Vie scolaire', ['Date', 'Heure', 'Classe', 'Information', 'Salle'], [13, 12, 10, 50, 12], [
-        ['04/01/2027', '8h-10h', '5eB', 'Pas de cours de mathématiques', ''],
-        ['04/01/2027', '14h', '4eA', "Cours d'anglais déplacé", 'B12'],
+        ['04/01/2027', '8h-10h', '5eme2', 'Pas de cours de mathématiques', ''],
+        ['04/01/2027', '14h', '4eme1', "Cours d'anglais déplacé", 'B12'],
     ]),
     ('Scores', ['Concours', 'Équipe', 'Points', 'Détail'], [22, 18, 10, 30], [
-        ['Défi lecture', '5eB', 1250, ''],
-        ['Défi lecture', '4eC', 1410, 'meilleure progression'],
-        ['Défi lecture', '6eA', 980, ''],
+        ['Défi lecture', '5eme2', 1250, ''],
+        ['Défi lecture', '4eme3', 1410, 'meilleure progression'],
+        ['Défi lecture', '6eme1', 980, ''],
     ]),
     ('Clubs', ['Jour', 'Club', 'Heure', 'Salle', 'Détail', 'Du', 'Au'], [20, 26, 15, 16, 40, 13, 13], [
         ['Mardi', 'Club échecs', '12h30-13h20', 'Salle 14', 'Débutants bienvenus', '', ''],
@@ -51,14 +52,17 @@ ONGLETS = [
     ]),
     ('CDI', ['Rubrique', 'Titre', 'Auteur', 'Avis', 'Proposé par', 'Image', 'Du', 'Au'], [20, 32, 26, 60, 16, 40, 13, 13], [
         ['Livre de la semaine', 'Vingt Mille Lieues sous les mers', 'Jules Verne', 'Une aventure au fond des océans, à bord du sous-marin du capitaine Nemo.', '', '', '04/01/2027', '10/01/2027'],
-        ['Coup de cœur', 'Le Petit Prince', 'Antoine de Saint-Exupéry', "Court, drôle et touchant : on peut le relire à tout âge.", 'Léa, 5eB', '', '', ''],
+        ['Coup de cœur', 'Le Petit Prince', 'Antoine de Saint-Exupéry', "Court, drôle et touchant : on peut le relire à tout âge.", 'Léa, 5eme2', '', '', ''],
     ]),
     # vide exprès : la TV garde les horaires inscrits dans la page
     ('Sonneries', ['Jour', 'Cours', 'Début', 'Fin'], [16, 22, 12, 12], []),
     # vide exprès : une ligne remplie = message plein écran sur la TV en moins d'une minute
     ('Urgence', ["Message d'urgence", 'Titre', 'Type', "Jusqu'à"], [60, 24, 16, 14], []),
 ]
+# 4 classes en 6e, 5e et 4e, 5 en 3e : proposées dans la colonne « Classe »
+CLASSES = ['%deme%d' % (n, i) for n, nb in ((6, 4), (5, 4), (4, 4), (3, 5)) for i in range(1, nb + 1)]
 NOTES = {
+    'Anniversaires': "Classe : choisissez-la dans la liste de la case (6eme1, 5eme3…).",
     'Urgence': "Écrire une ligne ici affiche un message d'urgence en plein écran sur la TV "
                "(en moins d'une minute, même en veille). Effacer la ligne pour l'arrêter.\n"
                "Type : exercice, abri (mise à l'abri), évacuation ou info.\n"
@@ -71,7 +75,7 @@ NOTES = {
                  "(sinon le mercredi garde les cours du matin).\nLes récrés et la pause de midi se devinent d'après les trous entre deux cours.\n"
                  "Rempli, cet onglet remplace les horaires saisis dans la page.",
     'Vie scolaire': "Absences, cours déplacés, changements de salle. Affiché le jour même "
-                    "(et la veille à partir de midi sur la diapo). Évitez les noms des professeurs.",
+                    "(et la veille à partir de midi sur la diapo).\nClasse : choisissez-la dans la liste, ou écrivez-en plusieurs (5eme1 et 5eme2). Évitez les noms des professeurs.",
 }
 
 wb = Workbook()
@@ -95,5 +99,11 @@ for nom, entetes, largeurs, exemples in ONGLETS:
         if titre in ('Date', 'Du', 'Au', 'Date de naissance', 'Heure', 'Début', 'Fin', "Jusqu'à"):
             for r in range(2, 400):
                 ws.cell(row=r, column=col + 1).number_format = '@'
+    if 'Classe' in entetes:
+        # simple proposition : on peut aussi écrire plusieurs classes, un niveau ou un groupe
+        liste = DataValidation(type='list', formula1='"' + ','.join(CLASSES) + '"', allow_blank=True, showErrorMessage=False)
+        lettre = chr(65 + entetes.index('Classe'))
+        liste.add('%s2:%s400' % (lettre, lettre))
+        ws.add_data_validation(liste)
 wb.save(SORTIE)
 print('écrit :', os.path.normpath(SORTIE))

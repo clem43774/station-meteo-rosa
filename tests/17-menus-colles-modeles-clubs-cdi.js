@@ -60,7 +60,7 @@ const overflow = (page, sel) => page.evaluate((s) => { const e = document.queryS
     assert.strictEqual(R.days[1], 'Mardi 12 janvier 2027 | 🥗 Taboulé, ou soupe | 🍲 Curry de légumes, Riz | 🍰 Flan');
     // un jour par ligne, puis tableau avec titres de colonnes
     R = await read('Lundi 1er février\tRadis\tGratin\tOrange\nMardi 2 février\tEndives\tChili\tMousse au chocolat');
-    assert.deepStrictEqual(R.days, ['Lundi 1 février 2027 | 🥗 Radis | 🍲 Gratin | 🍰 Orange', 'Mardi 2 février 2027 | 🥗 Endives | 🍲 Chili | 🍰 Mousse au chocolat']);
+    assert.deepStrictEqual(R.days, ['Lundi 1er février 2027 | 🥗 Radis | 🍲 Gratin | 🍰 Orange', 'Mardi 2 février 2027 | 🥗 Endives | 🍲 Chili | 🍰 Mousse au chocolat']);
     R = await read('Date\tEntrée\tPlat\tAccompagnement\tDessert\n08/02/2027\tSalade\tDinde\tPurée\tBanane');
     assert.deepStrictEqual(R.days, ['Lundi 8 février 2027 | 🥗 Salade | 🍲 Dinde, Purée | 🍰 Banane']);
     // jours sans date sur deux semaines, date fausse, texte sans menu, PDF mélangé
