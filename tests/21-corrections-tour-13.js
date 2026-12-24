@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const assert = require('assert');
 const fs = require('fs');
-const ONLY = process.env.ONLY || 'ABCD';
+const ONLY = process.env.ONLY || 'ABCDE';
 const OUT = __dirname + '/.sortie/', PAGE = 'http://localhost:8765/vitrine.html';
 const ID = 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789/edit';
 // vacances 2026-2027 de la zone C (« end » : jour de la reprise)
@@ -179,6 +179,38 @@ const ticker = (page) => page.$$eval('#tickerInner .ticker-copy:first-child span
     }
     await close(page);
     console.log('D. diapos remplies : bonnes');
+  }
+
+  // ---------- E. classes du collège : une seule écriture, liste modifiable
+  if (ONLY.includes('E')){
+    const sheet = { 'Flash info':'Message,Du,Au\nBonjour,,\n', 'Vie scolaire':'Date,Heure,Classe,Information,Salle\n' + ['6e1', '"5ème 2, 5E3 et 41"', '6e à 3e', '3e 5', '6eA', '5eme7', 'Latinistes de 4e', '3.4', 'Tous les 6e'].map((c) => '05/01/2027,8h,' + c + ',Info,').join('\n') + '\n',
+      Scores:'Concours,Équipe,Points\nDéfi,6e2,10\nDéfi,Les 5 As,8\nDéfi,3ème 5,7\n', Anniversaires:'Prénom,Nom,Classe,Date de naissance\nZoé,T.,4°3,05/01/2014\n' };
+    const page = await open(browser, { time:'2027-01-05T09:33:00+01:00', sheet, settings:Object.assign({ autoReload:false, autoPlay:false }, urls(ID)), store:{ rosaTvBirthdays:[{ id:'a', name:'Tom', cls:'6e3', d:9, m:1 }] } });
+    await page.waitForTimeout(700);
+    const show = async (t) => { await page.evaluate((x) => document.querySelector('[data-special="' + x + '"]').click(), t); await page.waitForTimeout(200); await page.evaluate(() => { const c = document.querySelectorAll('#strip .thumb'); c[c.length - 1].click(); }); await page.waitForTimeout(900); };
+    await show('viesco');
+    const cls = () => page.$$eval('.layer:last-child .vs-cls', (l) => l.map((x) => x.textContent));
+    assert.deepStrictEqual(await cls(), ['6eme1', '5eme2, 5eme3 et 4eme1', '6e à 3e', '3eme5', '6eA', '5eme7', 'Latinistes de 4e', '3eme4', 'Tous les 6e']);
+    const larges = await page.$$eval('.layer:last-child .vs-cls', (l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2).map((x) => x.textContent)); assert.deepStrictEqual(larges, []);
+    await page.screenshot({ path:OUT + '211-classes.png' });
+    await show('scores'); assert.deepStrictEqual(await page.$$eval('.layer:last-child .sc-name', (l) => l.map((x) => x.textContent)), ['6eme2', 'Les 5 As', '3eme5']);
+    await tab(page, 'sheet'); const iss = await page.textContent('#sheetIssues'); console.log('E.', iss);
+    assert(/Aucune erreur/.test(iss) && /« 6eA » absente/.test(iss) && /« 5eme7 » absente/.test(iss) && (iss.match(/absente de la liste/g) || []).length === 2);
+    // anniversaires : anciens, saisis, importés
+    await tab(page, 'birthday'); assert(/17 classes : 4 en 6e, 4 en 5e, 4 en 4e, 5 en 3e/.test(await page.textContent('#classesInfo')));
+    assert.strictEqual(await page.$$eval('#classOptions option', (o) => o.length), 17);
+    await page.screenshot({ path:OUT + '212-classes.png' });
+    await page.fill('#bdName', 'Inès'); await page.fill('#bdClass', '5e4'); await page.click('#bdAdd');
+    await page.fill('#bdPaste', 'Léa M. ; 4ème 2 ; 12/03/2013'); await page.click('#bdImport'); await page.waitForTimeout(300);
+    const c = await page.$$eval('#bdList .cl', (l) => l.map((x) => x.textContent).sort()); console.log('E. anniversaires :', c);
+    assert(['4eme2', '5eme4', '6eme3'].every((x) => c.includes(x)));
+    // liste modifiée : tout suit
+    await page.evaluate(() => { const t = document.getElementById('sClasses'); t.value = t.value.replace(/eme/g, 'e') + ', 6eA'; t.dispatchEvent(new Event('change')); });
+    await page.evaluate(() => Array.from(document.querySelectorAll('#strip .thumb')).find((x) => /Vie scolaire/.test(x.textContent + x.title)).click()); await page.waitForTimeout(900);
+    assert.deepStrictEqual((await cls()).slice(0, 5), ['6e1', '5e2, 5e3 et 4e1', '6e à 3e', '3e5', '6eA']);
+    await tab(page, 'sheet'); assert(!/6eA/.test(await page.textContent('#sheetIssues')));
+    await close(page);
+    console.log('E. classes : bonnes');
   }
 
   console.log('ERREURS :', errors.length ? errors : 'aucune');

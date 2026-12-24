@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="vitrine-version" content="20261224-0123-c34d18">
+<meta name="vitrine-version" content="20261224-1515-c2fd2a">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROSA TV — Collège Rosa Luxemburg, Lisses</title>
 <style>
@@ -597,7 +597,7 @@
   .vs-slide{ display:flex; flex-direction:column; gap:.8em; padding:2em 3em 1.6em; background:radial-gradient(ellipse at 15% 0%, #1d3b6b 0%, #0b1220 60%, #07090f 100%); }
   .vs-list{ flex:1; min-height:0; display:flex; flex-direction:column; gap:.2em; }
   .vs-day{ font-size:1.7em; font-weight:800; color:var(--accent); margin:.4em 0 .1em; }
-  .vs-row{ display:grid; grid-template-columns:7em 7.5em minmax(0,1fr) auto; gap:1em; align-items:center; font-size:1.55em; padding:.4em .6em; border-bottom:1px solid rgba(255,255,255,.1); }
+  .vs-row{ display:grid; grid-template-columns:6.4em 9em minmax(0,1fr) auto; gap:1em; align-items:center; font-size:1.55em; padding:.4em .6em; border-bottom:1px solid rgba(255,255,255,.1); }
   .vs-time{ font-variant-numeric:tabular-nums; opacity:.85; }
   .vs-cls{ font-weight:800; background:rgba(255,255,255,.13); border-radius:.4em; text-align:center; padding:.1em .3em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .vs-info{ font-weight:600; }
@@ -1014,7 +1014,7 @@
               <details class="quiz-own">
                 <summary>Coin CDI : saisir les livres ici</summary>
                 <p class="hint">Un par ligne : <b>Rubrique ; Titre ; Auteur ; Avis ; Proposé par</b>. Rubriques : livre de la semaine, nouveauté, coup de cœur. Pour une image de couverture ou des dates, utilisez l'onglet « CDI » du tableur partagé.</p>
-                <textarea class="field plain" id="sCdiOwn" rows="4" data-bind="cdi.own" placeholder="Coup de cœur ; Le Petit Prince ; Antoine de Saint-Exupéry ; Un livre court et très beau ; Léa, 5eB"></textarea>
+                <textarea class="field plain" id="sCdiOwn" rows="4" data-bind="cdi.own" placeholder="Coup de cœur ; Le Petit Prince ; Antoine de Saint-Exupéry ; Un livre court et très beau ; Léa, 5eme2"></textarea>
                 <p class="hint" id="cdiInfo"></p>
               </details>
               <div class="special">
@@ -1089,7 +1089,7 @@
               <details class="quiz-own">
                 <summary>Quiz : ajouter vos propres questions</summary>
                 <p class="hint">Une par ligne, la bonne réponse en premier : <b>Question ; bonne réponse ; mauvaise ; mauvaise ; mauvaise</b>. L'ordre est mélangé à l'écran. Une question du collège passe chaque jour, avec deux de la réserve.</p>
-                <textarea class="field plain" id="sQuizOwn" rows="4" data-bind="quiz.own" placeholder="Combien de classes de 6e y a-t-il au collège ? ; 5 ; 4 ; 6 ; 7"></textarea>
+                <textarea class="field plain" id="sQuizOwn" rows="4" data-bind="quiz.own" placeholder="Combien de classes de 6e y a-t-il au collège ? ; 4 ; 3 ; 5 ; 6"></textarea>
                 <p class="hint" id="quizInfo"></p>
               </details>
               <div class="special">
@@ -1341,14 +1341,14 @@
           <div class="pane" data-pane="birthday">
             <div class="section">
               <h3>Ajouter un anniversaire</h3>
-              <div class="row"><input class="field" id="bdName" type="text" placeholder="Prénom (et initiale du nom)" style="flex:1" autocomplete="off"><input class="field" id="bdClass" type="text" placeholder="Classe" style="width:84px" autocomplete="off"></div>
+              <div class="row"><input class="field" id="bdName" type="text" placeholder="Prénom (et initiale du nom)" style="flex:1" autocomplete="off"><input class="field" id="bdClass" type="text" placeholder="Classe" list="classOptions" style="width:96px" autocomplete="off"><datalist id="classOptions"></datalist></div>
               <div class="row"><select class="field" id="bdDay" aria-label="Jour"></select><select class="field" id="bdMonth" aria-label="Mois" style="flex:1"></select><button class="btn btn-accent btn-sm" type="button" id="bdAdd">Ajouter</button></div>
               <p class="hint">Les données restent dans le navigateur de cet ordinateur. Pour la vie privée, le prénom et la classe suffisent.</p>
             </div>
             <div class="section">
               <h3>Importer une liste</h3>
-              <p class="hint">Une ligne par élève : nom, classe (facultative) et date de naissance, séparés par « ; », « , » ou une tabulation. Un copier-coller depuis un tableur fonctionne. Exemple : <code>Léa M. ; 4eB ; 12/03/2013</code></p>
-              <textarea class="field" id="bdPaste" placeholder="Léa M. ; 4eB ; 12/03/2013&#10;Hugo B. ; 6eA ; 05/11"></textarea>
+              <p class="hint">Une ligne par élève : nom, classe (facultative) et date de naissance, séparés par « ; », « , » ou une tabulation. Un copier-coller depuis un tableur fonctionne. Exemple : <code>Léa M. ; 4eme2 ; 12/03/2013</code></p>
+              <textarea class="field" id="bdPaste" placeholder="Léa M. ; 4eme2 ; 12/03/2013&#10;Hugo B. ; 6eme1 ; 05/11"></textarea>
               <div class="btn-row">
                 <button class="btn btn-sm btn-accent" type="button" id="bdImport">Importer ces lignes</button>
                 <button class="btn btn-sm" type="button" id="bdFileBtn">Charger un fichier CSV…</button>
@@ -1361,6 +1361,12 @@
               <p class="hint ok" id="sheetNoteBd" hidden></p>
               <input class="field" id="bdSearch" type="search" placeholder="Rechercher un nom ou une classe…">
               <div class="bd-list" id="bdList"></div>
+            </div>
+            <div class="section adv">
+              <h3>Classes du collège</h3>
+              <textarea class="field plain" id="sClasses" rows="4" data-bind="classes" aria-label="Classes du collège" spellcheck="false"></textarea>
+              <p class="hint ok" id="classesInfo"></p>
+              <p class="hint">Les classes sont séparées par des virgules. Dans les anniversaires, la vie scolaire et les scores, « 6e1 », « 6ème 1 » ou « 61 » s'affichent comme dans cette liste. Le contrôle du tableur signale une classe qui n'y est pas.</p>
             </div>
           </div>
 
@@ -1388,7 +1394,7 @@
                   <tr><td>Agenda</td><td><b>Date</b> · Heure · Fin · <b>Événement</b> · Lieu</td></tr>
                   <tr><td>Affiches</td><td><b>Titre</b> · Texte · Ligne du bas · Pictogramme · Couleur · Image · Disposition · Du · Au <small>(couleur : rose, bleu, vert, jaune, ardoise, blanc ou nuit ; disposition : droite, haut ou fond ; une ligne sans titre peut n'avoir que du texte)</small></td></tr>
                   <tr><td>Galerie</td><td><b>Image</b> · Légende · Du · Au <small>(un lien par ligne, ou plusieurs liens dans la même case)</small></td></tr>
-                  <tr><td>Vie scolaire</td><td><b>Date</b> · Heure · Classe · <b>Information</b> · Salle <small>(ex. : 5eB · 8h-10h · Pas de cours de mathématiques)</small></td></tr>
+                  <tr><td>Vie scolaire</td><td><b>Date</b> · Heure · Classe · <b>Information</b> · Salle <small>(ex. : 5eme2 · 8h-10h · Pas de cours de mathématiques)</small></td></tr>
                   <tr><td>Scores</td><td>Concours · <b>Équipe</b> · <b>Points</b> · Détail <small>(une page de classement par concours)</small></td></tr>
                   <tr><td>Clubs</td><td><b>Jour</b> · <b>Club</b> · Heure · Salle · Détail · Du · Au <small>(jour : mardi, lundi et jeudi, tous les jours…)</small></td></tr>
                   <tr><td>CDI</td><td>Rubrique · <b>Titre</b> · <b>Auteur</b> · Avis · Proposé par · Image · Du · Au <small>(rubrique : livre de la semaine, nouveauté ou coup de cœur)</small></td></tr>
@@ -3100,6 +3106,7 @@
     viesco: { ticker:true },
     weatherTips: true,
     decor: 'auto',
+    classes: '6eme1, 6eme2, 6eme3, 6eme4\n5eme1, 5eme2, 5eme3, 5eme4\n4eme1, 4eme2, 4eme3, 4eme4\n3eme1, 3eme2, 3eme3, 3eme4, 3eme5',
     quiz: { own:'' },
     clubs: { own:'' },
     cdi: { own:'' },
@@ -4312,6 +4319,12 @@
     if (path === 'videoSound' && player.video){ player.video.muted = !S.videoSound || player.soundBlocked; }
     if (path === 'defaultDuration') renderPlaylist();
     if (path.indexOf('bells.') === 0){ updateBell(); renderBellsInfo(); slotsMoved(); }
+    if (path === 'classes'){
+      renderClasses();
+      birthdays.forEach((b) => { b.cls = tidyClass(b.cls); });
+      saveBirthdays();
+      updateSheet(true);
+    }
     if (path === 'week.on') updateWeek();
     if (path === 'light') applyLight();
     if (path === 'form.code' || path === 'form.approve'){ SHEET.formNext = 0; onSheetChanged(); }
@@ -5985,13 +5998,37 @@
      ===================================================================== */
   const BD_KEY = 'rosaTvBirthdays';
   const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  /* ---------- Classes du collège : « 6e1 », « 6ème 1 », « 61 »… s'écrivent toutes comme dans la liste des réglages ---------- */
+  function classList(){ return String(S.classes || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean); }
+  function classMap(){ const m = {}; classList().forEach((c) => { const k = /^([3-6])\s*(?:°|º|[eè]me|[eè])?\s*[-._]?\s*(\d{1,2}|[a-z])$/i.exec(c); if (k) m[k[1] + k[2].toUpperCase()] = c; }); return m; }
+  // unknown : reçoit les classes qui ne sont pas dans la liste (« 6eA », « 5eme7 »)
+  function tidyClass(text, unknown){
+    const m = classMap();
+    return String(text || '').replace(/(^|[^\dA-Za-zÀ-ÿ])([3-6])(?:(\s*(?:°|º|[eè]me|[eè])\s*[-._]?\s*)|\.?)(\d{1,2}|[A-Za-z])(?![\dA-Za-zÀ-ÿ])/gi, (all, pre, lvl, mark, n) => {
+      const c = m[lvl + n.toUpperCase()];
+      if (c) return pre + c;
+      if (mark && unknown && /[A-Z\d]/.test(n)) unknown.push(all.slice(pre.length).trim());
+      return all;
+    });
+  }
+  // nom d'équipe : seulement s'il n'est fait que d'une classe
+  function tidyTeam(t){ const c = tidyClass(t); return classList().indexOf(c) !== -1 ? c : t; }
+  function renderClasses(){
+    const l = classList(), by = {};
+    l.forEach((c) => { const n = c.charAt(0); by[n] = (by[n] || 0) + 1; });
+    $('classesInfo').textContent = l.length + ' classes : ' + Object.keys(by).sort().reverse().map((n) => by[n] + (/\d/.test(n) ? ' en ' + n + 'e' : ' « ' + n + '… »')).join(', ') + '.';
+    const d = $('classOptions');
+    d.innerHTML = '';
+    l.forEach((c) => { const o = el('option'); o.value = c; d.appendChild(o); });
+  }
   const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
   const validDay = (d, m) => m >= 1 && m <= 12 && d >= 1 && d <= DAYS_IN_MONTH[m - 1];
   let birthdays = store.json(BD_KEY, []);
   if (!Array.isArray(birthdays)) birthdays = [];
   birthdays = birthdays.filter((b) => b && typeof b.name === 'string' && b.name.trim() && validDay(b.d, b.m))
-    .map((b) => ({ id: b.id || uid(), name: b.name.trim(), cls: typeof b.cls === 'string' ? b.cls : '', d: b.d, m: b.m }));
+    .map((b) => ({ id: b.id || uid(), name: b.name.trim(), cls: typeof b.cls === 'string' ? tidyClass(b.cls) : '', d: b.d, m: b.m }));
+  renderClasses();
 
   const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const bdKey = (b) => fold(b.name).replace(/\s+/g, ' ') + '|' + b.d + '|' + b.m;
@@ -6080,7 +6117,7 @@
   }
   function addBirthday(){
     const name = $('bdName').value.trim().replace(/\s+/g, ' ').slice(0, 60);
-    const cls = $('bdClass').value.trim().slice(0, 20);
+    const cls = tidyClass($('bdClass').value.trim()).slice(0, 20);
     const d = +bdDay.value, m = +bdMonth.value;
     if (!name){ toast('Indiquez au moins un prénom.', { type:'error' }); $('bdName').focus(); return; }
     if (!validDay(d, m)){ toast('Date invalide.', { type:'error' }); return; }
@@ -6122,7 +6159,7 @@
       const rest = line.replace(found, ' ');
       const parts = rest.split(sep).map((s) => s.trim().replace(/^["']+|["']+$/g, '').trim()).filter(Boolean);
       if (!parts.length){ bad.push(idx + 1); return; }
-      out.push({ name: parts[0].replace(/\s+/g, ' ').slice(0, 60), cls: (parts[1] || '').slice(0, 20), d, m });
+      out.push({ name: parts[0].replace(/\s+/g, ' ').slice(0, 60), cls: tidyClass(parts[1]).slice(0, 20), d, m });
     });
     return { out, bad };
   }
@@ -7799,6 +7836,11 @@
         return o;
       };
       const hour = (k) => { const raw = get(r, k), h = parseHM(raw); if (raw && !h) say('heure « ' + raw + ' » non comprise : écrivez-la comme 17h30'); return h; };
+      const klass = () => {
+        const odd = [], c = tidyClass(get(r, 'cls'), odd);
+        odd.forEach((x) => issues.push({ line:r.line, why:'classe « ' + x + ' » absente de la liste du collège (Réglages › Anniversaires) : elle est affichée telle quelle', info:true }));
+        return c;
+      };
       const pics = () => { const raw = get(r, 'img'), l = imageUrls(raw); if (raw && !l.length) say('image : il faut un lien qui commence par https://'); return l; };
       if (key === 'flash'){
         const text = get(r, 'text');
@@ -7815,18 +7857,18 @@
         const x = day('date');
         const name = [get(r, 'first'), get(r, 'name')].filter(Boolean).join(' ');
         if (!name) say('nom absent');
-        if (x && name) out.push({ id:'sh-' + fold(name).replace(/\W+/g, '') + x.d + '-' + x.m, name, cls:get(r, 'cls'), d:x.d, m:x.m });
+        if (x && name) out.push({ id:'sh-' + fold(name).replace(/\W+/g, '') + x.d + '-' + x.m, name, cls:klass(), d:x.d, m:x.m });
       } else if (key === 'viesco'){
         const date = dayToIso(day('date')), info = get(r, 'info');
         if (!info) say('information absente');
-        if (date && info) out.push({ date, time:get(r, 'time'), cls:get(r, 'cls'), info, room:get(r, 'room') });
+        if (date && info) out.push({ date, time:get(r, 'time'), cls:klass(), info, room:get(r, 'room') });
       } else if (key === 'scores'){
         const team = get(r, 'team'), raw = get(r, 'points').replace(/\s|\u00a0|\u202f/g, '');
         // « 1 250 », « 700,5 », et « 1,250 » (séparateur de milliers à l'anglaise)
         const pts = parseFloat(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.'));
         if (!team) say('équipe absente');
         else if (!isFinite(pts)) say(raw ? 'points « ' + raw + ' » : il faut un nombre' : 'points absents');
-        if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team, points:pts, detail:get(r, 'detail') });
+        if (team && isFinite(pts)) out.push({ board:get(r, 'board'), team:tidyTeam(team), points:pts, detail:get(r, 'detail') });
       } else if (key === 'clubs'){
         const c = clubRow(get(r, 'day'), get(r, 'club'), get(r, 'time'), get(r, 'room'), get(r, 'info'));
         if (c) out.push(Object.assign(c, span()));
@@ -8317,7 +8359,7 @@
   /* =====================================================================
      MISES À JOUR AUTOMATIQUES ET RELANCE DE SECOURS
      ===================================================================== */
-  const VERSION = '20261224-0123-c34d18';
+  const VERSION = '20261224-1515-c2fd2a';
   const RESUME_KEY = 'rosaTvResume';
   const BOOT = Date.now();
   const RELOAD = { why:'', hard:false };
