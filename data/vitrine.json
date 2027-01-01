@@ -1,23 +1,15 @@
 {
- "genere": "2027-01-01T15:22:45Z",
+ "genere": "2027-01-01T21:48:26Z",
  "vigilance": {
   "departement": "Essonne",
   "source": "Météo-France via MeteoAlarm",
-  "maj": "2027-01-01T15:22:45Z",
-  "periodes": [
-   {
-    "type": 1,
-    "phenomene": "Vent violent",
-    "niveau": "orange",
-    "debut": "2027-01-01T16:08:48+01:00",
-    "fin": "2027-01-02T00:00:00+01:00"
-   }
-  ]
+  "maj": "2027-01-01T21:48:26Z",
+  "periodes": []
  },
  "calendrier": {
   "academie": "Versailles",
   "zone": "C",
-  "maj": "2027-01-01T15:22:45Z",
+  "maj": "2027-01-01T21:48:26Z",
   "periodes": [
    {
     "nom": "Vacances d'Été",
